@@ -739,8 +739,8 @@
 
     <!-- Mode découverte / Réel -->
     <label class="debug-toggle-container">
-        <input type="checkbox" id="debugUnlockToggle" checked>
-        <span>🔓 Mode Découverte (Toutes les cases débloquées pour tester)</span>
+        <!-- Mode découverte masqué pour les utilisateurs standards (peut être activé si besoin) -->
+        <input type="checkbox" id="debugUnlockToggle" style="display: none;">
     </label>
 </section>
 
@@ -822,13 +822,16 @@ changeNameBtn.onclick = () => {
     }
 };
 
-// Mode découverte vs officiel
-let unlockAllDays = true;
+// Mode verrouillage par date (débloque au jour le jour à partir du 1er décembre)
+let unlockAllDays = false;
 const debugToggle = document.getElementById("debugUnlockToggle");
-debugToggle.onchange = (e) => {
-    unlockAllDays = e.target.checked;
-    renderCalendarGrid();
-};
+if (debugToggle) {
+    debugToggle.checked = false;
+    debugToggle.onchange = (e) => {
+        unlockAllDays = e.target.checked;
+        renderCalendarGrid();
+    };
+}
 
 // Données locales des 24 jeux (pour chargement instantané sans latence)
 const GAMES_CATALOG = {
@@ -949,14 +952,30 @@ function getTypeLabel(type) {
 
 function renderCalendarGrid() {
     calendarGrid.innerHTML = "";
-    const todayDay = new Date().getDate();
-    const isDecember = new Date().getMonth() === 11;
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth(); // 11 = Décembre (0-indexé)
+    const todayDay = now.getDate();
+    
+    // Le calendrier est actif en décembre 2026 (ou années suivantes)
+    const isDecember = (currentYear > 2026) || (currentYear === 2026 && currentMonth === 11);
 
     for (let day = 1; day <= 24; day++) {
         const game = GAMES_CATALOG[day];
         const card = document.createElement("div");
         const isCompleted = !!userPlayedDays[day];
-        const isLocked = !unlockAllDays && (!isDecember || todayDay < day);
+        
+        // Bloqué si on n'est pas encore en décembre ou si le jour n'est pas encore arrivé
+        let isLocked = false;
+        if (!unlockAllDays) {
+            if (!isDecember) {
+                // Avant le 1er décembre 2026 : tout est verrouillé
+                isLocked = true;
+            } else if (currentYear === 2026 && currentMonth === 11) {
+                // En décembre 2026 : accessible uniquement si le jour J est atteint
+                isLocked = todayDay < day;
+            }
+        }
 
         card.className = `day-card ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''}`;
         
@@ -970,7 +989,11 @@ function renderCalendarGrid() {
 
         card.onclick = () => {
             if (isLocked) {
-                alert(`Patience ! Cette case ne s'ouvre que le ${day} décembre 🎅`);
+                if (!isDecember) {
+                    alert(`Patience ! Le calendrier de l'Avent commencera le 1er décembre 2026 🎅`);
+                } else {
+                    alert(`Patience ! La case ${day} ne s'ouvrira que le ${day} décembre 🎅`);
+                }
                 return;
             }
             openGameModal(day);

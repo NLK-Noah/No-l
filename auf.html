@@ -178,6 +178,13 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const currentUser = localStorage.getItem("username");
+
+const unlockDate = new Date("December 1, 2026 00:00:00").getTime();
+if (Date.now() < unlockDate) {
+    alert("Patience ! Les conversations commenceront le 1er décembre 2026 après le tirage au sort 🎅💌");
+    window.location.replace("lpn.html");
+}
+
 let assignedPlayer = null;
 
 const messagesList = document.getElementById('messages');

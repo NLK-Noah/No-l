@@ -112,32 +112,24 @@ async function notifySubscribers(messageId, message) {
   );
 }
 
-async function runWorker() {
-  console.log(`[worker] Démarrage de la vérification des messages pour ${projectId}...`);
+console.log(`[worker] Écoute de Firestore démarrée pour ${projectId}.`);
 
-  // On récupère les messages créés au cours des 15 dernières minutes pour éviter les doublons
-  const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
-  
-  const snapshot = await db.collection('messages')
-    .where('createdAt', '>=', Timestamp.fromDate(fifteenMinutesAgo))
-    .get();
+db.collection('messages').onSnapshot(
+  snapshot => {
+    if (!initialSnapshotReceived) {
+      initialSnapshotReceived = true;
+      console.log(`[worker] Démarrage terminé ; ${snapshot.size} message(s) existant(s) ignoré(s).`);
+      return;
+    }
 
-  if (snapshot.empty) {
-    console.log('[worker] Aucun nouveau message récent trouvé.');
-    process.exit(0);
+    for (const change of snapshot.docChanges()) {
+      if (change.type !== 'added') continue;
+      notifySubscribers(change.doc.id, change.doc.data()).catch(error => {
+        console.error(`[worker] Notification du message ${change.doc.id} impossible :`, error);
+      });
+    }
+  },
+  error => {
+    console.error('[worker] Écoute Firestore interrompue :', error);
   }
-
-  console.log(`[worker] ${snapshot.size} message(s) récent(s) trouvé(s). Traitement en cours...`);
-
-  for (const doc of snapshot.docs) {
-    await notifySubscribers(doc.id, doc.data());
-  }
-
-  console.log('[worker] Traitement terminé avec succès.');
-  process.exit(0);
-}
-
-runWorker().catch(error => {
-  console.error('[worker] Erreur critique :', error);
-  process.exit(1);
-});
+);

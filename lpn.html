@@ -22,21 +22,71 @@
     <img id="back" src="static/png/back.png" class="back" alt="Retour" />
 </a>
 
-<div class="button-item">
+<div id="countdownLockLpn" style="display: none; position: relative; z-index: 100; margin: 80px auto 20px auto; width: 90%; max-width: 550px; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px); border: 3px solid #ffd700; border-radius: 25px; padding: 25px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.6); box-sizing: border-box;">
+    <div style="font-size: 2.8rem; margin-bottom: 8px;">📬✨</div>
+    <h2 style="color: #ffd700; font-family: 'Chango', cursive; font-size: clamp(1.2rem, 4vw, 1.6rem); margin: 0 0 10px 0;">Les boîtes aux lettres sont scellées !</h2>
+    <p style="color: #fff; font-size: 1rem; line-height: 1.5; margin: 0 0 15px 0; font-family: 'Comic Sans MS', cursive;">
+        Les conversations secrètes avec ton Père Noël et ton Lutin commenceront officiellement dès le <strong>1er décembre 2026</strong> après le tirage au sort ! 🤫🎁
+    </p>
+    <div id="lockTimerLpn" style="font-family: 'Chango', cursive; font-size: 1.25rem; color: #ffd700; background: rgba(255,215,0,0.15); border: 2px dashed #ffd700; border-radius: 16px; padding: 10px 15px; margin-bottom: 10px;">
+        Calcul en cours...
+    </div>
+    <p style="color: #ccc; font-size: 0.85rem; margin: 0;">Reviens le 1er décembre pour envoyer tes lettres anonymes ! 💌</p>
+</div>
+
+<div class="button-item" id="lpnButtons">
     <div class="parchment">
         <p>Contacter mon Santa secret</p>
-        <a href="aup.html" onclick="playSound("paper")">
+        <a href="aup.html" id="linkSanta" onclick="return handleLpnClick(event, 'aup.html')">
             <img src="static/png/lettre.png" alt="Lettre Santa">
         </a>
     </div>
     
     <div class="parchment" style="margin-top: 40px; transform: rotate(1deg);">
         <p>Contacter mon lutin secret</p>
-        <a href="auf.html" onclick="playSound("paper")">
+        <a href="auf.html" id="linkLutin" onclick="return handleLpnClick(event, 'auf.html')">
             <img src="static/png/file.png" alt="Lettre Lutin">
         </a>
     </div>
 </div>
+
+<script>
+    const unlockDate = new Date("December 1, 2026 00:00:00").getTime();
+
+    function checkLpnLock() {
+        const now = Date.now();
+        const diff = unlockDate - now;
+        const lockContainer = document.getElementById("countdownLockLpn");
+        const timerEl = document.getElementById("lockTimerLpn");
+        const buttonsContainer = document.getElementById("lpnButtons");
+
+        if (diff > 0) {
+            if (lockContainer) lockContainer.style.display = "block";
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            if (timerEl) {
+                timerEl.textContent = `${d}j ${h.toString().padStart(2, '0')}h ${m.toString().padStart(2, '0')}m ${s.toString().padStart(2, '0')}s`;
+            }
+        } else {
+            if (lockContainer) lockContainer.style.display = "none";
+        }
+    }
+
+    function handleLpnClick(e, destination) {
+        if (typeof playSound === 'function') playSound("paper");
+        if (Date.now() < unlockDate) {
+            e.preventDefault();
+            alert("Patience ! Les conversations commenceront le 1er décembre 2026 après le tirage au sort 🎅💌");
+            return false;
+        }
+        return true;
+    }
+
+    checkLpnLock();
+    setInterval(checkLpnLock, 1000);
+</script>
 
 <script src="static/java/audio.js"></script>
 <script src="static/java/theme.js"></script>

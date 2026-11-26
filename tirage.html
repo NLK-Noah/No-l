@@ -88,6 +88,16 @@
         return;
       }
 
+      const unlockDate = new Date("December 1, 2026 00:00:00").getTime();
+      if (Date.now() < unlockDate) {
+        statusText.textContent = "Le tirage au sort ouvrira le 1er décembre ! Redirection...";
+        alert("Patience ! Le tirage au sort Secret Santa n'ouvrira que le 1er décembre 2026 🎅✨");
+        setTimeout(() => {
+          window.location.href = "santa.html";
+        }, 1000);
+        return;
+      }
+
       const userUpper = username.trim().toUpperCase();
 
       try {

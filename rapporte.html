@@ -870,34 +870,70 @@ const gifGrid = document.getElementById('gifGrid');
 const customGifUrlInput = document.getElementById('customGifUrlInput');
 const useCustomGifBtn = document.getElementById('useCustomGifBtn');
 
-// Collection de GIFs de Noël
+// Collection de GIFs de Noël enrichie
 const CHRISTMAS_GIFS = [
+    // --- 🎅 PÈRE NOËL & LUTINS ---
     { id: "12vvS2n8WLAuaA", title: "Père Noël qui danse", tags: ["santa", "party", "danse", "perenoel"] },
     { id: "3ofT5EtPNBpIjC8jTy", title: "Père Noël Ho Ho Ho", tags: ["santa", "perenoel", "coucou"] },
     { id: "3o6wrx8vEKCTDCJMnm", title: "Traîneau dans le ciel", tags: ["santa", "snow", "perenoel", "ciel"] },
     { id: "d2Z9QYzA2azDWcpa", title: "Père Noël swag", tags: ["santa", "party", "danse", "fun"] },
+    { id: "3o7TKubA2744f3pqyQ", title: "Père Noël fait un clin d'œil", tags: ["santa", "perenoel", "clin", "magie"] },
+    { id: "xTk9Zz8A4GCaU8833W", title: "Père Noël coincé cheminée", tags: ["santa", "humour", "perenoel", "cheminee"] },
+    { id: "3ohhwj45j4e23kLd4Y", title: "Danse des lutins", tags: ["party", "danse", "lutins", "elfe", "santa"] },
+    { id: "3o6fIV8yLzK32nI5eU", title: "Lutin joyeux qui saute", tags: ["santa", "party", "lutins", "joie"] },
+    { id: "3o7TKMt1VVNkHV2PaE", title: "Père Noël en moto", tags: ["santa", "fun", "moto", "humour"] },
+
+    // --- 🎄 SAPIN & LUMIÈRES ---
     { id: "3o6fJ1BM7R2EBRrnxK", title: "Sapin scintillant", tags: ["tree", "sapin", "lumieres", "etoile"] },
     { id: "l2YWhZXEupms58g9y", title: "Sapin magique", tags: ["tree", "sapin", "party", "magie"] },
     { id: "l4EoX23aJaUsf4F8Y", title: "Boules de Noël", tags: ["tree", "sapin", "deco"] },
+    { id: "3o7TKxG9RSpk5qVjTW", title: "Étoile au sommet du sapin", tags: ["tree", "etoile", "sapin", "magie"] },
+    { id: "3o6fJ2n9Lq6hZ8fWKs", title: "Guirlandes lumineuses", tags: ["tree", "lumieres", "deco", "scintille"] },
+    { id: "xT0xeJpnrWC4XWblEk", title: "Décoration du grand sapin", tags: ["tree", "sapin", "deco", "famille"] },
+
+    // --- 🍽️ FESTIN & GOURMANDISES ---
     { id: "26tnhnKRq42808AWk", title: "Festin de Noël dinde", tags: ["feast", "festin", "repas", "dinde", "miam"] },
     { id: "3o6fIS1318cx2rRhpm", title: "Banquet gourmand", tags: ["feast", "festin", "repas", "plat"] },
     { id: "3o6fJd6O8D6QGg0QDe", title: "Desserts & Gourmandises", tags: ["feast", "festin", "buche", "dessert", "gateau"] },
     { id: "l0MYC0LajbaPoEADu", title: "Pain d'épices dansant", tags: ["feast", "party", "gateau", "miam", "danse"] },
     { id: "K9rNo8b0qzk0o", title: "Cheminée feu de bois cosy", tags: ["feast", "tree", "feu", "cosy", "reveillon"] },
     { id: "3o7TKLhb4764Z15g2I", title: "Toast & Champagne", tags: ["party", "feast", "toast", "tchin", "apero"] },
+    { id: "3o6fJ1BM7Xp71m16lq", title: "Chocolat chaud & Guimauves", tags: ["feast", "chocolat", "cosy", "miam"] },
+    { id: "l4FGkM2G1f3mE6nEk", title: "Bûche au chocolat servie", tags: ["feast", "dessert", "buche", "gourmand"] },
+    { id: "3o85xGocUGjJzxv25W", title: "Pop le bouchon de champagne", tags: ["feast", "party", "champagne", "fete"] },
+
+    // --- 😈 GRINCH & HUMOUR ---
     { id: "3oz8xALpV1X2QZfoAg", title: "Grinch sourire malicieux", tags: ["grinch", "sourire", "fun", "humour"] },
     { id: "y0NFayaBeiWEU", title: "Grinch grincheux", tags: ["grinch", "humour", "fete"] },
+    { id: "x7zgz4ngXZ1V6", title: "Grinch vole les cadeaux", tags: ["grinch", "cadeaux", "humour"] },
+    { id: "3ohfFq8aJ2bYQZ6Bqw", title: "Grinch cœur qui grandit", tags: ["grinch", "coeur", "joie", "amour"] },
+    { id: "13V6GI45DW4bOE", title: "Grinch yoga de Noël", tags: ["grinch", "fun", "yoga"] },
+
+    // --- 🐾 MIGNON & ANIMAUX ---
     { id: "xUPOqfgZf8o7G5V9G8", title: "Chien mignon de Noël", tags: ["cute", "animaux", "chien"] },
     { id: "14adw42Z7jVp96", title: "Chat avec bonnet de Noël", tags: ["cute", "animaux", "chat"] },
     { id: "3o6wrt16m18m9g9160", title: "Renne Rudolph", tags: ["cute", "animaux", "renne"] },
     { id: "ZtPGF4p4rP7iM", title: "Chat dans le sapin", tags: ["cute", "tree", "animaux", "chat"] },
     { id: "gNke2UrUTopOg", title: "Snoopy fête Noël", tags: ["cute", "party", "danse", "snoopy"] },
+    { id: "3o6fJ0VjD0R8r0f6uA", title: "Ours polaire joueur", tags: ["cute", "snow", "ours", "hiver"] },
+    { id: "l0HlO4V8ve5U97Lpu", title: "Chiot dans un paquet cadeau", tags: ["cute", "chien", "cadeau", "surprise"] },
+    { id: "3o85xr9Z218GX13m8w", title: "Panda sous la neige", tags: ["cute", "panda", "snow", "neige"] },
+
+    // --- ❄️ NEIGE & HIVER ---
     { id: "x7gjmBuaHrWak", title: "Neige qui tombe doucement", tags: ["snow", "neige", "hiver", "flocons"] },
     { id: "10t5tAgK2GUuOA", title: "Bonhomme de neige dansant", tags: ["snow", "neige", "danse", "party"] },
-    { id: "3ohhwj45j4e23kLd4Y", title: "Danse des lutins", tags: ["party", "danse", "lutins", "elfe"] },
+    { id: "l0MYB6kS1zPvZ55zG", title: "Bataille de boules de neige", tags: ["snow", "jeu", "hiver", "fun"] },
+    { id: "3o6wrvdHFh9SaE74wc", title: "Paysage de village enneigé", tags: ["snow", "magie", "village", "hiver"] },
+    { id: "xT0Gqe9zKd9b86SlqM", title: "Flocons de cristal qui brillent", tags: ["snow", "flocons", "scintille"] },
+
+    // --- 🎉 FÊTE, CADEAUX & FILMS CULTES ---
     { id: "3ofT5CzWVv50SXjo7C", title: "Cadeaux surprises", tags: ["party", "cadeau", "surprise"] },
     { id: "l2JhL0G8b5b5PTtxC", title: "Maman j'ai raté l'avion !", tags: ["party", "film", "fun"] },
-    { id: "3o6fIUuO95K2Zc5j0k", title: "Feux d'artifice de fête", tags: ["party", "lumieres", "fete"] }
+    { id: "3o6fIUuO95K2Zc5j0k", title: "Feux d'artifice de fête", tags: ["party", "lumieres", "fete"] },
+    { id: "26tP4144gORmg2UBW", title: "Danse de Noël rétro", tags: ["party", "danse", "retro", "joie"] },
+    { id: "3o7TKRnoPFI7k2h6py", title: "Ouverture frénétique de cadeau", tags: ["party", "cadeau", "excitation", "fun"] },
+    { id: "3o6fIZ7H3QJ5t5V62A", title: "Explosion de confettis", tags: ["party", "confettis", "fete"] },
+    { id: "l0MYt5jPR6QX5pnqM", title: "Mr Bean fête Noël", tags: ["party", "film", "mrbean", "humour"] }
 ];
 
 let selectedCategory = "all";

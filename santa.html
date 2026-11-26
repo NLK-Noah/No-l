@@ -38,7 +38,13 @@
     <p>4. Les cadeaux seront échangés tous ensemble lors de la fête de Noël.</p>
     <p>5. Amusez-vous bien et profitez de la magie de Noël ! ✨</p>
 
-    <button id="start" type="button">J'accepte et je lance mon tirage 🎁</button>
+    <div id="countdownLock" style="display: none; margin-top: 20px; text-align: center; background: rgba(192, 57, 43, 0.1); border: 2px dashed #c0392b; border-radius: 16px; padding: 15px;">
+      <p style="margin: 0 0 10px 0; font-weight: 700; color: #c0392b; font-size: 1.05rem; text-align: center;">🔒 Le tirage au sort ouvrira le 1er Décembre 2026 à 00h00 !</p>
+      <div id="lockTimer" style="font-family: 'Chango', cursive; font-size: 1.2rem; color: #8b0000; letter-spacing: 1px;">Calcul en cours...</div>
+      <p style="font-size: 0.85rem; color: #555; margin: 8px 0 0 0; text-align: center;">Reviens dès le 1er décembre pour découvrir ta cible secrète 🤫🎁</p>
+    </div>
+
+    <button id="start" type="button" style="display: none;">J'accepte et je lance mon tirage 🎁</button>
   </div>
   
   <script src="static/java/audio.js"></script>
