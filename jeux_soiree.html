@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Jeux Soirée - Le Festin d'Hiver</title>
+  <link rel="icon" type="image/png" href="static/png/naima.png">
+  <link href="https://fonts.googleapis.com/css2?family=Chango&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/noel-3d.css">
+  <link rel="stylesheet" href="static/css/transitions.css">
+  <link rel="stylesheet" href="static/css/pwa-notifications.css">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#830303">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Noël 2026">
+  <link rel="apple-touch-icon" href="./static/png/apple-touch-icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 14px 60px;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b4b2d 0%, #061c0e 100%) !important;
+      color: white;
+      font-family: 'Poppins', 'Arial', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #snow-container {
+      position: fixed;
+      pointer-events: none;
+      inset: 0;
+      overflow: hidden;
+      z-index: 9999;
+    }
+    .snowflake {
+      position: absolute;
+      top: -15px;
+      color: white;
+      animation: fallSnow linear infinite;
+      opacity: 0.65;
+    }
+    @keyframes fallSnow {
+      to { transform: translateY(110vh); opacity: 0.12; }
+    }
+
+    .back {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 44px;
+      z-index: 1000;
+    }
+    .back img { width: 100%; display: block; }
+
+    .top-rank-link {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.72);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .phone-card {
+      width: 100%;
+      max-width: 540px;
+      margin-top: 52px;
+      background: rgba(0, 0, 0, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 4px solid var(--gold);
+      border-radius: 30px;
+      padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      position: relative;
+      z-index: 100;
+      text-align: center;
+    }
+
+    .page-title {
+      font-family: 'Chango', cursive;
+      color: var(--gold);
+      font-size: clamp(1.3rem, 5vw, 1.9rem);
+      margin: 0 0 8px 0;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 5px 14px 5px 6px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .player-chip img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      object-fit: cover;
+    }
+
+    .mode-badge {
+      display: inline-block;
+      background: rgba(255, 215, 0, 0.18);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 12px;
+    }
+
+    .question-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 215, 0, 0.5);
+      border-radius: 20px;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    /* Quiz Options */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .quiz-choice-btn {
+      border: 3px solid rgba(255, 255, 255, 0.7);
+      border-radius: 18px;
+      padding: 14px 16px;
+      color: white;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: transform 0.14s, opacity 0.2s, box-shadow 0.2s;
+    }
+    .quiz-choice-btn:active { transform: scale(0.97); }
+    .quiz-choice-btn.opt-0 { background: linear-gradient(135deg, #d32f2f, #9a0007); }
+    .quiz-choice-btn.opt-1 { background: linear-gradient(135deg, #1976d2, #004ba0); }
+    .quiz-choice-btn.opt-2 { background: linear-gradient(135deg, #f57c00, #bb4d00); }
+    .quiz-choice-btn.opt-3 { background: linear-gradient(135deg, #2e7d32, #005005); }
+    .quiz-choice-btn.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(255, 215, 0, 0.75);
+      transform: scale(1.02);
+    }
+    .quiz-choice-btn.dimmed { opacity: 0.45; }
+    .quiz-choice-btn.correct-reveal {
+      border-color: #64ff88;
+      box-shadow: 0 0 25px rgba(100, 255, 136, 0.85);
+      opacity: 1 !important;
+    }
+    .opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Chango', cursive;
+    }
+
+    /* Inputs & Boutons communs */
+    .party-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 18px;
+      border: 2.5px solid var(--gold);
+      background: white;
+      color: #222;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .btn-gold {
+      width: 100%;
+      background: linear-gradient(135deg, #ffd700, #ff9900);
+      color: #4a0000;
+      border: 2px solid white;
+      border-radius: 18px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 6px 18px rgba(255, 215, 0, 0.35);
+    }
+    .btn-gold:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Buzzer géant */
+    .buzzer-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 0;
+    }
+    .giant-buzzer {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 8px solid #ffd700;
+      background: radial-gradient(circle at 35% 30%, #ff5252, #b71c1c 68%, #6d0000 100%);
+      color: white;
+      font-family: 'Chango', cursive;
+      font-size: 1.65rem;
+      cursor: pointer;
+      box-shadow: 0 14px 0 #4f0000, 0 22px 45px rgba(255, 0, 0, 0.55);
+      transition: transform 0.08s, box-shadow 0.08s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .giant-buzzer:active:not(:disabled) {
+      transform: translateY(10px);
+      box-shadow: 0 4px 0 #4f0000, 0 10px 20px rgba(255, 0, 0, 0.45);
+    }
+    .giant-buzzer:disabled {
+      filter: grayscale(0.7);
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Pictionary Canvas */
+    .draw-tools {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .color-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid white;
+      cursor: pointer;
+    }
+    .color-dot.active {
+      transform: scale(1.2);
+      border-color: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+    .tool-mini-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid var(--gold);
+      color: white;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pictionary-pad {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #ffffff;
+      border: 4px solid var(--gold);
+      border-radius: 18px;
+      touch-action: none;
+      display: block;
+      cursor: crosshair;
+      margin-bottom: 10px;
+    }
+
+    /* Grille de vote (Qui a dit ça / Awards) */
+    .vote-players-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .vote-player-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 215, 0, 0.5);
+      border-radius: 16px;
+      padding: 10px 8px;
+      color: white;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s, background 0.2s, border-color 0.2s;
+    }
+    .vote-player-btn.selected {
+      background: rgba(255, 215, 0, 0.28);
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(255, 215, 0, 0.55);
+      transform: scale(1.03);
+    }
+    .vote-player-btn img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      object-fit: cover;
+    }
+
+    .points-toast {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(24, 150, 70, 0.35);
+      border: 2px solid #64ff88;
+      color: #c8ffda;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    /* Barre de réactions permanente */
+    .reaction-bar {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 215, 0, 0.4);
+    }
+    .reaction-bar-label {
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .reaction-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .react-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 215, 0, 0.5);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+    .react-btn:active { transform: scale(1.25); }
+  </style>
+</head>
+<body>
+  <div id="snow-container"></div>
+
+  <a href="menu.html" class="back" title="Retour au menu">
+    <img src="static/png/back.png" alt="Retour">
+  </a>
+  <a href="classement.html" class="top-rank-link">🏆 Classement</a>
+
+  <main class="phone-card">
+    <h1 class="page-title">🎮 Jeux Soirée</h1>
+
+    <div class="player-chip">
+      <img id="playerAvatarImg" src="static/png/naima.png" alt="Avatar">
+      <span id="playerNameLabel">Joueur</span>
+    </div>
+
+    <div id="gameStage">
+      <p style="opacity: 0.85;">⏳ Connexion au Grand Écran...</p>
+    </div>
+
+    <div class="reaction-bar">
+      <div class="reaction-bar-label">✨ Réactions en direct sur le Grand Écran</div>
+      <div class="reaction-row" id="reactionRow">
+        <button type="button" class="react-btn" data-emoji="❤️">❤️</button>
+        <button type="button" class="react-btn" data-emoji="😂">😂</button>
+        <button type="button" class="react-btn" data-emoji="🎄">🎄</button>
+        <button type="button" class="react-btn" data-emoji="🔥">🔥</button>
+        <button type="button" class="react-btn" data-emoji="🎅">🎅</button>
+        <button type="button" class="react-btn" data-emoji="🥂">🥂</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { db } from "./static/java/firebase-init.js";
+    import {
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+    import {
+      PARTY_STATE_COLLECTION,
+      PARTY_STATE_DOC,
+      PARTY_ROUNDS_COLLECTION,
+      DEFAULT_AVATAR,
+      getUserId,
+      escapeHtml,
+      normalizeGuessText,
+      awardPartyPoints,
+      sendLiveReaction
+    } from "./static/java/party-wall-common.js";
+    import { QUIZ_QUESTIONS } from "./static/java/party-games-data.js";
+
+    const currentUserName = (localStorage.getItem("username") || "").trim();
+    if (!currentUserName) {
+      window.location.href = "index.html";
+    }
+
+    const currentUserId = getUserId(currentUserName);
+    let currentUserAvatar = localStorage.getItem("userAvatar") || DEFAULT_AVATAR;
+
+    const playerAvatarImg = document.getElementById("playerAvatarImg");
+    const playerNameLabel = document.getElementById("playerNameLabel");
+    const gameStage = document.getElementById("gameStage");
+
+    playerNameLabel.textContent = currentUserName;
+    playerAvatarImg.src = currentUserAvatar;
+
+    const firestoreMod = { doc, setDoc, addDoc, collection, serverTimestamp };
+
+    // Synchroniser avatar + enregistrer présence joueur pour les votes / Pictionary
+    async function syncPlayerPresence() {
+      try {
+        const userSnap = await getDoc(doc(db, "users", currentUserId));
+        if (userSnap.exists() && userSnap.data().avatar) {
+          currentUserAvatar = userSnap.data().avatar;
+          playerAvatarImg.src = currentUserAvatar;
+          localStorage.setItem("userAvatar", currentUserAvatar);
+        }
+        await setDoc(doc(db, "party_players", currentUserId), {
+          userId: currentUserId,
+          username: currentUserName,
+          avatar: currentUserAvatar,
+          lastSeen: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.warn("Erreur présence joueur :", err);
+      }
+    }
+    syncPlayerPresence();
+
+    // Charger la liste des joueurs pour Qui a dit ça / Awards
+    let knownPlayers = [];
+    onSnapshot(collection(db, "party_players"), (snap) => {
+      const list = [];
+      snap.forEach(d => list.push(d.data()));
+      knownPlayers = list;
+    });
+
+    // Réactions emoji live
+    document.querySelectorAll("#reactionRow .react-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        try {
+          await sendLiveReaction(db, firestoreMod, {
+            emoji: btn.dataset.emoji,
+            username: currentUserName
+          });
+        } catch (err) {
+          console.warn("Erreur réaction :", err);
+        }
+      });
+    });
+
+    let currentState = null;
+    let lastRenderSignature = "";
+    let localQuizAnswer = null; // { roundId, questionIndex, optionIndex, elapsedMs }
+    let localWhoVote = null;
+    let localAwardVote = null;
+    let awardedKeys = new Set();
+
+    async function awardOnce(key, points, gameType, label) {
+      if (awardedKeys.has(key)) return;
+      awardedKeys.add(key);
+      try {
+        await awardPartyPoints(db, firestoreMod, {
+          awardId: key,
+          username: currentUserName,
+          avatar: currentUserAvatar,
+          points,
+          gameType,
+          label
+        });
+      } catch (err) {
+        console.error("Erreur attribution points :", err);
+      }
+    }
+
+    function renderIdlePhotos() {
+      gameStage.innerHTML = `
+        <div class="mode-badge">📸 Mur Photo Live actif</div>
+        <div class="question-box">
+          Le Grand Écran diffuse actuellement les photos de la soirée !<br>
+          Envoie une photo ou attends que l'animateur lance un mini-jeu sur la TV.
+        </div>
+        <a href="envoyer_photo.html" class="btn-gold" style="display: inline-block; text-decoration: none;">📸 Envoyer une photo</a>
+      `;
+    }
+
+    // ================= 1. QUIZ LIVE =================
+    async function renderQuizStage(state) {
+      const qIdx = state.questionIndex || 0;
+      const question = QUIZ_QUESTIONS[qIdx % QUIZ_QUESTIONS.length];
+      const roundKey = `${state.roundId}_q${qIdx}`;
+      const letters = ["A", "B", "C", "D"];
+
+      if (localQuizAnswer && localQuizAnswer.roundKey !== roundKey) {
+        localQuizAnswer = null;
+      }
+
+      // Vérifier si déjà répondu en base (au cas où rafraîchissement)
+      if (!localQuizAnswer) {
+        try {
+          const ansSnap = await getDoc(doc(db, PARTY_ROUNDS_COLLECTION, roundKey, "answers", currentUserId));
+          if (ansSnap.exists()) {
+            localQuizAnswer = { roundKey, ...ansSnap.data() };
+          }
+        } catch (_) {}
+      }
+
+      if (state.phase === "podium") {
+        gameStage.innerHTML = `
+          <div class="mode-badge">🏆 Quiz de Noël • Podium</div>
+          <div class="question-box">
+            Le Quiz est terminé ! Regarde le podium sur le Grand Écran ou consulte le classement général !
+          </div>
+          <a href="classement.html" class="btn-gold" style="display: inline-block; text-decoration: none;">🏆 Voir le Classement Général</a>
+        `;
+        return;
+      }
+
+      const isReveal = state.phase === "reveal";
+      let feedbackHtml = "";
+
+      if (isReveal && localQuizAnswer) {
+        const isCorrect = localQuizAnswer.optionIndex === question.answerIndex;
+        if (isCorrect) {
+          const speedBonus = Math.max(0, Math.min(10, Math.round((15000 - (localQuizAnswer.elapsedMs || 15000)) / 1500)));
+          const totalPts = 20 + speedBonus;
+          await awardOnce(`quiz_${roundKey}`, totalPts, "quiz", `Quiz: ${question.q.slice(0, 40)}`);
+          feedbackHtml = `<div class="points-toast">✅ Bonne réponse ! +${totalPts} pts ajoutés au classement familial 🏆</div>`;
+        } else {
+          feedbackHtml = `<div class="points-toast" style="background: rgba(180,30,30,0.4); border-color: #ff6b6b; color: #ffd6d6;">❌ Dommage ! La bonne réponse était : ${escapeHtml(question.options[question.answerIndex])}</div>`;
+        }
+      } else if (isReveal && !localQuizAnswer) {
+        feedbackHtml = `<div class="points-toast" style="background: rgba(255,215,0,0.16); border-color: var(--gold); color: var(--gold);">⏳ Temps écoulé ! Réponse : ${escapeHtml(question.options[question.answerIndex])}</div>`;
+      }
+
+      gameStage.innerHTML = `
+        <div class="mode-badge">🏆 Quiz Live • Question ${qIdx + 1}/${QUIZ_QUESTIONS.length}</div>
+        <div class="question-box">${escapeHtml(question.q)}</div>
+        <div class="quiz-grid">
+          ${question.options.map((opt, idx) => {
+            const isSelected = localQuizAnswer && localQuizAnswer.optionIndex === idx;
+            const dimmed = localQuizAnswer && !isSelected ? "dimmed" : "";
+            const revealCls = isReveal && idx === question.answerIndex ? "correct-reveal" : "";
+            return `
+              <button type="button" class="quiz-choice-btn opt-${idx} ${isSelected ? "selected" : ""} ${dimmed} ${revealCls}" data-opt="${idx}" ${isReveal || localQuizAnswer ? "disabled" : ""}>
+                <span class="opt-letter">${letters[idx]}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        ${feedbackHtml}
+      `;
+
+      if (!isReveal && !localQuizAnswer) {
+        gameStage.querySelectorAll(".quiz-choice-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const optIdx = parseInt(btn.dataset.opt, 10);
+            const elapsedMs = Math.max(0, Date.now() - (state.questionStartedAt || Date.now()));
+            localQuizAnswer = { roundKey, optionIndex: optIdx, elapsedMs };
+            renderQuizStage(state);
+            try {
+              await setDoc(doc(db, PARTY_ROUNDS_COLLECTION, roundKey, "answers", currentUserId), {
+                userId: currentUserId,
+                username: currentUserName,
+                avatar: currentUserAvatar,
+                optionIndex: optIdx,
+                elapsedMs,
+                answeredAt: Date.now()
+              });
+            } catch (err) {
+              console.error("Erreur envoi réponse quiz :", err);
+            }
+          });
+        });
+      }
+    }
+
+    // ================= 2. QUI A DIT ÇA ? =================
+    async function renderWhoSaidStage(state) {
+      const rId = state.roundId;
+
+      if (state.phase === "submit") {
+        let existingText = "";
+        try {
+          const s = await getDoc(doc(db, PARTY_ROUNDS_COLLECTION, rId, "submissions", currentUserId));
+          if (s.exists()) existingText = s.data().text || "";
+        } catch (_) {}
+
+        gameStage.innerHTML = `
+          <div class="mode-badge">🕵️ Qui a dit ça ? • Rédaction</div>
+          <div class="question-box">${escapeHtml(state.prompt || "Écris ta réponse secrète !")}</div>
+          ${existingText ? `
+            <div class="points-toast">🤫 Réponse envoyée : « ${escapeHtml(existingText)} »<br>Regarde le Grand Écran pour les votes !</div>
+          ` : `
+            <input type="text" id="whoInput" class="party-input" maxlength="140" placeholder="Ta réponse drôle ou secrète...">
+            <button type="button" id="whoSubmitBtn" class="btn-gold">Envoyer anonymement 🤫</button>
+          `}
+        `;
+
+        const btn = document.getElementById("whoSubmitBtn");
+        if (btn) {
+          btn.addEventListener("click", async () => {
+            const val = document.getElementById("whoInput").value.trim();
+            if (!val) return;
+            btn.disabled = true;
+            await setDoc(doc(db, PARTY_ROUNDS_COLLECTION, rId, "submissions", currentUserId), {
+              userId: currentUserId,
+              username: currentUserName,
+              avatar: currentUserAvatar,
+              text: val,
+              createdAt: Date.now()
+            });
+            renderWhoSaidStage(state);
+          });
+        }
+        return;
+      }
+
+      const subIdx = state.activeSubmissionIdx || 0;
+      const voteKey = `${rId}_sub_${subIdx}`;
+      const candidates = Array.isArray(state.candidates) && state.candidates.length > 0
+        ? state.candidates
+        : knownPlayers;
+
+      if (localWhoVote && localWhoVote.voteKey !== voteKey) localWhoVote = null;
+      if (!localWhoVote) {
+        try {
+          const v = await getDoc(doc(db, PARTY_ROUNDS_COLLECTION, voteKey, "votes", currentUserId));
+          if (v.exists()) localWhoVote = { voteKey, targetId: v.data().targetId };
+        } catch (_) {}
+      }
+
+      if (state.phase === "vote") {
+        gameStage.innerHTML = `
+          <div class="mode-badge">🕵️ Qui a dit ça ? • Vote</div>
+          <div class="question-box">« ${escapeHtml(state.activeQuote || "...")} »</div>
+          <p style="font-size: 0.88rem; margin-bottom: 12px;">Qui a écrit cette phrase selon toi ?</p>
+          <div class="vote-players-grid">
+            ${candidates.map(p => `
+              <button type="button" class="vote-player-btn ${localWhoVote?.targetId === p.userId ? "selected" : ""}" data-target="${escapeHtml(p.userId)}" ${localWhoVote ? "disabled" : ""}>
+                <img src="${escapeHtml(p.avatar || DEFAULT_AVATAR)}" alt="">
+                <span>${escapeHtml(p.username)}</span>
+              </button>
+            `).join("")}
+          </div>
+          ${localWhoVote ? `<div class="points-toast">✅ Vote enregistré ! Attends la révélation sur la TV...</div>` : ""}
+        `;
+
+        if (!localWhoVote) {
+          gameStage.querySelectorAll(".vote-player-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const targetId = btn.dataset.target;
+              localWhoVote = { voteKey, targetId };
+              renderWhoSaidStage(state);
+              await setDoc(doc(db, PARTY_ROUNDS_COLLECTION, voteKey, "votes", currentUserId), {
+                voterId: currentUserId,
+                voterName: currentUserName,
+                targetId
+              });
+            });
+          });
+        }
+        return;
+      }
+
+      if (state.phase === "reveal") {
+        const guessedRight = localWhoVote && localWhoVote.targetId === state.realAuthorId;
+        let msgHtml = `<div class="points-toast" style="background: rgba(255,215,0,0.16); border-color: var(--gold); color: var(--gold);">C'était <strong>${escapeHtml(state.realAuthorName || "")}</strong> !</div>`;
+        if (guessedRight) {
+          await awardOnce(`who_${voteKey}`, 25, "who_said", "Qui a dit ça ?");
+          msgHtml = `<div class="points-toast">🎯 Bien vu ! C'était ${escapeHtml(state.realAuthorName)} ! +25 pts au classement 🏆</div>`;
+        }
+        gameStage.innerHTML = `
+          <div class="mode-badge">🕵️ Révélation !</div>
+          <div class="question-box">« ${escapeHtml(state.activeQuote || "")} »</div>
+          ${msgHtml}
+        `;
+      }
+    }
+
+    // ================= 3. PICTIONARY DE NOËL =================
+    let pictionaryStrokes = [];
+    let syncCanvasTimer = null;
+
+    function renderPictionaryStage(state) {
+      const rId = state.roundId;
+
+      if (state.phase === "lobby") {
+        pictionaryStrokes = [];
+        gameStage.innerHTML = `
+          <div class="mode-badge">🎨 Pictionary de Noël</div>
+          <div class="question-box">L'animateur va lancer la manche sur le Grand Écran !<br>Tu veux dessiner le prochain mot secret ?</div>
+          <button type="button" id="volunteerDrawBtn" class="btn-gold">🙋 Je veux dessiner !</button>
+        `;
+        document.getElementById("volunteerDrawBtn").addEventListener("click", async () => {
+          await updateDoc(doc(db, PARTY_STATE_COLLECTION, PARTY_STATE_DOC), {
+            drawerId: currentUserId,
+            drawerName: currentUserName,
+            drawerAvatar: currentUserAvatar
+          });
+        });
+        return;
+      }
+
+      if (state.phase === "won") {
+        const isWinner = state.winnerId === currentUserId;
+        const isDrawer = state.drawerId === currentUserId;
+        if (isWinner) {
+          awardOnce(`pic_win_${rId}`, 40, "pictionary", `Pictionary: ${state.word}`);
+        } else if (isDrawer) {
+          awardOnce(`pic_draw_${rId}`, 20, "pictionary", `Dessin Pictionary: ${state.word}`);
+        }
+        gameStage.innerHTML = `
+          <div class="mode-badge">🎨 Mot trouvé !</div>
+          <div class="question-box">
+            Le mot était : <strong style="color: var(--gold);">${escapeHtml(state.word || "")}</strong><br>
+            Trouvé par <strong>${escapeHtml(state.winnerName || "un joueur")}</strong> !
+          </div>
+          ${isWinner ? `<div class="points-toast">🏆 Bravo ! +40 pts ajoutés au classement familial !</div>` : ""}
+          ${isDrawer ? `<div class="points-toast">🎨 Super dessin ! +20 pts ajoutés au classement familial !</div>` : ""}
+        `;
+        return;
+      }
+
+      // Phase drawing
+      if (state.drawerId === currentUserId) {
+        pictionaryStrokes = [];
+        gameStage.innerHTML = `
+          <div class="mode-badge">🎨 À toi de dessiner !</div>
+          <div class="question-box" style="margin-bottom: 10px;">
+            Mot secret à faire deviner :<br>
+            <span style="font-family: 'Chango', cursive; font-size: 1.45rem; color: var(--gold);">${escapeHtml(state.word || "")}</span>
+          </div>
+          <div class="draw-tools">
+            <button type="button" class="color-dot active" data-col="#111111" style="background: #111111;"></button>
+            <button type="button" class="color-dot" data-col="#d32f2f" style="background: #d32f2f;"></button>
+            <button type="button" class="color-dot" data-col="#1b7a3a" style="background: #1b7a3a;"></button>
+            <button type="button" class="color-dot" data-col="#f59e0b" style="background: #f59e0b;"></button>
+            <button type="button" class="color-dot" data-col="#ffffff" style="background: #ffffff;"></button>
+            <button type="button" id="undoStrokeBtn" class="tool-mini-btn">↩️ Annuler</button>
+            <button type="button" id="clearPadBtn" class="tool-mini-btn">🗑️ Effacer</button>
+          </div>
+          <canvas id="drawPad" class="pictionary-pad" width="640" height="480"></canvas>
+        `;
+
+        const pad = document.getElementById("drawPad");
+        const ctx = pad.getContext("2d");
+        let activeColor = "#111111";
+        let isDrawing = false;
+        let activeStroke = null;
+
+        function redrawLocalPad() {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, pad.width, pad.height);
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          for (const st of pictionaryStrokes) {
+            if (!st.pts || st.pts.length < 2) continue;
+            ctx.strokeStyle = st.color;
+            ctx.lineWidth = st.color === "#ffffff" ? 22 : 7;
+            ctx.beginPath();
+            ctx.moveTo(st.pts[0][0] * pad.width, st.pts[0][1] * pad.height);
+            for (let i = 1; i < st.pts.length; i++) {
+              ctx.lineTo(st.pts[i][0] * pad.width, st.pts[i][1] * pad.height);
+            }
+            ctx.stroke();
+          }
+        }
+        redrawLocalPad();
+
+        function scheduleSync() {
+          if (syncCanvasTimer) return;
+          syncCanvasTimer = setTimeout(async () => {
+            syncCanvasTimer = null;
+            try {
+              await setDoc(doc(db, PARTY_ROUNDS_COLLECTION, rId, "canvas", "state"), {
+                strokesJson: JSON.stringify(pictionaryStrokes),
+                updatedAt: Date.now()
+              });
+            } catch (err) {
+              console.warn("Erreur sync dessin :", err);
+            }
+          }, 220);
+        }
+
+        function getNormPos(e) {
+          const rect = pad.getBoundingClientRect();
+          return [
+            Number(((e.clientX - rect.left) / rect.width).toFixed(4)),
+            Number(((e.clientY - rect.top) / rect.height).toFixed(4))
+          ];
+        }
+
+        pad.addEventListener("pointerdown", (e) => {
+          pad.setPointerCapture(e.pointerId);
+          isDrawing = true;
+          const pt = getNormPos(e);
+          activeStroke = { color: activeColor, pts: [pt, pt] };
+          pictionaryStrokes.push(activeStroke);
+          redrawLocalPad();
+        });
+
+        pad.addEventListener("pointermove", (e) => {
+          if (!isDrawing || !activeStroke) return;
+          activeStroke.pts.push(getNormPos(e));
+          redrawLocalPad();
+          scheduleSync();
+        });
+
+        const endStroke = () => {
+          if (!isDrawing) return;
+          isDrawing = false;
+          activeStroke = null;
+          scheduleSync();
+        };
+        pad.addEventListener("pointerup", endStroke);
+        pad.addEventListener("pointercancel", endStroke);
+
+        gameStage.querySelectorAll(".color-dot").forEach(dot => {
+          dot.addEventListener("click", () => {
+            gameStage.querySelectorAll(".color-dot").forEach(d => d.classList.remove("active"));
+            dot.classList.add("active");
+            activeColor = dot.dataset.col;
+          });
+        });
+        document.getElementById("undoStrokeBtn").addEventListener("click", () => {
+          pictionaryStrokes.pop();
+          redrawLocalPad();
+          scheduleSync();
+        });
+        document.getElementById("clearPadBtn").addEventListener("click", () => {
+          pictionaryStrokes = [];
+          redrawLocalPad();
+          scheduleSync();
+        });
+      } else {
+        const masked = (state.word || "").replace(/[A-Za-zÀ-ÿ]/g, "_ ");
+        gameStage.innerHTML = `
+          <div class="mode-badge">🎨 Devine le dessin !</div>
+          <div class="question-box">
+            <strong>${escapeHtml(state.drawerName || "Un joueur")}</strong> est en train de dessiner sur le Grand Écran !<br>
+            <span style="letter-spacing: 2px; color: var(--gold); font-size: 1.15rem;">${escapeHtml(masked)}</span>
+          </div>
+          <form id="guessForm">
+            <input type="text" id="guessInput" class="party-input" placeholder="Tape ta proposition..." autocomplete="off">
+            <button type="submit" class="btn-gold">Proposer ✨</button>
+          </form>
+          <div id="guessFeedback"></div>
+        `;
+
+        document.getElementById("guessForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const inputEl = document.getElementById("guessInput");
+          const guess = inputEl.value.trim();
+          if (!guess) return;
+          inputEl.value = "";
+
+          const isMatch = normalizeGuessText(guess) === normalizeGuessText(state.word);
+          if (isMatch) {
+            try {
+              await runTransaction(db, async (tx) => {
+                const stateRef = doc(db, PARTY_STATE_COLLECTION, PARTY_STATE_DOC);
+                const snap = await tx.get(stateRef);
+                if (!snap.exists()) return;
+                const d = snap.data();
+                if (d.mode === "pictionary" && d.roundId === rId && d.phase === "drawing") {
+                  tx.update(stateRef, {
+                    phase: "won",
+                    winnerId: currentUserId,
+                    winnerName: currentUserName,
+                    winnerAvatar: currentUserAvatar
+                  });
+                }
+              });
+            } catch (err) {
+              console.error("Erreur validation Pictionary :", err);
+            }
+          } else {
+            document.getElementById("guessFeedback").innerHTML = `<div class="points-toast" style="background: rgba(180,30,30,0.35); border-color: #ff6b6b; color: #ffd6d6;">❌ « ${escapeHtml(guess)} » n'est pas le bon mot !</div>`;
+            await addDoc(collection(db, PARTY_ROUNDS_COLLECTION, rId, "guesses"), {
+              username: currentUserName,
+              guess,
+              createdAt: Date.now()
+            });
+          }
+        });
+      }
+    }
+
+    // ================= 4. BUZZER / BLIND TEST =================
+    function renderBuzzerStage(state) {
+      const rId = state.roundId;
+      const isArmed = state.phase === "armed";
+      const isBuzzedByMe = state.winnerId === currentUserId;
+
+      if (state.phase === "resolved" && state.result === "correct" && isBuzzedByMe) {
+        awardOnce(`buzz_${rId}`, 30, "buzzer", `Blind Test: ${state.trackTitle || "Manche"}`);
+      }
+
+      let statusHtml = "";
+      if (state.phase === "ready") {
+        statusHtml = "⏳ Prépare ton doigt ! L'animateur va lancer la musique...";
+      } else if (isArmed) {
+        statusHtml = "🎵 Écoute bien le Grand Écran et appuie dès que tu sais !";
+      } else if (state.phase === "buzzed") {
+        statusHtml = isBuzzedByMe
+          ? "🚨 C'EST TOI QUI AS BUZZÉ EN PREMIER ! Donne ta réponse à voix haute !"
+          : `🔒 ${escapeHtml(state.winnerName || "Un joueur")} a buzzé en premier !`;
+      } else if (state.phase === "resolved") {
+        statusHtml = state.result === "correct"
+          ? `✅ Bonne réponse de ${escapeHtml(state.winnerName || "")} ! (+30 pts)`
+          : "❌ Mauvaise réponse ! Manche terminée.";
+      }
+
+      gameStage.innerHTML = `
+        <div class="mode-badge">🔔 Buzzer • Blind Test</div>
+        <div class="question-box">${statusHtml}</div>
+        <div class="buzzer-wrap">
+          <button type="button" id="giantBuzzerBtn" class="giant-buzzer" ${isArmed ? "" : "disabled"}>
+            <span>🚨</span>
+            <span>BUZZER !</span>
+          </button>
+        </div>
+        ${state.phase === "resolved" && state.result === "correct" && isBuzzedByMe ? `<div class="points-toast">🏆 +30 pts ajoutés au classement familial !</div>` : ""}
+      `;
+
+      const buzzBtn = document.getElementById("giantBuzzerBtn");
+      if (buzzBtn && isArmed) {
+        buzzBtn.addEventListener("click", async () => {
+          buzzBtn.disabled = true;
+          navigator.vibrate?.(90);
+          try {
+            await runTransaction(db, async (tx) => {
+              const ref = doc(db, PARTY_STATE_COLLECTION, PARTY_STATE_DOC);
+              const snap = await tx.get(ref);
+              if (!snap.exists()) return;
+              const d = snap.data();
+              if (d.mode === "buzzer" && d.roundId === rId && d.phase === "armed") {
+                tx.update(ref, {
+                  phase: "buzzed",
+                  winnerId: currentUserId,
+                  winnerName: currentUserName,
+                  winnerAvatar: currentUserAvatar,
+                  buzzedAt: Date.now()
+                });
+              }
+            });
+          } catch (err) {
+            console.error("Erreur buzzer :", err);
+          }
+        });
+      }
+    }
+
+    // ================= 5. AWARDS / SONDAGES FLASH =================
+    async function renderAwardsStage(state) {
+      const rId = state.roundId;
+      const candidates = Array.isArray(state.candidates) && state.candidates.length > 0
+        ? state.candidates
+        : knownPlayers;
+
+      if (localAwardVote && localAwardVote.roundId !== rId) localAwardVote = null;
+      if (!localAwardVote) {
+        try {
+          const v = await getDoc(doc(db, PARTY_ROUNDS_COLLECTION, rId, "votes", currentUserId));
+          if (v.exists()) localAwardVote = { roundId: rId, targetId: v.data().targetId };
+        } catch (_) {}
+      }
+
+      if (state.phase === "results") {
+        const winnerIds = Array.isArray(state.winnerIds) ? state.winnerIds : [];
+        const iWon = winnerIds.includes(currentUserId);
+        if (iWon) {
+          await awardOnce(`award_${rId}`, 30, "awards", state.categoryTitle || "Award Soirée");
+        }
+        gameStage.innerHTML = `
+          <div class="mode-badge">🗳️ Résultats de l'Award</div>
+          <div class="question-box">
+            <strong>${escapeHtml(state.categoryTitle || "")}</strong><br>
+            🏆 Gagnant(e) : <strong style="color: var(--gold);">${escapeHtml(state.winnerNames || "Personne")}</strong>
+          </div>
+          ${iWon ? `<div class="points-toast">🏆 Félicitations ! Tu remportes +30 pts au classement familial !</div>` : ""}
+        `;
+        return;
+      }
+
+      gameStage.innerHTML = `
+        <div class="mode-badge">🗳️ Vote Flash</div>
+        <div class="question-box">${escapeHtml(state.categoryTitle || "Vote pour ton favori !")}</div>
+        <div class="vote-players-grid">
+          ${candidates.map(p => `
+            <button type="button" class="vote-player-btn ${localAwardVote?.targetId === p.userId ? "selected" : ""}" data-target="${escapeHtml(p.userId)}" ${localAwardVote ? "disabled" : ""}>
+              <img src="${escapeHtml(p.avatar || DEFAULT_AVATAR)}" alt="">
+              <span>${escapeHtml(p.username)}</span>
+            </button>
+          `).join("")}
+        </div>
+        ${localAwardVote ? `<div class="points-toast">✅ Vote enregistré ! Regarde la barre de progression sur la TV !</div>` : ""}
+      `;
+
+      if (!localAwardVote) {
+        gameStage.querySelectorAll(".vote-player-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const targetId = btn.dataset.target;
+            localAwardVote = { roundId: rId, targetId };
+            renderAwardsStage(state);
+            await setDoc(doc(db, PARTY_ROUNDS_COLLECTION, rId, "votes", currentUserId), {
+              voterId: currentUserId,
+              targetId
+            });
+          });
+        });
+      }
+    }
+
+    // ================= ÉCOUTE TEMPS RÉEL DE LA TV =================
+    onSnapshot(doc(db, PARTY_STATE_COLLECTION, PARTY_STATE_DOC), (snap) => {
+      const state = snap.exists() ? snap.data() : { mode: "photos" };
+      currentState = state;
+
+      const sig = JSON.stringify({
+        mode: state.mode,
+        roundId: state.roundId,
+        phase: state.phase,
+        qIdx: state.questionIndex,
+        subIdx: state.activeSubmissionIdx,
+        drawerId: state.drawerId,
+        winnerId: state.winnerId,
+        result: state.result,
+        winnerNames: state.winnerNames
+      });
+
+      if (sig === lastRenderSignature) return;
+      lastRenderSignature = sig;
+
+      if (state.mode === "quiz") {
+        renderQuizStage(state);
+      } else if (state.mode === "who_said") {
+        renderWhoSaidStage(state);
+      } else if (state.mode === "pictionary") {
+        renderPictionaryStage(state);
+      } else if (state.mode === "buzzer") {
+        renderBuzzerStage(state);
+      } else if (state.mode === "awards") {
+        renderAwardsStage(state);
+      } else {
+        renderIdlePhotos();
+      }
+    });
+  </script>
+
+  <script src="static/java/snow.js"></script>
+  <script src="static/java/theme.js"></script>
+  <script src="static/java/transitions.js"></script>
+  <script src="static/java/pwa-notifications.js"></script>
+</body>
+</html>

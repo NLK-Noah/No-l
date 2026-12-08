@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Envoyer une photo - Mur Photo Live</title>
+  <link rel="icon" type="image/png" href="static/png/naima.png">
+  <link href="https://fonts.googleapis.com/css2?family=Chango&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/noel-3d.css">
+  <link rel="stylesheet" href="static/css/transitions.css">
+  <link rel="stylesheet" href="static/css/pwa-notifications.css">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#830303">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Noël 2026">
+  <link rel="apple-touch-icon" href="./static/png/apple-touch-icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 50px;
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #1a472a 0%, #052210 100%) !important;
+      color: white;
+      font-family: 'Poppins', 'Arial', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .back {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 44px;
+      z-index: 1000;
+    }
+    .back img {
+      width: 100%;
+      display: block;
+    }
+
+    .party-card {
+      width: 100%;
+      max-width: 560px;
+      margin-top: 48px;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 4px solid var(--gold);
+      border-radius: 30px;
+      padding: 24px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      position: relative;
+      z-index: 100;
+      text-align: center;
+    }
+
+    .page-title {
+      font-family: 'Chango', cursive;
+      color: var(--gold);
+      font-size: clamp(1.35rem, 5vw, 2rem);
+      margin: 0 0 6px 0;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.85);
+    }
+
+    .page-subtitle {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.88);
+      margin: 0 0 16px 0;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 6px 14px 6px 8px;
+      margin-bottom: 18px;
+    }
+    .user-pill img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: #111;
+    }
+    .user-pill span {
+      font-weight: 600;
+      color: var(--gold);
+      font-size: 0.92rem;
+    }
+
+    /* Viewport Caméra / Aperçu */
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 4 / 3;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 3px solid var(--gold);
+      background: #0b110d;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-wrapper video,
+    .stage-wrapper img.preview-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.2s ease;
+    }
+
+    .stage-wrapper video.mirrored {
+      transform: scaleX(-1);
+    }
+
+    .camera-fallback {
+      padding: 20px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .flip-cam-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 20;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: rgba(0, 0, 0, 0.65);
+      color: white;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Overlay CSS du cadre de Noël sur l'aperçu */
+    .christmas-frame-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+      border: 8px solid #8b0000;
+      box-shadow: inset 0 0 0 4px #ffd700;
+    }
+    .christmas-frame-overlay.active {
+      display: block;
+    }
+    .frame-corner {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      background: #1a5e2a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+    .frame-corner.tl { top: 0; left: 0; border-bottom-right-radius: 26px; }
+    .frame-corner.tr { top: 0; right: 0; border-bottom-left-radius: 26px; }
+    .frame-corner.bl { bottom: 0; left: 0; border-top-right-radius: 26px; }
+    .frame-corner.br { bottom: 0; right: 0; border-top-left-radius: 26px; }
+
+    .frame-top-star {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.35rem;
+    }
+    .frame-banner {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(131, 3, 3, 0.92);
+      color: #ffd700;
+      border: 2px solid #ffd700;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Barre des filtres */
+    .filters-label {
+      font-size: 0.8rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin: 6px 0 8px;
+      font-weight: 700;
+    }
+
+    .filters-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 215, 0, 0.45);
+      color: white;
+      border-radius: 14px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+    }
+    .filter-pill:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 215, 0, 0.2);
+    }
+    .filter-pill.active {
+      background: linear-gradient(135deg, #ffd700, #ffae00);
+      color: #4a0000;
+      border-color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+    }
+
+    /* Contrôles capture / import */
+    .capture-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .btn-snap-live {
+      grid-column: 1 / -1;
+      background: linear-gradient(to bottom, #ff2b2b, #990000);
+      border: 3px solid var(--gold);
+      color: white;
+      padding: 13px 18px;
+      border-radius: 18px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 5px 0 #550000, 0 8px 18px rgba(0,0,0,0.45);
+      transition: transform 0.12s;
+    }
+    .btn-snap-live:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #550000;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      padding: 10px 12px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 215, 0, 0.2);
+    }
+
+    /* Zone légende & envoi */
+    .caption-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: 2px solid var(--gold);
+      background: rgba(255, 255, 255, 0.95);
+      color: #222;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .send-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-retake {
+      flex: 1;
+      min-width: 120px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      color: white;
+      padding: 12px;
+      border-radius: 18px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-send-wall {
+      flex: 2;
+      min-width: 190px;
+      background: linear-gradient(135deg, #ffd700, #ff9900);
+      border: 2px solid white;
+      color: #4a0000;
+      padding: 12px 18px;
+      border-radius: 18px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 6px 18px rgba(255, 215, 0, 0.4);
+      transition: transform 0.15s;
+    }
+    .btn-send-wall:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .status-banner.success {
+      display: block;
+      background: rgba(26, 140, 65, 0.35);
+      border: 2px solid #64ff88;
+      color: #c8ffda;
+    }
+    .status-banner.error {
+      display: block;
+      background: rgba(180, 20, 20, 0.45);
+      border: 2px solid #ff6b6b;
+      color: #ffd0d0;
+    }
+
+    /* Aperçu récent du mur */
+    .recent-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(255, 215, 0, 0.4);
+    }
+    .recent-title {
+      color: var(--gold);
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+    }
+    .recent-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .recent-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 215, 0, 0.55);
+      aspect-ratio: 1 / 1;
+      background: #111;
+    }
+    .recent-item img.recent-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .recent-author {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      padding: 12px 5px 4px;
+      font-size: 0.7rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recent-author img {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .reaction-strip {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 215, 0, 0.45);
+    }
+    .reaction-strip-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 0 0 8px 0;
+    }
+    .reaction-btns {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .react-btn {
+      background: rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(255, 215, 0, 0.5);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .react-btn:active {
+      transform: scale(1.25);
+      background: rgba(255, 215, 0, 0.3);
+    }
+
+    #snow-container {
+      position: fixed;
+      pointer-events: none;
+      inset: 0;
+      overflow: hidden;
+      z-index: 9999;
+    }
+    .snowflake {
+      position: absolute;
+      top: -15px;
+      color: white;
+      animation: fallSnow linear infinite;
+      opacity: 0.75;
+    }
+    @keyframes fallSnow {
+      to {
+        transform: translateY(110vh);
+        opacity: 0.15;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="snow-container"></div>
+
+  <a href="menu.html" class="back" title="Retour au menu">
+    <img src="static/png/back.png" alt="Retour">
+  </a>
+
+  <div class="party-card">
+    <h1 class="page-title">📸 Mur Photo Live</h1>
+    <p class="page-subtitle">Prends une photo ou choisis-en une pour l'afficher en direct sur le Grand Écran !</p>
+
+    <div class="user-pill">
+      <img id="currentUserAvatarImg" src="static/png/naima.png" alt="Avatar">
+      <span id="currentUserNameLabel">Membre</span>
+    </div>
+
+    <!-- Zone caméra / aperçu -->
+    <div class="stage-wrapper" id="stageWrapper">
+      <video id="liveVideo" autoplay playsinline muted class="mirrored"></video>
+      <img id="previewImage" class="preview-photo" alt="Aperçu photo" style="display: none;">
+      <div id="cameraFallbackMsg" class="camera-fallback" style="display: none;">
+        📷 Caméra en direct indisponible.<br>
+        Utilise les boutons ci-dessous pour prendre une photo avec ton téléphone ou en choisir une dans ta galerie !
+      </div>
+      <button type="button" id="flipCameraBtn" class="flip-cam-btn" title="Changer de caméra">🔄</button>
+
+      <!-- Cadre de Noël en aperçu CSS -->
+      <div id="christmasFrameOverlay" class="christmas-frame-overlay">
+        <div class="frame-corner tl">🎄</div>
+        <div class="frame-corner tr">🎁</div>
+        <div class="frame-corner bl">❄️</div>
+        <div class="frame-corner br">🎅</div>
+        <div class="frame-top-star">⭐</div>
+        <div class="frame-banner">🎄 Soirée de Noël ✨</div>
+      </div>
+    </div>
+
+    <!-- Inputs cachés pour caméra native téléphone & galerie -->
+    <input type="file" id="nativeCameraInput" accept="image/*" capture="environment" style="display: none;">
+    <input type="file" id="galleryFileInput" accept="image/*" style="display: none;">
+
+    <!-- Choix de filtre CSS -->
+    <div class="filters-label">🎨 Personnalisation & Filtres</div>
+    <div class="filters-row" id="filtersRow"></div>
+
+    <!-- Mode capture -->
+    <div id="captureModeControls" class="capture-actions">
+      <button type="button" id="snapLiveBtn" class="btn-snap-live">📸 Prendre la photo</button>
+      <button type="button" id="nativeCamBtn" class="btn-secondary">📱 Caméra téléphone</button>
+      <button type="button" id="galleryPickBtn" class="btn-secondary">🖼️ Importer galerie</button>
+    </div>
+
+    <!-- Mode prévisualisation & envoi -->
+    <div id="previewModeControls" style="display: none;">
+      <input type="text" id="captionInput" class="caption-input" maxlength="120" placeholder="💬 Ajouter un petit mot pour la soirée (optionnel)...">
+      <div class="send-actions">
+        <button type="button" id="retakeBtn" class="btn-retake">🔄 Reprendre</button>
+        <button type="button" id="sendPhotoBtn" class="btn-send-wall">🚀 Envoyer sur le Mur !</button>
+      </div>
+    </div>
+
+    <div id="statusBanner" class="status-banner"></div>
+
+    <!-- Réactions Live vers le Grand Écran -->
+    <div class="reaction-strip">
+      <p class="reaction-strip-title">✨ Envoyer une réaction en direct sur le Grand Écran :</p>
+      <div class="reaction-btns" id="liveReactionBtns">
+        <button type="button" class="react-btn" data-emoji="❤️">❤️</button>
+        <button type="button" class="react-btn" data-emoji="😂">😂</button>
+        <button type="button" class="react-btn" data-emoji="🎄">🎄</button>
+        <button type="button" class="react-btn" data-emoji="🔥">🔥</button>
+        <button type="button" class="react-btn" data-emoji="🎅">🎅</button>
+        <button type="button" class="react-btn" data-emoji="🥂">🥂</button>
+      </div>
+    </div>
+
+    <!-- Aperçu des dernières photos de la soirée -->
+    <div class="recent-section">
+      <p class="recent-title">✨ Dernières photos envoyées (<span id="photoCountBadge">0</span>)</p>
+      <div class="recent-grid" id="recentPhotosGrid"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { db, storage } from "./static/java/firebase-init.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      getDoc,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+    import {
+      ref as storageRef,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
+    import {
+      PARTY_PHOTOS_COLLECTION,
+      DEFAULT_AVATAR,
+      PARTY_FILTERS,
+      getUserId,
+      escapeHtml,
+      applyPixelFilterFallback,
+      drawChristmasFrameOnCanvas,
+      sendLiveReaction
+    } from "./static/java/party-wall-common.js";
+
+    // 1. Vérification membre connecté (stack actuelle)
+    const currentUserName = (localStorage.getItem("username") || "").trim();
+    if (!currentUserName) {
+      window.location.href = "index.html";
+    }
+
+    const currentUserId = getUserId(currentUserName);
+    let currentUserAvatar = localStorage.getItem("userAvatar") || DEFAULT_AVATAR;
+
+    const userAvatarImg = document.getElementById("currentUserAvatarImg");
+    const userNameLabel = document.getElementById("currentUserNameLabel");
+    userNameLabel.textContent = currentUserName;
+    userAvatarImg.src = currentUserAvatar;
+
+    // Synchroniser l'avatar/bitmoji depuis Firestore au cas où il n'est pas encore en cache local
+    (async () => {
+      try {
+        const userSnap = await getDoc(doc(db, "users", currentUserId));
+        if (userSnap.exists()) {
+          const data = userSnap.data();
+          if (data.avatar) {
+            currentUserAvatar = data.avatar;
+            userAvatarImg.src = currentUserAvatar;
+            localStorage.setItem("userAvatar", currentUserAvatar);
+          }
+        }
+      } catch (err) {
+        console.warn("Impossible de synchroniser le profil utilisateur :", err);
+      }
+    })();
+
+    // Éléments DOM
+    const liveVideo = document.getElementById("liveVideo");
+    const previewImage = document.getElementById("previewImage");
+    const cameraFallbackMsg = document.getElementById("cameraFallbackMsg");
+    const flipCameraBtn = document.getElementById("flipCameraBtn");
+    const christmasFrameOverlay = document.getElementById("christmasFrameOverlay");
+    const filtersRow = document.getElementById("filtersRow");
+    const nativeCameraInput = document.getElementById("nativeCameraInput");
+    const galleryFileInput = document.getElementById("galleryFileInput");
+    const captureModeControls = document.getElementById("captureModeControls");
+    const previewModeControls = document.getElementById("previewModeControls");
+    const snapLiveBtn = document.getElementById("snapLiveBtn");
+    const nativeCamBtn = document.getElementById("nativeCamBtn");
+    const galleryPickBtn = document.getElementById("galleryPickBtn");
+    const retakeBtn = document.getElementById("retakeBtn");
+    const sendPhotoBtn = document.getElementById("sendPhotoBtn");
+    const captionInput = document.getElementById("captionInput");
+    const statusBanner = document.getElementById("statusBanner");
+    const recentPhotosGrid = document.getElementById("recentPhotosGrid");
+    const photoCountBadge = document.getElementById("photoCountBadge");
+
+    let activeStream = null;
+    let facingMode = "user";
+    let selectedFilterId = "normal";
+    let capturedSourceCanvas = null; // Image brute capturée/importée avant filtre final
+    let isPreviewMode = false;
+
+    // 2. Construire les boutons de filtres
+    function renderFiltersBar() {
+      filtersRow.innerHTML = PARTY_FILTERS.map(f => `
+        <button type="button" class="filter-pill ${f.id === selectedFilterId ? "active" : ""}" data-filter-id="${f.id}">
+          <span>${f.emoji}</span>
+          <span>${f.label}</span>
+        </button>
+      `).join("");
+
+      filtersRow.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedFilterId = btn.dataset.filterId;
+          filtersRow.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          applyPreviewFilter();
+        });
+      });
+    }
+
+    function applyPreviewFilter() {
+      const filter = PARTY_FILTERS.find(f => f.id === selectedFilterId) || PARTY_FILTERS[0];
+      liveVideo.style.filter = filter.cssFilter;
+      previewImage.style.filter = filter.cssFilter;
+      christmasFrameOverlay.classList.toggle("active", Boolean(filter.hasFrame));
+    }
+
+    // 3. Gestion de la caméra en direct
+    async function startLiveCamera() {
+      stopLiveCamera();
+      cameraFallbackMsg.style.display = "none";
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        liveVideo.style.display = "none";
+        flipCameraBtn.style.display = "none";
+        snapLiveBtn.style.display = "none";
+        cameraFallbackMsg.style.display = "block";
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode,
+            width: { ideal: 1280 },
+            height: { ideal: 960 }
+          },
+          audio: false
+        });
+        activeStream = stream;
+        liveVideo.srcObject = stream;
+        liveVideo.style.display = "block";
+        liveVideo.classList.toggle("mirrored", facingMode === "user");
+        flipCameraBtn.style.display = "flex";
+        snapLiveBtn.style.display = "block";
+      } catch (err) {
+        console.warn("Caméra en direct refusée ou indisponible :", err);
+        liveVideo.style.display = "none";
+        flipCameraBtn.style.display = "none";
+        snapLiveBtn.style.display = "none";
+        cameraFallbackMsg.style.display = "block";
+      }
+    }
+
+    function stopLiveCamera() {
+      if (activeStream) {
+        activeStream.getTracks().forEach(track => track.stop());
+        activeStream = null;
+      }
+    }
+
+    flipCameraBtn.addEventListener("click", () => {
+      facingMode = facingMode === "user" ? "environment" : "user";
+      startLiveCamera();
+    });
+
+    // 4. Capture depuis la vidéo en direct
+    snapLiveBtn.addEventListener("click", () => {
+      if (!liveVideo.videoWidth || !liveVideo.videoHeight) {
+        nativeCameraInput.click();
+        return;
+      }
+
+      const maxSide = 1080;
+      const vw = liveVideo.videoWidth;
+      const vh = liveVideo.videoHeight;
+      const scale = Math.min(1, maxSide / Math.max(vw, vh));
+      const outW = Math.round(vw * scale);
+      const outH = Math.round(vh * scale);
+
+      const rawCanvas = document.createElement("canvas");
+      rawCanvas.width = outW;
+      rawCanvas.height = outH;
+      const ctx = rawCanvas.getContext("2d");
+
+      if (facingMode === "user") {
+        ctx.translate(outW, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(liveVideo, 0, 0, outW, outH);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      enterPreviewMode(rawCanvas);
+    });
+
+    // 5. Capture depuis la caméra native ou la galerie
+    nativeCamBtn.addEventListener("click", () => nativeCameraInput.click());
+    galleryPickBtn.addEventListener("click", () => galleryFileInput.click());
+
+    function handleSelectedFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1080;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const outW = Math.round(img.width * scale);
+          const outH = Math.round(img.height * scale);
+
+          const rawCanvas = document.createElement("canvas");
+          rawCanvas.width = outW;
+          rawCanvas.height = outH;
+          const ctx = rawCanvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, outW, outH);
+
+          enterPreviewMode(rawCanvas);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    nativeCameraInput.addEventListener("change", (e) => {
+      handleSelectedFile(e.target.files && e.target.files[0]);
+      e.target.value = "";
+    });
+    galleryFileInput.addEventListener("change", (e) => {
+      handleSelectedFile(e.target.files && e.target.files[0]);
+      e.target.value = "";
+    });
+
+    function enterPreviewMode(rawCanvas) {
+      capturedSourceCanvas = rawCanvas;
+      isPreviewMode = true;
+      stopLiveCamera();
+
+      liveVideo.style.display = "none";
+      cameraFallbackMsg.style.display = "none";
+      flipCameraBtn.style.display = "none";
+
+      previewImage.src = rawCanvas.toDataURL("image/jpeg", 0.9);
+      previewImage.style.display = "block";
+      applyPreviewFilter();
+
+      captureModeControls.style.display = "none";
+      previewModeControls.style.display = "block";
+      hideStatus();
+    }
+
+    retakeBtn.addEventListener("click", () => {
+      capturedSourceCanvas = null;
+      isPreviewMode = false;
+      previewImage.style.display = "none";
+      previewModeControls.style.display = "none";
+      captureModeControls.style.display = "grid";
+      hideStatus();
+      startLiveCamera();
+    });
+
+    // 6. Rendu final de l'image avec filtre + cadre de Noël
+    function renderFinalCanvas(maxSide = 1080) {
+      const filter = PARTY_FILTERS.find(f => f.id === selectedFilterId) || PARTY_FILTERS[0];
+      const srcW = capturedSourceCanvas.width;
+      const srcH = capturedSourceCanvas.height;
+      const scale = Math.min(1, maxSide / Math.max(srcW, srcH));
+      const outW = Math.round(srcW * scale);
+      const outH = Math.round(srcH * scale);
+
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = outW;
+      outCanvas.height = outH;
+      const ctx = outCanvas.getContext("2d");
+
+      const supportsCtxFilter = typeof ctx.filter === "string";
+      if (supportsCtxFilter && filter.cssFilter !== "none") {
+        ctx.filter = filter.cssFilter;
+      }
+
+      ctx.drawImage(capturedSourceCanvas, 0, 0, outW, outH);
+      ctx.filter = "none";
+
+      // Fallback pixel si ctx.filter non supporté par le navigateur mobile
+      if (!supportsCtxFilter && filter.id !== "normal") {
+        applyPixelFilterFallback(ctx, outW, outH, filter.id);
+      }
+
+      if (filter.hasFrame) {
+        drawChristmasFrameOnCanvas(ctx, outW, outH);
+      }
+
+      return outCanvas;
+    }
+
+    function canvasToBlob(canvas, quality) {
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), "image/jpeg", quality);
+      });
+    }
+
+    // Compression garantie < 650 KB pour repli Firestore si Firebase Storage n'est pas activé/ouvert
+    function buildCompactDataUrl() {
+      const steps = [
+        { maxSide: 960, quality: 0.78 },
+        { maxSide: 800, quality: 0.72 },
+        { maxSide: 640, quality: 0.65 }
+      ];
+      for (const step of steps) {
+        const c = renderFinalCanvas(step.maxSide);
+        const dataUrl = c.toDataURL("image/jpeg", step.quality);
+        if (dataUrl.length < 680000) {
+          return dataUrl;
+        }
+      }
+      return renderFinalCanvas(520).toDataURL("image/jpeg", 0.58);
+    }
+
+    async function uploadPhotoToProjectStorage(blob) {
+      const fileName = `${currentUserId}_${Date.now()}.jpg`;
+      const fileRef = storageRef(storage, `party_photos/${fileName}`);
+
+      const uploadPromise = (async () => {
+        await uploadBytes(fileRef, blob, { contentType: "image/jpeg" });
+        return await getDownloadURL(fileRef);
+      })();
+
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("Storage upload timeout")), 6000)
+      );
+
+      return await Promise.race([uploadPromise, timeoutPromise]);
+    }
+
+    function showStatus(message, type) {
+      statusBanner.textContent = message;
+      statusBanner.className = `status-banner ${type}`;
+    }
+
+    function hideStatus() {
+      statusBanner.className = "status-banner";
+      statusBanner.textContent = "";
+    }
+
+    // 7. Envoi dans le stockage + Firestore
+    sendPhotoBtn.addEventListener("click", async () => {
+      if (!capturedSourceCanvas) return;
+
+      sendPhotoBtn.disabled = true;
+      retakeBtn.disabled = true;
+      sendPhotoBtn.textContent = "Envoi en cours... ⏳";
+      hideStatus();
+
+      try {
+        const finalCanvas = renderFinalCanvas(1080);
+        const blob = await canvasToBlob(finalCanvas, 0.84);
+
+        let finalPhotoUrl = "";
+        try {
+          if (blob) {
+            finalPhotoUrl = await uploadPhotoToProjectStorage(blob);
+          }
+        } catch (storageErr) {
+          console.warn("Firebase Storage indisponible, repli DataURL compressé :", storageErr);
+          finalPhotoUrl = buildCompactDataUrl();
+        }
+
+        if (!finalPhotoUrl) {
+          finalPhotoUrl = buildCompactDataUrl();
+        }
+
+        await addDoc(collection(db, PARTY_PHOTOS_COLLECTION), {
+          userId: currentUserId,
+          username: currentUserName,
+          avatar: currentUserAvatar,
+          photoUrl: finalPhotoUrl,
+          filter: selectedFilterId,
+          caption: captionInput.value.trim(),
+          timestamp: serverTimestamp(),
+          clientTimestamp: Date.now()
+        });
+
+        showStatus("🎉 Photo envoyée ! Elle va apparaître sur le Grand Écran ! ✨", "success");
+        captionInput.value = "";
+        capturedSourceCanvas = null;
+        isPreviewMode = false;
+        previewImage.style.display = "none";
+        previewModeControls.style.display = "none";
+        captureModeControls.style.display = "grid";
+        startLiveCamera();
+      } catch (err) {
+        console.error("Erreur lors de l'envoi de la photo :", err);
+        showStatus("❌ Erreur lors de l'envoi. Vérifie ta connexion et réessaie.", "error");
+      } finally {
+        sendPhotoBtn.disabled = false;
+        retakeBtn.disabled = false;
+        sendPhotoBtn.textContent = "🚀 Envoyer sur le Mur Photo !";
+      }
+    });
+
+    // 8. Affichage live des dernières photos envoyées
+    const recentQuery = query(
+      collection(db, PARTY_PHOTOS_COLLECTION),
+      orderBy("clientTimestamp", "desc"),
+      limit(6)
+    );
+    onSnapshot(recentQuery, (snapshot) => {
+      photoCountBadge.textContent = snapshot.size;
+      if (snapshot.empty) {
+        recentPhotosGrid.innerHTML = `<div style="grid-column: 1 / -1; font-size: 0.85rem; opacity: 0.75; padding: 10px;">Aucune photo pour le moment. Sois le premier ! 📸</div>`;
+        return;
+      }
+
+      recentPhotosGrid.innerHTML = "";
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const card = document.createElement("div");
+        card.className = "recent-item";
+        card.innerHTML = `
+          <img class="recent-photo" src="${escapeHtml(data.photoUrl)}" alt="Photo de ${escapeHtml(data.username)}">
+          <div class="recent-author">
+            <img src="${escapeHtml(data.avatar || DEFAULT_AVATAR)}" alt="">
+            <span>${escapeHtml(data.username || "Invité")}</span>
+          </div>
+        `;
+        recentPhotosGrid.appendChild(card);
+      });
+    });
+
+    renderFiltersBar();
+    applyPreviewFilter();
+    startLiveCamera();
+
+    // Réactions emoji live vers le Grand Écran
+    const firestoreHelpers = { addDoc, collection, serverTimestamp };
+    document.querySelectorAll("#liveReactionBtns .react-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const emoji = btn.dataset.emoji;
+        try {
+          await sendLiveReaction(db, firestoreHelpers, { emoji, username: currentUserName });
+        } catch (err) {
+          console.warn("Erreur envoi réaction :", err);
+        }
+      });
+    });
+
+    window.addEventListener("beforeunload", stopLiveCamera);
+  </script>
+
+  <script src="static/java/snow.js"></script>
+  <script src="static/java/theme.js"></script>
+  <script src="static/java/noel-ui.js"></script>
+  <script src="static/java/transitions.js"></script>
+  <script src="static/java/pwa-notifications.js"></script>
+</body>
+</html>

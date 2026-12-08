@@ -749,7 +749,8 @@
     <div class="leaderboard-card">
         <div class="leaderboard-header">
             <h2>🏆 Classement Général de la Famille</h2>
-            <p style="font-size: 0.85rem; opacity: 0.85;">Mis à jour en direct dès qu'un joueur valide son jeu du jour !</p>
+            <p style="font-size: 0.85rem; opacity: 0.85;">Mis à jour en direct (Calendrier de l'Avent + Jeux de la Soirée) !</p>
+            <a href="classement.html" class="quick-step-btn" style="display: inline-block; margin-top: 8px; text-decoration: none;">✨ Voir le Classement Animé en Grand 🏆</a>
         </div>
 
         <!-- Podium Top 3 -->
@@ -887,6 +888,7 @@ const GAMES_CATALOG = {
 
 // Stockage des scores de l'utilisateur courant
 const userPlayedDays = {}; // { dayNumber: { pointsEarned, userAnswer } }
+let userPartyPoints = 0;
 
 // Calcul des points
 function calcJustePrixScore(guess, actual) {
@@ -1003,7 +1005,7 @@ function renderCalendarGrid() {
     }
 
     // Mise à jour des stats globales du joueur
-    let totalScore = 0;
+    let totalScore = userPartyPoints;
     let completedCount = 0;
     Object.values(userPlayedDays).forEach(entry => {
         totalScore += entry.pointsEarned || 0;
@@ -1281,14 +1283,20 @@ const qScores = query(scoresRef, orderBy("timestamp", "desc"));
 
 onSnapshot(qScores, (snapshot) => {
     const usersMap = {};
+    userPartyPoints = 0;
 
     snapshot.forEach((docSnap) => {
         const d = docSnap.data();
-        const uId = d.userId || d.userName.toLowerCase();
+        const uId = d.userId || (d.userName || "anonyme").toLowerCase();
+        const isCalendarDay = typeof d.day === "number" && d.day >= 1 && d.day <= 24;
 
         // Récupérer les jours joués par l'utilisateur connecté
         if (uId === userId) {
-            userPlayedDays[d.day] = { pointsEarned: d.pointsEarned, userAnswer: d.userAnswer };
+            if (isCalendarDay) {
+                userPlayedDays[d.day] = { pointsEarned: d.pointsEarned, userAnswer: d.userAnswer };
+            } else {
+                userPartyPoints += (d.pointsEarned || 0);
+            }
         }
 
         if (!usersMap[uId]) {
@@ -1296,11 +1304,19 @@ onSnapshot(qScores, (snapshot) => {
                 name: d.userName || "Anonyme",
                 avatar: d.userAvatar || "static/png/naima.png",
                 totalPoints: 0,
-                daysCount: 0
+                daysCount: 0,
+                partyPoints: 0
             };
         }
+        if (d.userAvatar && d.userAvatar !== "static/png/naima.png") {
+            usersMap[uId].avatar = d.userAvatar;
+        }
         usersMap[uId].totalPoints += (d.pointsEarned || 0);
-        usersMap[uId].daysCount += 1;
+        if (isCalendarDay) {
+            usersMap[uId].daysCount += 1;
+        } else {
+            usersMap[uId].partyPoints += (d.pointsEarned || 0);
+        }
     });
 
     renderCalendarGrid();
@@ -1368,7 +1384,7 @@ function renderLeaderboard(playersList) {
             </div>
             <div class="rank-right">
                 <div class="rank-pts">${player.totalPoints} pts</div>
-                <div class="rank-days">${player.daysCount}/24 jour${player.daysCount > 1 ? 's' : ''}</div>
+                <div class="rank-days">${player.daysCount}/24 jour${player.daysCount > 1 ? 's' : ''}${player.partyPoints > 0 ? ` • 🎮 +${player.partyPoints} soirée` : ''}</div>
             </div>
         `;
         rankList.appendChild(row);

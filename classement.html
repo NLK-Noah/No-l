@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classement Général - Le Festin d'Hiver</title>
+  <link rel="icon" type="image/png" href="static/png/naima.png">
+  <link href="https://fonts.googleapis.com/css2?family=Chango&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/noel-3d.css">
+  <link rel="stylesheet" href="static/css/transitions.css">
+  <link rel="stylesheet" href="static/css/pwa-notifications.css">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#830303">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Noël 2026">
+  <link rel="apple-touch-icon" href="./static/png/apple-touch-icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 60px;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1f5432 0%, #0a2915 55%, #04130a 100%) !important;
+      color: white;
+      font-family: 'Poppins', 'Arial', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    #snow-container {
+      position: fixed;
+      pointer-events: none;
+      inset: 0;
+      overflow: hidden;
+      z-index: 9999;
+    }
+    .snowflake {
+      position: absolute;
+      top: -15px;
+      color: white;
+      animation: fallSnow linear infinite;
+      opacity: 0.7;
+    }
+    @keyframes fallSnow {
+      to { transform: translateY(110vh); opacity: 0.15; }
+    }
+
+    .confetti-burst {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      overflow: hidden;
+    }
+    .confetti-star {
+      position: absolute;
+      top: -30px;
+      font-size: 1.6rem;
+      animation: confettiDrop linear forwards;
+    }
+    @keyframes confettiDrop {
+      0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(540deg) scale(0.7); opacity: 0; }
+    }
+
+    .back {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 44px;
+      z-index: 1000;
+    }
+    .back img { width: 100%; display: block; }
+
+    .leaderboard-wrapper {
+      width: 100%;
+      max-width: 780px;
+      margin-top: 48px;
+      position: relative;
+      z-index: 100;
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 22px;
+      animation: heroDrop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes heroDrop {
+      from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hero-trophy {
+      font-size: 3.2rem;
+      display: inline-block;
+      animation: trophyFloat 2.6s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.7));
+    }
+    @keyframes trophyFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+
+    .hero-title {
+      font-family: 'Chango', cursive;
+      font-size: clamp(1.6rem, 5vw, 2.5rem);
+      color: var(--gold);
+      margin: 4px 0 6px;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85), 0 0 25px rgba(255, 215, 0, 0.4);
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #00e676;
+      box-shadow: 0 0 8px #00e676;
+      animation: pulseLive 1.4s infinite;
+    }
+    @keyframes pulseLive {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
+
+    /* Carte principale */
+    .board-card {
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 4px solid var(--gold);
+      border-radius: 32px;
+      padding: 26px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(255, 215, 0, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Rayons lumineux rotatifs derrière le podium */
+    .board-card::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      width: 540px;
+      height: 540px;
+      transform: translateX(-50%);
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 215, 0, 0.08) 20deg, transparent 40deg, rgba(255, 215, 0, 0.08) 140deg, transparent 160deg, rgba(255, 215, 0, 0.08) 260deg, transparent 280deg);
+      border-radius: 50%;
+      animation: spinRays 24s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes spinRays {
+      to { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    /* ================= PODIUM ANIMÉ ================= */
+    .podium-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      margin: 10px 0 28px;
+      min-height: 230px;
+      padding-top: 24px;
+    }
+
+    .podium-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 31%;
+      max-width: 175px;
+      opacity: 0;
+      animation: podiumPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .podium-col.rank-2 { animation-delay: 0.18s; }
+    .podium-col.rank-1 { animation-delay: 0.35s; }
+    .podium-col.rank-3 { animation-delay: 0.05s; }
+
+    @keyframes podiumPop {
+      from { opacity: 0; transform: translateY(35px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .crown-badge {
+      font-size: 1.9rem;
+      margin-bottom: -6px;
+      z-index: 3;
+      animation: crownBob 1.8s ease-in-out infinite;
+    }
+    @keyframes crownBob {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    .podium-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--gold);
+      background: #111;
+      margin-bottom: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+    }
+    .podium-col.rank-1 .podium-avatar {
+      width: 84px;
+      height: 84px;
+      border-width: 4px;
+      box-shadow: 0 0 26px rgba(255, 215, 0, 0.75);
+      animation: goldPulse 2s infinite alternate;
+    }
+    @keyframes goldPulse {
+      from { box-shadow: 0 0 18px rgba(255, 215, 0, 0.55); }
+      to { box-shadow: 0 0 34px rgba(255, 215, 0, 0.95); }
+    }
+
+    .podium-player-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .podium-pillar {
+      width: 100%;
+      border-radius: 18px 18px 8px 8px;
+      border: 2px solid var(--gold);
+      padding: 10px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 4px 12px rgba(255, 255, 255, 0.2), 0 8px 20px rgba(0, 0, 0, 0.6);
+      transform-origin: bottom;
+      animation: risePillar 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes risePillar {
+      from { transform: scaleY(0.2); }
+      to { transform: scaleY(1); }
+    }
+
+    .podium-col.rank-1 .podium-pillar {
+      min-height: 120px;
+      background: linear-gradient(180deg, #ffd700 0%, #d49400 100%);
+      color: #3d0000;
+    }
+    .podium-col.rank-2 .podium-pillar {
+      min-height: 94px;
+      background: linear-gradient(180deg, #e0e7ef 0%, #8e9eab 100%);
+      color: #1c242b;
+      border-color: #ffffff;
+    }
+    .podium-col.rank-3 .podium-pillar {
+      min-height: 76px;
+      background: linear-gradient(180deg, #e09153 0%, #9b4f1d 100%);
+      color: #2b1000;
+      border-color: #ffcf9f;
+    }
+
+    .pillar-medal { font-size: 1.25rem; font-weight: 800; }
+    .pillar-pts { font-family: 'Chango', cursive; font-size: 1.25rem; line-height: 1.15; }
+    .pillar-sub { font-size: 0.72rem; font-weight: 700; opacity: 0.85; }
+
+    /* ================= LISTE COMPLÈTE ANIMÉE ================= */
+    .rank-list {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rank-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 215, 0, 0.35);
+      border-radius: 18px;
+      padding: 12px 14px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateX(-24px);
+      animation: rowEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    @keyframes rowEnter {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .rank-row.is-me {
+      background: rgba(255, 215, 0, 0.14);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.28);
+    }
+
+    .rank-row.score-boosted {
+      animation: rowBoostPulse 1.6s ease;
+      border-color: #64ff88 !important;
+      box-shadow: 0 0 28px rgba(100, 255, 136, 0.65) !important;
+    }
+    @keyframes rowBoostPulse {
+      0% { transform: scale(1); }
+      25% { transform: scale(1.035); background: rgba(100, 255, 136, 0.25); }
+      100% { transform: scale(1); }
+    }
+
+    .rank-progress-bg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, rgba(255, 215, 0, 0.16), rgba(255, 215, 0, 0.03));
+      z-index: 0;
+      transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .rank-left {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rank-pos {
+      font-family: 'Chango', cursive;
+      font-size: 1.15rem;
+      min-width: 34px;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    .rank-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--gold);
+      background: #111;
+      flex-shrink: 0;
+    }
+
+    .rank-info {
+      min-width: 0;
+      text-align: left;
+    }
+    .rank-name {
+      font-weight: 800;
+      font-size: 1rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .me-tag {
+      background: var(--gold);
+      color: #4a0000;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .rank-breakdown {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+
+    .rank-right {
+      position: relative;
+      z-index: 1;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .rank-pts {
+      font-family: 'Chango', cursive;
+      font-size: 1.2rem;
+      color: var(--gold);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    .delta-float {
+      position: absolute;
+      right: 14px;
+      top: 4px;
+      background: #00e676;
+      color: #003314;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      z-index: 5;
+      pointer-events: none;
+      animation: floatDelta 2.2s ease-out forwards;
+    }
+    @keyframes floatDelta {
+      0% { opacity: 0; transform: translateY(12px) scale(0.8); }
+      20% { opacity: 1; transform: translateY(0) scale(1.1); }
+      80% { opacity: 1; transform: translateY(-10px) scale(1); }
+      100% { opacity: 0; transform: translateY(-22px) scale(0.95); }
+    }
+
+    .quick-links {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .quick-btn {
+      background: rgba(255, 215, 0, 0.16);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .quick-btn:hover {
+      background: rgba(255, 215, 0, 0.3);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div id="snow-container"></div>
+  <div id="confettiBurst" class="confetti-burst"></div>
+
+  <a href="menu.html" class="back" title="Retour au menu">
+    <img src="static/png/back.png" alt="Retour">
+  </a>
+
+  <main class="leaderboard-wrapper">
+    <div class="hero-header">
+      <div class="hero-trophy">🏆</div>
+      <h1 class="hero-title">Classement Général</h1>
+      <p class="hero-sub">Cumul en direct du Calendrier de l'Avent &amp; des Jeux de la Soirée</p>
+      <div class="live-pill">
+        <span class="live-dot"></span>
+        <span id="playersCountText">Connexion au classement live...</span>
+      </div>
+    </div>
+
+    <div class="board-card">
+      <div class="podium-stage" id="podiumStage" style="display: none;"></div>
+      <div class="rank-list" id="rankList">
+        <div style="text-align: center; padding: 30px; color: var(--gold); font-weight: 600;">
+          ⏳ Chargement du classement familial...
+        </div>
+      </div>
+
+      <div class="quick-links">
+        <a href="jeux_soiree.html" class="quick-btn">🎮 Jouer aux Jeux Soirée</a>
+        <a href="avent.html" class="quick-btn">📅 Calendrier de l'Avent</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { db } from "./static/java/firebase-init.js";
+    import {
+      collection,
+      query,
+      orderBy,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+    import {
+      SCORES_COLLECTION,
+      DEFAULT_AVATAR,
+      getAventUserId,
+      escapeHtml
+    } from "./static/java/party-wall-common.js";
+
+    const currentUserName = (localStorage.getItem("username") || "").trim();
+    const currentUserId = getAventUserId(currentUserName);
+
+    const podiumStage = document.getElementById("podiumStage");
+    const rankList = document.getElementById("rankList");
+    const playersCountText = document.getElementById("playersCountText");
+    const confettiBurst = document.getElementById("confettiBurst");
+
+    let previousScoresById = {};
+    let previousLeaderId = null;
+    let firstSnapshotDone = false;
+
+    function launchConfettiBurst() {
+      confettiBurst.innerHTML = "";
+      const icons = ["🏆", "✨", "🎄", "⭐", "🎉", "🎁"];
+      for (let i = 0; i < 28; i++) {
+        const span = document.createElement("span");
+        span.className = "confetti-star";
+        span.textContent = icons[i % icons.length];
+        span.style.left = `${Math.random() * 96}%`;
+        span.style.animationDuration = `${2 + Math.random() * 1.8}s`;
+        span.style.animationDelay = `${Math.random() * 0.5}s`;
+        confettiBurst.appendChild(span);
+      }
+      setTimeout(() => { confettiBurst.innerHTML = ""; }, 4200);
+    }
+
+    function animateValue(el, start, end, duration = 650, suffix = "") {
+      if (!el) return;
+      if (start === end) {
+        el.textContent = `${end}${suffix}`;
+        return;
+      }
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(start + (end - start) * eased);
+        el.textContent = `${current}${suffix}`;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function renderBoard(players) {
+      players.sort((a, b) => b.totalPoints - a.totalPoints || a.name.localeCompare(b.name));
+      playersCountText.textContent = `EN DIRECT • ${players.length} joueur${players.length > 1 ? "s" : ""}`;
+
+      if (players.length === 0) {
+        podiumStage.style.display = "none";
+        rankList.innerHTML = `
+          <div style="text-align: center; padding: 30px; color: var(--gold);">
+            🎅 Aucun point enregistré pour le moment.<br>
+            Joue à une case de l'Avent ou aux Jeux Soirée pour prendre la tête !
+          </div>
+        `;
+        return;
+      }
+
+      const leaderScore = Math.max(1, players[0].totalPoints);
+      const currentLeaderId = players[0].id;
+      const hasAnyGain = players.some(p => (previousScoresById[p.id] ?? p.totalPoints) < p.totalPoints);
+
+      if (firstSnapshotDone && (hasAnyGain || (previousLeaderId && previousLeaderId !== currentLeaderId))) {
+        launchConfettiBurst();
+      } else if (!firstSnapshotDone) {
+        launchConfettiBurst();
+      }
+      previousLeaderId = currentLeaderId;
+
+      // 1. Podium Top 3
+      podiumStage.style.display = "flex";
+      podiumStage.innerHTML = "";
+
+      const podiumSetup = [
+        { player: players[1], rank: 2, medal: "🥈 2ème" },
+        { player: players[0], rank: 1, medal: "🥇 1er" },
+        { player: players[2], rank: 3, medal: "🥉 3ème" }
+      ];
+
+      podiumSetup.forEach((slot) => {
+        if (!slot.player) return;
+        const p = slot.player;
+        const prevPts = previousScoresById[p.id] ?? 0;
+        const col = document.createElement("div");
+        col.className = `podium-col rank-${slot.rank}`;
+        col.innerHTML = `
+          ${slot.rank === 1 ? '<div class="crown-badge">👑</div>' : ""}
+          <img src="${escapeHtml(p.avatar)}" class="podium-avatar" alt="${escapeHtml(p.name)}">
+          <div class="podium-player-name">${escapeHtml(p.name)}</div>
+          <div class="podium-pillar">
+            <span class="pillar-medal">${slot.medal}</span>
+            <span class="pillar-pts" data-podium-pts="${escapeHtml(p.id)}">${prevPts}</span>
+            <span class="pillar-sub">points</span>
+          </div>
+        `;
+        podiumStage.appendChild(col);
+        const ptsEl = col.querySelector(`[data-podium-pts]`);
+        animateValue(ptsEl, firstSnapshotDone ? prevPts : 0, p.totalPoints, 750, "");
+      });
+
+      // 2. Liste complète des rangs
+      rankList.innerHTML = "";
+      players.forEach((p, idx) => {
+        const prevPts = previousScoresById[p.id] ?? 0;
+        const delta = firstSnapshotDone ? p.totalPoints - prevPts : 0;
+        const isMe = currentUserName && p.id === currentUserId;
+        const pct = Math.max(4, Math.round((p.totalPoints / leaderScore) * 100));
+        const posLabel = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+
+        const row = document.createElement("div");
+        row.className = `rank-row ${isMe ? "is-me" : ""} ${delta > 0 ? "score-boosted" : ""}`;
+        row.style.animationDelay = `${Math.min(idx * 0.06, 0.6)}s`;
+
+        row.innerHTML = `
+          <div class="rank-progress-bg" style="width: ${pct}%"></div>
+          ${delta > 0 ? `<div class="delta-float">+${delta} pts ✨</div>` : ""}
+          <div class="rank-left">
+            <span class="rank-pos">${posLabel}</span>
+            <img src="${escapeHtml(p.avatar)}" class="rank-avatar" alt="${escapeHtml(p.name)}">
+            <div class="rank-info">
+              <div class="rank-name">
+                <span>${escapeHtml(p.name)}</span>
+                ${isMe ? '<span class="me-tag">Toi</span>' : ""}
+              </div>
+              <div class="rank-breakdown">
+                📅 Avent : ${p.adventPoints} pts (${p.daysCount}/24j) • 🎮 Soirée : ${p.partyPoints} pts
+              </div>
+            </div>
+          </div>
+          <div class="rank-right">
+            <div class="rank-pts" data-row-pts="${escapeHtml(p.id)}">${prevPts} pts</div>
+          </div>
+        `;
+
+        rankList.appendChild(row);
+        const rowPtsEl = row.querySelector(`[data-row-pts]`);
+        animateValue(rowPtsEl, firstSnapshotDone ? prevPts : 0, p.totalPoints, 750, " pts");
+      });
+
+      // Sauvegarder snapshot pour les deltas futurs
+      const nextMap = {};
+      players.forEach(p => { nextMap[p.id] = p.totalPoints; });
+      previousScoresById = nextMap;
+      firstSnapshotDone = true;
+    }
+
+    const qScores = query(collection(db, SCORES_COLLECTION), orderBy("timestamp", "desc"));
+    onSnapshot(qScores, (snapshot) => {
+      const usersMap = {};
+
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        const uId = d.userId || getAventUserId(d.userName || "anonyme");
+        const isCalendarDay = typeof d.day === "number" && d.day >= 1 && d.day <= 24;
+        const pts = Number(d.pointsEarned || 0);
+
+        if (!usersMap[uId]) {
+          usersMap[uId] = {
+            id: uId,
+            name: d.userName || "Anonyme",
+            avatar: d.userAvatar || DEFAULT_AVATAR,
+            totalPoints: 0,
+            adventPoints: 0,
+            partyPoints: 0,
+            daysCount: 0
+          };
+        }
+
+        if (d.userAvatar && d.userAvatar !== DEFAULT_AVATAR) {
+          usersMap[uId].avatar = d.userAvatar;
+        }
+        usersMap[uId].totalPoints += pts;
+
+        if (isCalendarDay) {
+          usersMap[uId].adventPoints += pts;
+          usersMap[uId].daysCount += 1;
+        } else {
+          usersMap[uId].partyPoints += pts;
+        }
+      });
+
+      renderBoard(Object.values(usersMap));
+    });
+  </script>
+
+  <script src="static/java/snow.js"></script>
+  <script src="static/java/theme.js"></script>
+  <script src="static/java/transitions.js"></script>
+  <script src="static/java/pwa-notifications.js"></script>
+</body>
+</html>

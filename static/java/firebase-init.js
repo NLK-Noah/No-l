@@ -1,11 +1,12 @@
 // Import Firebase App (obligatoire)
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
-// Import Firestore
+// Import Firestore & Storage
 import { getFirestore } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import { getStorage } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-storage.js";
 
 // Configuration Firebase générée par la console
-const firebaseConfig = {
+export const firebaseConfig = {
     apiKey: "AIzaSyBVQh_y9U1D5gA7BmCCFJgOlEPlUAogxV8",
     authDomain: "santa-secret-3c1f4.firebaseapp.com",
     projectId: "santa-secret-3c1f4",
@@ -15,7 +16,8 @@ const firebaseConfig = {
 };
 
 // Initialisation Firebase
-const app = initializeApp(firebaseConfig);
+export const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
 
-// Initialisation Firestore
+// Initialisation Firestore & Storage
 export const db = getFirestore(app);
+export const storage = getStorage(app);
