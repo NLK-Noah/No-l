@@ -696,6 +696,7 @@
     <button type="button" class="dock-btn" data-mode="pictionary">🎨 Pictionary</button>
     <button type="button" class="dock-btn" data-mode="buzzer">🔔 Blind Test</button>
     <button type="button" class="dock-btn" data-mode="awards">🗳️ Awards Flash</button>
+    <button type="button" class="dock-btn" data-mode="north_pole">❄️ Enquête au Pôle Nord</button>
   </nav>
 
   <!-- 1. PROTECTION PIN -->
@@ -777,6 +778,7 @@
     import {
       collection,
       doc,
+      getDoc,
       setDoc,
       updateDoc,
       query,
@@ -1279,6 +1281,12 @@
             categoryTitle: AWARDS_CATEGORIES[0],
             candidates: connectedPlayers,
             phase: "voting"
+          });
+        } else if (mode === "north_pole") {
+          const linkedSession = await getDoc(doc(db, PARTY_STATE_COLLECTION, "north_pole"));
+          await setPartyMode({
+            mode: "north_pole",
+            roundId: linkedSession.exists() ? linkedSession.data().roundId || "" : ""
           });
         }
       });
@@ -1806,6 +1814,108 @@
       };
     }
 
+    function renderNorthPoleTv(state) {
+      clearRoundListeners();
+      const code = String(state.roundId || "");
+      liveStatusText.textContent = "ENQUÊTE AU PÔLE NORD • Partie sur téléphones";
+      const roleName = role => ({
+        saboteur: "Saboteur",
+        voyante: "Voyante",
+        gardien: "Gardien",
+        lutin: "Lutin"
+      }[role] || "Lutin");
+      if (!code) {
+        gameTvPanel.innerHTML = `
+          <h2 class="tv-game-title">❄️ L’Enquête au Pôle Nord</h2>
+          <p class="tv-question-big">Crée une partie dans l’onglet « Amis » sur un téléphone, puis appuie sur « Afficher sur le Grand Écran ».</p>
+        `;
+        return;
+      }
+
+      let session = null;
+      let players = [];
+      let round = null;
+      let moves = [];
+      const isStillCurrent = () => activeMode === "north_pole" && String(partyState.roundId || "") === code;
+      const render = () => {
+        if (!isStillCurrent()) return;
+        const alivePlayers = players.filter(player => player.alive !== false);
+        const memberNames = new Map(players.map(player => [player.id, player.username || "Joueur"]));
+        let phaseContent = `<p class="tv-question-big">En attente du lancement de la partie depuis un téléphone...</p>`;
+
+        if (!session) {
+          phaseContent = `<p class="tv-question-big">Chargement du salon…</p>`;
+        } else if (session.status === "closed") {
+          phaseContent = `<p class="tv-question-big">Cette session est terminée.</p>`;
+        } else if (session.status === "waiting") {
+          phaseContent = `<p class="tv-question-big">Les lutins rejoignent le salon. L’hôte lancera la partie depuis son téléphone.</p>`;
+        } else if (round?.phase === "night") {
+          const actionCount = moves.filter(move => move.nightNumber === round.nightNumber && move.nightAction && alivePlayers.some(player => player.id === move.id)).length;
+          phaseContent = `
+            <h2 class="tv-game-title">🌙 Nuit ${round.nightNumber}/3</h2>
+            ${round.lastDayResult?.eliminatedId ? `<p class="tv-question-big">Le village a éliminé ${escapeHtml(round.lastDayResult.eliminatedName)} (${escapeHtml(roleName(round.lastDayResult.eliminatedRole))}).</p>` : round.lastDayResult?.tied ? `<p class="tv-question-big">Égalité au dernier vote : personne n’a été éliminé.</p>` : ""}
+            <p class="tv-question-big">Le Saboteur agit. La Voyante enquête.${players.length >= 7 ? " Le Gardien protège." : ""}</p>
+            <div class="points-toast">Actions secrètes reçues : ${actionCount}/${round.expectedActions || 2}</div>
+            <p class="tv-question-big">Les rôles concernés choisissent leur action sur leur téléphone.</p>
+          `;
+        } else if (round?.phase === "day") {
+          const voteCount = moves.filter(move => move.voteDay === round.dayNumber && move.voteTargetId && alivePlayers.some(player => player.id === move.id)).length;
+          const nightResult = round.lastNightResult;
+          phaseContent = `
+            <h2 class="tv-game-title">☀️ Jour ${round.dayNumber}/3</h2>
+            <p class="tv-question-big">${escapeHtml(nightResult?.text || "Le village se réveille.")}${nightResult?.eliminatedId ? ` Son rôle était : ${escapeHtml(roleName(nightResult.eliminatedRole))}.` : ""}</p>
+            <div class="points-toast">Votes reçus : ${voteCount}/${alivePlayers.length}</div>
+            <p class="tv-question-big">Discutez ensemble, puis votez secrètement sur vos téléphones.</p>
+            ${round.lastDayResult?.eliminatedId ? `<p class="tv-question-big">Le village a éliminé ${escapeHtml(round.lastDayResult.eliminatedName)} (${escapeHtml(roleName(round.lastDayResult.eliminatedRole))}).</p>` : round.lastDayResult?.tied ? `<p class="tv-question-big">Égalité au dernier vote : personne n’a été éliminé.</p>` : ""}
+          `;
+        } else if (round?.phase === "finished") {
+          phaseContent = `
+            <div class="tv-winner-banner">
+              <div style="font-size: 3rem;">${round.winner === "lutins" ? "🎉" : "🦹"}</div>
+              <div style="text-align: left;">
+                <div style="font-size: 0.85rem; color: var(--gold);">ENQUÊTE TERMINÉE</div>
+                <div style="font-family: 'Chango', cursive; font-size: 1.5rem;">${round.winner === "lutins" ? "Les Lutins ont sauvé Noël !" : "Le Saboteur a gagné !"}</div>
+              </div>
+            </div>
+            <div class="tv-host-actions" style="flex-direction: column; align-items: stretch;">
+              ${(round.revealRoles || []).map(card => `<div>${escapeHtml(card.username)} — ${escapeHtml(card.roleName)}</div>`).join("")}
+            </div>
+          `;
+        }
+
+        liveStatusText.textContent = round?.phase === "night"
+          ? `ENQUÊTE AU PÔLE NORD • NUIT ${round.nightNumber}`
+          : round?.phase === "day"
+            ? `ENQUÊTE AU PÔLE NORD • JOUR ${round.dayNumber}`
+            : "ENQUÊTE AU PÔLE NORD";
+        gameTvPanel.innerHTML = `
+          <h2 class="tv-game-title">❄️ L’Enquête au Pôle Nord</h2>
+          <div class="points-toast">📱 Rejoins avec le code <strong style="font-size: 1.4em; letter-spacing: 4px;">${escapeHtml(code)}</strong> avant le lancement.</div>
+          ${phaseContent}
+          <div class="tv-host-actions">
+            ${players.map(player => `<span style="padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,215,0,.5); opacity: ${player.alive === false ? ".4" : "1"};">${player.alive === false ? "✖️" : "🧝"} ${escapeHtml(memberNames.get(player.id))}</span>`).join("")}
+          </div>
+        `;
+      };
+
+      roundUnsubscribes.push(onSnapshot(doc(db, "party_sessions", code), snap => {
+        session = snap.exists() ? snap.data() : null;
+        render();
+      }, err => console.error("Erreur d’écoute du salon Pôle Nord :", err)));
+      roundUnsubscribes.push(onSnapshot(collection(db, "party_sessions", code, "players"), snap => {
+        players = snap.docs.map(playerDoc => ({ id: playerDoc.id, ...playerDoc.data() }));
+        render();
+      }, err => console.error("Erreur d’écoute des joueurs Pôle Nord :", err)));
+      roundUnsubscribes.push(onSnapshot(doc(db, "party_sessions", code, "game", "current"), snap => {
+        round = snap.exists() ? snap.data() : null;
+        render();
+      }, err => console.error("Erreur d’écoute de la manche Pôle Nord :", err)));
+      roundUnsubscribes.push(onSnapshot(collection(db, "party_sessions", code, "moves"), snap => {
+        moves = snap.docs.map(moveDoc => ({ id: moveDoc.id, ...moveDoc.data() }));
+        render();
+      }, err => console.error("Erreur d’écoute des actions Pôle Nord :", err)));
+    }
+
     function startPartyStateListener() {
       onSnapshot(doc(db, PARTY_STATE_COLLECTION, PARTY_STATE_DOC), (snap) => {
         const state = snap.exists() ? snap.data() : { mode: "photos" };
@@ -1832,6 +1942,7 @@
           else if (newMode === "pictionary") renderPictionaryTv(state);
           else if (newMode === "buzzer") renderBuzzerTv(state);
           else if (newMode === "awards") renderAwardsTv(state);
+          else if (newMode === "north_pole") renderNorthPoleTv(state);
         }
       });
     }

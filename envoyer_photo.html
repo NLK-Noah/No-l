@@ -372,6 +372,11 @@
       font-weight: 700;
       margin: 0 0 12px 0;
     }
+    .save-hint {
+      margin: -6px 0 12px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
     .recent-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -391,6 +396,25 @@
       object-fit: cover;
       display: block;
     }
+    .recent-save-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.72);
+      color: white;
+      font-size: 1.2rem;
+      line-height: 1;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+    .recent-save-btn:active { transform: scale(0.92); }
     .recent-author {
       position: absolute;
       bottom: 0;
@@ -550,6 +574,7 @@
     <!-- Aperçu des dernières photos de la soirée -->
     <div class="recent-section">
       <p class="recent-title">✨ Dernières photos envoyées (<span id="photoCountBadge">0</span>)</p>
+      <p class="save-hint">Appuie sur ⬇️ pour enregistrer une photo sur ton téléphone.</p>
       <div class="recent-grid" id="recentPhotosGrid"></div>
     </div>
   </div>
@@ -969,6 +994,7 @@
         card.className = "recent-item";
         card.innerHTML = `
           <img class="recent-photo" src="${escapeHtml(data.photoUrl)}" alt="Photo de ${escapeHtml(data.username)}">
+          <a class="recent-save-btn" href="${escapeHtml(data.photoUrl)}" download="photo-mur-${docSnap.id}.jpg" target="_blank" rel="noopener" aria-label="Enregistrer la photo de ${escapeHtml(data.username || "l'invité")} sur mon téléphone" title="Enregistrer sur mon téléphone">⬇️</a>
           <div class="recent-author">
             <img src="${escapeHtml(data.avatar || DEFAULT_AVATAR)}" alt="">
             <span>${escapeHtml(data.username || "Invité")}</span>

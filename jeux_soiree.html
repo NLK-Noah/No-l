@@ -116,6 +116,29 @@
       object-fit: cover;
     }
 
+    .player-game-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 0 0 16px;
+    }
+    .player-game-tab {
+      padding: 9px 2px;
+      border: 1.5px solid rgba(255, 215, 0, 0.55);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      font: inherit;
+      font-size: 0.6rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .player-game-tab.active {
+      background: linear-gradient(135deg, #ffd700, #ff9900);
+      border-color: white;
+      color: #4a0000;
+    }
+
     .mode-badge {
       display: inline-block;
       background: rgba(255, 215, 0, 0.18);
@@ -346,6 +369,257 @@
       font-size: 0.92rem;
     }
 
+    .bingo-card-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      margin: 12px 0;
+    }
+    .bingo-cell {
+      min-height: 62px;
+      padding: 4px;
+      border: 1.5px solid rgba(255, 215, 0, 0.55);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      font-family: inherit;
+      font-size: 0.62rem;
+      font-weight: 600;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .bingo-cell.marked {
+      border-color: #64ff88;
+      background: rgba(24, 150, 70, 0.55);
+      box-shadow: inset 0 0 0 1px #64ff88;
+    }
+    .bingo-cell.free {
+      color: var(--gold);
+      background: rgba(255, 215, 0, 0.18);
+      cursor: default;
+    }
+    .bingo-cell:disabled { opacity: 1; }
+    .mission-card {
+      padding: 22px 18px;
+      margin-bottom: 14px;
+      border: 3px solid var(--gold);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 215, 0, 0.18), rgba(255, 255, 255, 0.06));
+      font-family: 'Chango', cursive;
+      font-size: 1.2rem;
+      line-height: 1.5;
+      color: white;
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.18);
+    }
+    .mission-note {
+      margin: 0 0 14px;
+      opacity: 0.82;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+    .friend-game-options {
+      display: grid;
+      gap: 9px;
+      margin: 14px 0 20px;
+    }
+    .friend-game-choice { font-size: 0.88rem; }
+    .friend-join-form {
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 215, 0, 0.35);
+    }
+    .friend-join-form label {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .friend-room-heading { margin-bottom: 14px; }
+    .friend-room-code {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      margin: 0 0 8px;
+      padding: 14px;
+      border: 2px dashed var(--gold);
+      border-radius: 16px;
+      background: rgba(255, 215, 0, 0.12);
+      color: var(--gold);
+      font: 800 2rem 'Chango', cursive;
+      letter-spacing: 5px;
+      cursor: pointer;
+    }
+    .friend-room-code span { font-size: 1rem; }
+    .friend-roster, .friend-clues, .friend-guesses, .friend-vote-list {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0;
+      text-align: left;
+    }
+    .friend-roster-item, .friend-clues > div, .friend-guess-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .friend-roster-item img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .friend-roster-item small { margin-left: auto; color: var(--gold); }
+    .friend-vote-button {
+      padding: 12px;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      font: inherit;
+    }
+    .friend-vote-button:disabled { opacity: 0.55; }
+    .friend-private-card {
+      padding: 18px 14px;
+      margin: 10px 0;
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      background: rgba(255, 215, 0, 0.15);
+      color: var(--gold);
+      font: 1.25rem 'Chango', cursive;
+    }
+    .friend-private-card small {
+      display: block;
+      margin-top: 6px;
+      font: 600 0.72rem 'Poppins', sans-serif;
+      color: white;
+    }
+    .friend-forbidden-list {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0 16px;
+    }
+    .friend-forbidden-list span {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(190, 30, 30, 0.65);
+      font-size: 0.78rem;
+    }
+    .friend-guesses > strong { color: var(--gold); }
+    .friend-guess-row { justify-content: space-between; }
+    .friend-guess-row button {
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 10px;
+      padding: 7px;
+      color: #103019;
+      background: #64ff88;
+      font-weight: 700;
+    }
+    .friend-secret-reveal { font-size: 1.1rem; }
+    .friend-text-button {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      text-decoration: underline;
+      font: inherit;
+      font-size: 0.82rem;
+    }
+    .friend-rules {
+      margin: 14px 0;
+      padding: 11px 13px;
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+    .friend-rules summary {
+      color: var(--gold);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .friend-rules p:last-child { margin-bottom: 0; }
+    .friend-tv-button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+      border: 1px solid rgba(255, 215, 0, 0.7);
+      border-radius: 14px;
+      background: rgba(255, 215, 0, 0.12);
+      color: var(--gold);
+      font: inherit;
+      font-weight: 700;
+    }
+    .friend-role-card {
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      padding: 18px 14px;
+      margin: 12px 0;
+      border: 3px solid var(--gold);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 215, 0, 0.24), transparent 55%),
+        linear-gradient(145deg, rgba(20, 70, 38, 0.95), rgba(4, 24, 13, 0.95));
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.08), 0 0 24px rgba(255, 215, 0, 0.18);
+    }
+    .friend-role-card.is-revealed {
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 215, 0, 0.35), transparent 55%),
+        linear-gradient(145deg, rgba(112, 22, 18, 0.96), rgba(32, 8, 8, 0.96));
+    }
+    .friend-role-card strong {
+      color: var(--gold);
+      font: 1.25rem 'Chango', cursive;
+    }
+    .friend-role-card small { line-height: 1.45; }
+    .friend-role-emoji { font-size: 2rem; }
+    .friend-card-flip {
+      margin-top: 5px;
+      padding: 7px 12px;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.3);
+      color: white;
+      font: inherit;
+      font-size: 0.78rem;
+    }
+    .friend-phase-card {
+      margin: 12px 0;
+      padding: 13px;
+      border: 1px solid rgba(255, 215, 0, 0.55);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold);
+      font-weight: 800;
+    }
+    .friend-phase-card small {
+      display: block;
+      margin-top: 5px;
+      color: white;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .friend-error {
+      background: rgba(180, 30, 30, 0.4);
+      border-color: #ff6b6b;
+      color: #ffd6d6;
+    }
+
+    @media (max-width: 380px) {
+      .bingo-cell { min-height: 54px; font-size: 0.55rem; }
+    }
+
     /* Barre de réactions permanente */
     .reaction-bar {
       margin-top: 20px;
@@ -373,6 +647,418 @@
       cursor: pointer;
     }
     .react-btn:active { transform: scale(1.25); }
+
+    .solo-game-intro {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      opacity: 0.9;
+    }
+    .solo-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+    .solo-mode-tab {
+      padding: 10px 6px;
+      border: 1.5px solid rgba(255, 215, 0, 0.55);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      font: 700 0.84rem 'Poppins', sans-serif;
+      cursor: pointer;
+    }
+    .solo-mode-tab.active {
+      background: linear-gradient(135deg, #ffd700, #ff9900);
+      color: #4a0000;
+      border-color: white;
+    }
+    .solo-leaderboard {
+      display: grid;
+      gap: 12px;
+      text-align: left;
+    }
+    .solo-leaderboard-card {
+      padding: 14px;
+      border: 1.5px solid rgba(255, 215, 0, 0.55);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .solo-leaderboard-card h3 {
+      margin: 0 0 10px;
+      color: var(--gold);
+      font-size: 0.95rem;
+    }
+    .solo-ranking-podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 7px;
+      min-height: 172px;
+      margin: 18px 0 22px;
+    }
+    .solo-ranking-podium-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 33%;
+      max-width: 150px;
+      min-width: 0;
+      text-align: center;
+    }
+    .solo-ranking-crown { margin-bottom: -2px; font-size: 1.5rem; }
+    .solo-ranking-avatar {
+      width: 46px;
+      height: 46px;
+      margin-bottom: 5px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      object-fit: cover;
+      background: #111;
+    }
+    .solo-ranking-podium-col.rank-1 .solo-ranking-avatar {
+      width: 58px;
+      height: 58px;
+      border-width: 3px;
+      box-shadow: 0 0 16px rgba(255, 215, 0, 0.55);
+    }
+    .solo-ranking-name {
+      width: 100%;
+      margin-bottom: 5px;
+      overflow: hidden;
+      color: var(--gold);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .solo-ranking-pillar {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      min-height: 64px;
+      padding: 7px 3px;
+      border: 2px solid var(--gold);
+      border-radius: 14px 14px 7px 7px;
+      color: #3d0000;
+      font-weight: 800;
+      text-align: center;
+    }
+    .solo-ranking-podium-col.rank-1 .solo-ranking-pillar {
+      min-height: 82px;
+      background: linear-gradient(180deg, #ffd700, #d49400);
+    }
+    .solo-ranking-podium-col.rank-2 .solo-ranking-pillar {
+      background: linear-gradient(180deg, #e0e7ef, #8e9eab);
+      border-color: white;
+      color: #1c242b;
+    }
+    .solo-ranking-podium-col.rank-3 .solo-ranking-pillar {
+      background: linear-gradient(180deg, #e09153, #9b4f1d);
+      border-color: #ffcf9f;
+      color: #2b1000;
+    }
+    .solo-ranking-podium-score {
+      font-family: 'Chango', cursive;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+    .solo-ranking-list {
+      display: grid;
+      gap: 8px;
+    }
+    .solo-ranking-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px;
+      border: 1.5px solid rgba(255, 215, 0, 0.35);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .solo-ranking-row.is-me {
+      border-color: var(--gold);
+      background: rgba(255, 215, 0, 0.14);
+    }
+    .solo-ranking-player {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .solo-ranking-row .solo-ranking-avatar {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      margin: 0;
+    }
+    .solo-ranking-info { min-width: 0; }
+    .solo-ranking-row-name {
+      overflow: hidden;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .solo-ranking-detail {
+      overflow: hidden;
+      margin-top: 2px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.65rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .solo-ranking-position {
+      color: var(--gold);
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .solo-ranking-score {
+      color: var(--gold);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .solo-ranking-empty {
+      margin: 0;
+      padding: 18px 8px;
+      opacity: 0.72;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    @media (max-width: 420px) {
+      .phone-card { padding-right: 12px; padding-left: 12px; }
+      .player-game-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .solo-mode-tab { min-width: 0; padding: 9px 4px; font-size: 0.76rem; }
+      .solo-leaderboard, .solo-leaderboard-card { min-width: 0; }
+      .solo-leaderboard-card { padding: 10px; }
+      .solo-leaderboard-card h3 { font-size: 0.84rem; overflow-wrap: anywhere; }
+      .solo-ranking-podium { gap: 4px; min-height: 148px; margin: 12px 0 16px; }
+      .solo-ranking-podium-col { width: calc(33.333% - 3px); }
+      .solo-ranking-avatar { width: 38px; height: 38px; }
+      .solo-ranking-podium-col.rank-1 .solo-ranking-avatar { width: 46px; height: 46px; }
+      .solo-ranking-name { font-size: 0.68rem; }
+      .solo-ranking-pillar { min-height: 56px; padding: 6px 2px; font-size: 0.72rem; }
+      .solo-ranking-podium-col.rank-1 .solo-ranking-pillar { min-height: 70px; }
+      .solo-ranking-podium-score { font-size: 0.88rem; overflow-wrap: anywhere; }
+      .solo-ranking-row { gap: 5px; padding: 7px; }
+      .solo-ranking-player { flex: 1 1 0; gap: 5px; }
+      .solo-ranking-row .solo-ranking-avatar { width: 32px; height: 32px; }
+      .solo-ranking-position { min-width: 20px; font-size: 0.78rem; }
+      .solo-ranking-info { flex: 1; }
+      .solo-ranking-row-name { font-size: 0.74rem; }
+      .solo-ranking-detail {
+        display: -webkit-box;
+        overflow: hidden;
+        white-space: normal;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      .solo-ranking-score { font-size: 0.74rem; }
+    }
+    @media (max-width: 350px) {
+      .solo-ranking-podium { min-height: 138px; }
+      .solo-ranking-podium-col.rank-1 .solo-ranking-avatar { width: 40px; height: 40px; }
+      .solo-ranking-podium-score { font-size: 0.78rem; }
+      .solo-ranking-row .solo-ranking-avatar { width: 28px; height: 28px; }
+      .solo-ranking-position { min-width: 17px; font-size: 0.7rem; }
+      .solo-ranking-score { font-size: 0.68rem; }
+    }
+    .solo-game-hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 12px 0;
+    }
+    .solo-game-stat {
+      padding: 9px 4px;
+      border: 1.5px solid rgba(255, 215, 0, 0.55);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .solo-game-stat strong {
+      display: block;
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+    .hidden-game-hud, .delivery-game-hud {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .solo-slalom-canvas {
+      display: block;
+      width: 100%;
+      height: 390px;
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      background: #b8e4fa;
+      touch-action: none;
+    }
+    .solo-game-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .solo-control-btn {
+      padding: 12px;
+      border: 2px solid var(--gold);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      font: 800 1rem 'Poppins', sans-serif;
+      touch-action: manipulation;
+    }
+    .solo-control-btn:active { transform: scale(0.97); background: rgba(255, 215, 0, 0.22); }
+    .memory-pad-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .memory-pad {
+      min-height: 112px;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      color: white;
+      font: 800 2.4rem 'Poppins', sans-serif;
+      box-shadow: inset 0 -7px rgba(0, 0, 0, 0.16), 0 8px 18px rgba(0, 0, 0, 0.24);
+      transition: transform 0.12s, filter 0.12s, box-shadow 0.12s;
+      touch-action: manipulation;
+    }
+    .memory-pad span {
+      display: block;
+      margin-top: 3px;
+      font: 700 0.68rem 'Poppins', sans-serif;
+    }
+    .memory-pad.pad-gift { background: linear-gradient(145deg, #ff6470, #b4152d); }
+    .memory-pad.pad-bell { background: linear-gradient(145deg, #ffd65a, #d18410); }
+    .memory-pad.pad-snow { background: linear-gradient(145deg, #75d7ff, #187db9); }
+    .memory-pad.pad-tree { background: linear-gradient(145deg, #52d482, #087442); }
+    .memory-pad.flash, .memory-pad:active {
+      transform: scale(0.95);
+      filter: brightness(1.7);
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.9), inset 0 -4px rgba(0, 0, 0, 0.12);
+    }
+    .hidden-target {
+      padding: 12px;
+      margin: 12px 0;
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      background: rgba(255, 215, 0, 0.13);
+      font-weight: 700;
+    }
+    .hidden-target strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--gold);
+      font-size: 1.25rem;
+    }
+    .hidden-scene {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      padding: 8px;
+      margin: 12px 0;
+      overflow: hidden;
+      border: 3px solid #d6f1ff;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255,255,255,0.65) 0 2px, transparent 3px),
+        radial-gradient(circle at 75% 65%, rgba(255,255,255,0.5) 0 2px, transparent 3px),
+        linear-gradient(145deg, #15583d, #0d3027);
+      background-size: 38px 38px, 53px 53px, auto;
+    }
+    .hidden-scene-tile {
+      aspect-ratio: 1;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid rgba(255,255,255,0.42);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.12);
+      color: white;
+      font-size: clamp(1.25rem, 7vw, 2rem);
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.12s;
+      touch-action: manipulation;
+    }
+    .hidden-scene-tile:active { transform: scale(0.9); background: rgba(255,215,0,0.45); }
+    .hidden-scene-tile.correct { background: rgba(46, 190, 100, 0.8); }
+    .hidden-scene-tile.wrong { background: rgba(190, 35, 45, 0.8); }
+    .delivery-belt {
+      position: relative;
+      height: 142px;
+      margin: 14px 0;
+      overflow: hidden;
+      border: 3px solid #cceeff;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #bce7f7, #eaf8ff 55%, #91b9ca 56%, #496a78);
+      touch-action: none;
+    }
+    .delivery-belt::before {
+      position: absolute;
+      inset: 56% 0 0;
+      background: repeating-linear-gradient(90deg, #577886 0 28px, #7695a0 28px 53px);
+      content: "";
+      animation: beltMove 0.55s linear infinite;
+    }
+    @keyframes beltMove { to { background-position: -53px 0; } }
+    .delivery-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 5px;
+      width: 0;
+      background: linear-gradient(90deg, #64ff88, #ffd700, #ff5252);
+      z-index: 2;
+    }
+    .delivery-package {
+      position: absolute;
+      top: 54%;
+      left: 0;
+      z-index: 3;
+      width: 112px;
+      min-height: 88px;
+      padding: 8px 5px;
+      border: 3px solid #fff2c4;
+      border-radius: 15px;
+      background: linear-gradient(145deg, #eb5960, #9e182b);
+      color: white;
+      font: 800 0.72rem 'Poppins', sans-serif;
+      box-shadow: 0 8px 14px rgba(0,0,0,0.35);
+      transform: translateX(var(--parcel-x, -120px)) translateY(-50%);
+      touch-action: none;
+      user-select: none;
+    }
+    .delivery-package.selected { filter: brightness(1.35); box-shadow: 0 0 20px #ffd700; }
+    .delivery-package[data-kind="fragile"] { background: linear-gradient(145deg, #5cb9e8, #176895); }
+    .delivery-package[data-kind="trap"] { background: linear-gradient(145deg, #55545c, #232229); }
+    .delivery-package-icon { display: block; font-size: 2rem; }
+    .delivery-zone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .delivery-zone {
+      min-height: 76px;
+      padding: 8px 3px;
+      border: 2px solid rgba(255,215,0,0.62);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.09);
+      color: white;
+      font: 700 0.68rem 'Poppins', sans-serif;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .delivery-zone span { display: block; margin-bottom: 4px; font-size: 1.35rem; }
+    .delivery-zone.ready { border-color: #64ff88; background: rgba(24,150,70,0.28); }
   </style>
 </head>
 <body>
@@ -390,6 +1076,14 @@
       <img id="playerAvatarImg" src="static/png/naima.png" alt="Avatar">
       <span id="playerNameLabel">Joueur</span>
     </div>
+
+    <nav class="player-game-tabs" aria-label="Jeux accessibles toute la soirée">
+      <button type="button" class="player-game-tab active" data-player-tab="live">📺 Direct</button>
+      <button type="button" class="player-game-tab" data-player-tab="bingo">🎯 Bingo</button>
+      <button type="button" class="player-game-tab" data-player-tab="missions">🕵️ Missions</button>
+      <button type="button" class="player-game-tab" data-player-tab="friends">👥 Amis</button>
+      <button type="button" class="player-game-tab" data-player-tab="solo">❄️ Solo</button>
+    </nav>
 
     <div id="gameStage">
       <p style="opacity: 0.85;">⏳ Connexion au Grand Écran...</p>
@@ -433,7 +1127,12 @@
       awardPartyPoints,
       sendLiveReaction
     } from "./static/java/party-wall-common.js";
-    import { QUIZ_QUESTIONS } from "./static/java/party-games-data.js";
+    import {
+      BINGO_SITUATIONS,
+      QUIZ_QUESTIONS,
+      SECRET_MISSIONS
+    } from "./static/java/party-games-data.js";
+    import { mountFriendGames } from "./static/java/friend-games.js";
 
     const currentUserName = (localStorage.getItem("username") || "").trim();
     if (!currentUserName) {
@@ -451,6 +1150,41 @@
     playerAvatarImg.src = currentUserAvatar;
 
     const firestoreMod = { doc, setDoc, addDoc, collection, serverTimestamp };
+    const SOLO_GAMES = [
+      { id: "slalom", name: "🛷 La Descente", storageKey: "soloSlalomBest" },
+      { id: "memory", name: "🧠 Mémoire Éclair", storageKey: "soloMemoryBest" },
+      { id: "hidden-elf", name: "🧝 Lutin caché", storageKey: "soloHiddenElfBest" },
+      { id: "delivery", name: "🎁 Livraison Express", storageKey: "soloDeliveryBest" }
+    ];
+
+    async function saveSoloRecord(gameId, score) {
+      const playerRef = doc(db, "party_players", currentUserId);
+      await runTransaction(db, async transaction => {
+        const playerSnap = await transaction.get(playerRef);
+        const records = playerSnap.exists() ? playerSnap.data().soloRecords || {} : {};
+        const currentBest = Number(records[gameId]) || 0;
+        if (score <= currentBest) return;
+
+        transaction.set(playerRef, {
+          userId: currentUserId,
+          username: currentUserName,
+          avatar: currentUserAvatar,
+          lastSeen: Date.now(),
+          soloRecords: { ...records, [gameId]: score }
+        }, { merge: true });
+      });
+    }
+
+    function syncLocalSoloRecords() {
+      for (const game of SOLO_GAMES) {
+        const score = Number(localStorage.getItem(`${game.storageKey}_${currentUserId}`)) || 0;
+        if (score > 0) {
+          saveSoloRecord(game.id, score).catch(error => {
+            console.error(`Erreur de synchronisation du record ${game.id} :`, error);
+          });
+        }
+      }
+    }
 
     // Synchroniser avatar + enregistrer présence joueur pour les votes / Pictionary
     async function syncPlayerPresence() {
@@ -479,7 +1213,11 @@
       const list = [];
       snap.forEach(d => list.push(d.data()));
       knownPlayers = list;
+      if (activePlayerTab === "solo" && soloSubmode === "leaderboard") {
+        renderSoloLeaderboard();
+      }
     });
+    syncLocalSoloRecords();
 
     // Réactions emoji live
     document.querySelectorAll("#reactionRow .react-btn").forEach(btn => {
@@ -501,10 +1239,30 @@
     let localWhoVote = null;
     let localAwardVote = null;
     let awardedKeys = new Set();
+    const ALL_NIGHT_GAMES_ROUND_ID = "all_night_games";
+    let activePlayerTab = "live";
+    let activeBingoCard = null;
+    let bingoState = { phase: "playing", winnerId: "", winnerName: "" };
+    let bingoCardUnsubscribe = null;
+    let bingoStateUnsubscribe = null;
+    let bingoStageLoading = false;
+    let activeMissionRoundId = "";
+    let missionProgressUnsubscribe = null;
+    let missionRenderGeneration = 0;
+    let activeMissionText = "";
+    let missionProgress = {};
+    let renderFriendGames = null;
+    let soloGameAnimationFrame = 0;
+    let soloGameState = null;
+    let soloResizeHandler = null;
+    let soloSubmode = "slalom";
+    let memoryGameState = null;
+    let memoryGameTimeouts = [];
+    let memoryAudioContext = null;
+    let soloGameTimeouts = [];
 
     async function awardOnce(key, points, gameType, label) {
       if (awardedKeys.has(key)) return;
-      awardedKeys.add(key);
       try {
         await awardPartyPoints(db, firestoreMod, {
           awardId: key,
@@ -514,6 +1272,7 @@
           gameType,
           label
         });
+        awardedKeys.add(key);
       } catch (err) {
         console.error("Erreur attribution points :", err);
       }
@@ -1060,6 +1819,1400 @@
       }
     }
 
+    function bingoSeedFromString(value) {
+      let hash = 2166136261;
+      for (let i = 0; i < value.length; i++) {
+        hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+      }
+      return hash >>> 0;
+    }
+
+    function createBingoCard(seed) {
+      let randomSeed = seed >>> 0;
+      const shuffled = BINGO_SITUATIONS.slice();
+      const random = () => {
+        randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0;
+        return randomSeed / 4294967296;
+      };
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      const cells = shuffled.slice(0, 24);
+      cells.splice(12, 0, "⭐ CASE LIBRE ⭐");
+      return cells;
+    }
+
+    async function getOrCreateBingoCard(roundId) {
+      const cardRef = doc(db, PARTY_ROUNDS_COLLECTION, roundId, "bingo_cards", currentUserId);
+      const assignmentsRef = doc(db, PARTY_ROUNDS_COLLECTION, roundId, "bingo_meta", "assignments");
+
+      return await runTransaction(db, async (transaction) => {
+        const cardSnap = await transaction.get(cardRef);
+        const assignmentsSnap = await transaction.get(assignmentsRef);
+        if (cardSnap.exists()) return cardSnap.data();
+
+        const assignments = assignmentsSnap.exists()
+          ? assignmentsSnap.data().cardSeeds || {}
+          : {};
+        let seed = typeof assignments[currentUserId] === "number"
+          ? assignments[currentUserId]
+          : bingoSeedFromString(`${roundId}:${currentUserId}`);
+        const existingCards = Object.entries(assignments)
+          .filter(([userId]) => userId !== currentUserId)
+          .map(([, assignedSeed]) => JSON.stringify(createBingoCard(assignedSeed)));
+        let cells = createBingoCard(seed);
+        while (existingCards.includes(JSON.stringify(cells))) {
+          seed = (seed + 1) >>> 0;
+          cells = createBingoCard(seed);
+        }
+
+        const card = {
+          userId: currentUserId,
+          username: currentUserName,
+          seed,
+          cells,
+          markedCells: [12],
+          createdAt: Date.now()
+        };
+        transaction.set(assignmentsRef, {
+          cardSeeds: { ...assignments, [currentUserId]: seed }
+        }, { merge: true });
+        transaction.set(cardRef, card);
+        return card;
+      });
+    }
+
+    function hasBingoLine(markedCells) {
+      const marked = new Set(markedCells);
+      const lines = [];
+      for (let i = 0; i < 5; i++) {
+        lines.push(
+          [0, 1, 2, 3, 4].map(col => i * 5 + col),
+          [0, 1, 2, 3, 4].map(row => row * 5 + i)
+        );
+      }
+      lines.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+      return lines.some(line => line.every(index => marked.has(index)));
+    }
+
+    function renderBingoCard(state, card) {
+      const markedCells = Array.isArray(card.markedCells) ? card.markedCells : [12];
+      const hasWon = state.phase === "won";
+      const wonByMe = state.winnerId === currentUserId;
+      const resultHtml = hasWon
+        ? `<div class="points-toast">${wonByMe ? "🎉 Bingo ! Tu as gagné !" : `🏁 ${escapeHtml(state.winnerName || "Un joueur")} a fait bingo !`}</div>`
+        : `<p class="mission-note">Coche les situations au fil de la soirée. Une ligne, colonne ou diagonale complète remporte le bingo.</p>`;
+      gameStage.innerHTML = `
+        <div class="mode-badge">🎯 Bingo de soirée • Ta grille unique</div>
+        ${resultHtml}
+        <div class="bingo-card-grid">
+          ${card.cells.map((cell, index) => {
+            const isMarked = markedCells.includes(index);
+            const isFree = index === 12;
+            return `
+              <button type="button" class="bingo-cell ${isMarked ? "marked" : ""} ${isFree ? "free" : ""}"
+                data-cell="${index}" ${isFree || hasWon ? "disabled" : ""}>
+                ${escapeHtml(cell)}
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      if (wonByMe) {
+        awardOnce(`bingo_${state.roundId}`, 50, "bingo", "Bingo de soirée");
+      }
+
+      gameStage.querySelectorAll(".bingo-cell:not(.free)").forEach(button => {
+        button.addEventListener("click", async () => {
+          const index = Number(button.dataset.cell);
+          button.disabled = true;
+          try {
+            const cardRef = doc(db, PARTY_ROUNDS_COLLECTION, ALL_NIGHT_GAMES_ROUND_ID, "bingo_cards", currentUserId);
+            const stateRef = doc(db, PARTY_ROUNDS_COLLECTION, ALL_NIGHT_GAMES_ROUND_ID, "bingo_meta", "state");
+            await runTransaction(db, async transaction => {
+              const [cardSnap, stateSnap] = await Promise.all([
+                transaction.get(cardRef),
+                transaction.get(stateRef)
+              ]);
+              if (!cardSnap.exists()) throw new Error("Grille introuvable.");
+              const latestState = stateSnap.exists() ? stateSnap.data() : {};
+              if (latestState.winnerId) return;
+
+              const latestMarks = Array.isArray(cardSnap.data().markedCells) ? cardSnap.data().markedCells : [12];
+              const nextMarked = new Set(latestMarks);
+              if (nextMarked.has(index)) nextMarked.delete(index);
+              else nextMarked.add(index);
+              const nextMarks = [...nextMarked];
+              transaction.update(cardRef, { markedCells: nextMarks, updatedAt: Date.now() });
+              if (hasBingoLine(nextMarks)) {
+                transaction.set(stateRef, {
+                  phase: "won",
+                  winnerId: currentUserId,
+                  winnerName: currentUserName,
+                  wonAt: Date.now()
+                }, { merge: true });
+              }
+            });
+          } catch (err) {
+            console.error("Erreur d'enregistrement de la grille de bingo :", err);
+            if (activePlayerTab === "bingo") {
+              gameStage.insertAdjacentHTML("beforeend", `<div class="points-toast" style="background: rgba(180,30,30,0.4); border-color: #ff6b6b; color: #ffd6d6;">❌ Impossible d'enregistrer ta grille. Réessaie.</div>`);
+            }
+          }
+        });
+      });
+    }
+
+    async function renderBingoStage() {
+      if (activeBingoCard) {
+        renderBingoCard(bingoState, activeBingoCard);
+        return;
+      }
+      if (bingoStageLoading) return;
+      bingoStageLoading = true;
+      gameStage.innerHTML = `<div class="mode-badge">🎯 Préparation de ta grille unique...</div>`;
+      try {
+        activeBingoCard = await getOrCreateBingoCard(ALL_NIGHT_GAMES_ROUND_ID);
+        if (!bingoCardUnsubscribe) {
+          bingoCardUnsubscribe = onSnapshot(
+            doc(db, PARTY_ROUNDS_COLLECTION, ALL_NIGHT_GAMES_ROUND_ID, "bingo_cards", currentUserId),
+            snap => {
+              if (snap.exists()) activeBingoCard = snap.data();
+              if (activePlayerTab === "bingo" && activeBingoCard) renderBingoCard(bingoState, activeBingoCard);
+            },
+            err => console.error("Erreur de suivi de la grille de bingo :", err)
+          );
+        }
+        if (!bingoStateUnsubscribe) {
+          bingoStateUnsubscribe = onSnapshot(
+            doc(db, PARTY_ROUNDS_COLLECTION, ALL_NIGHT_GAMES_ROUND_ID, "bingo_meta", "state"),
+            snap => {
+              bingoState = snap.exists() ? snap.data() : { phase: "playing", winnerId: "", winnerName: "" };
+              if (activePlayerTab === "bingo" && activeBingoCard) renderBingoCard(bingoState, activeBingoCard);
+            },
+            err => console.error("Erreur de suivi du bingo :", err)
+          );
+        }
+        if (activePlayerTab === "bingo") renderBingoCard(bingoState, activeBingoCard);
+      } catch (err) {
+        console.error("Erreur de création de grille de bingo :", err);
+        if (activePlayerTab === "bingo") {
+          gameStage.innerHTML = `<div class="mode-badge">🎯 Bingo de soirée</div><div class="points-toast" style="background: rgba(180,30,30,0.4); border-color: #ff6b6b; color: #ffd6d6;">❌ Impossible de préparer ta grille. Vérifie ta connexion et réessaie.</div><button type="button" id="bingoRetryBtn" class="btn-gold">🔄 Réessayer</button>`;
+          document.getElementById("bingoRetryBtn").addEventListener("click", renderBingoStage);
+        }
+      } finally {
+        bingoStageLoading = false;
+      }
+    }
+
+    async function getOrAssignSecretMission(roundId) {
+      const assignmentsRef = doc(db, PARTY_ROUNDS_COLLECTION, roundId, "mission_meta", "assignments");
+      return await runTransaction(db, async (transaction) => {
+        const assignmentsSnap = await transaction.get(assignmentsRef);
+        const assignments = assignmentsSnap.exists()
+          ? assignmentsSnap.data().assignments || {}
+          : {};
+        if (Number.isInteger(assignments[currentUserId])) return assignments[currentUserId];
+
+        const usedMissions = new Set(Object.values(assignments));
+        const missionIndex = SECRET_MISSIONS.findIndex((_, index) => !usedMissions.has(index));
+        if (missionIndex < 0) throw new Error("Toutes les missions uniques ont déjà été attribuées.");
+
+        transaction.set(assignmentsRef, {
+          assignments: { ...assignments, [currentUserId]: missionIndex }
+        }, { merge: true });
+        return missionIndex;
+      });
+    }
+
+    function renderSecretMissionProgress(roundId, missionText, progress) {
+      const isCompleted = progress.status === "completed";
+      let feedbackHtml = "";
+      if (isCompleted) {
+        feedbackHtml = `<div class="points-toast">✅ Mission validée ! +30 points au classement 🏆</div>`;
+      }
+
+      gameStage.innerHTML = `
+        <div class="mode-badge">🕵️ Mission secrète • Personnelle</div>
+        <p class="mission-note">Garde ta mission pour toi et réussis-la naturellement pendant la soirée.</p>
+        <div class="mission-card">${escapeHtml(missionText)}</div>
+        ${feedbackHtml}
+        ${isCompleted ? "" : `<button type="button" id="missionCompleteBtn" class="btn-gold">✅ J'ai réussi ma mission !</button>`}
+      `;
+
+      const completeBtn = document.getElementById("missionCompleteBtn");
+      if (completeBtn) {
+        completeBtn.addEventListener("click", async () => {
+          completeBtn.disabled = true;
+          try {
+            await awardPartyPoints(db, firestoreMod, {
+              awardId: `mission_${roundId}_${currentUserId}`,
+              username: currentUserName,
+              avatar: currentUserAvatar,
+              points: 30,
+              gameType: "missions",
+              label: "Mission secrète"
+            });
+            await setDoc(doc(db, PARTY_ROUNDS_COLLECTION, roundId, "mission_claims", currentUserId), {
+              userId: currentUserId,
+              username: currentUserName,
+              avatar: currentUserAvatar,
+              missionText,
+              status: "completed",
+              submittedAt: Date.now()
+            });
+          } catch (err) {
+            console.error("Erreur d'envoi de mission :", err);
+            completeBtn.disabled = false;
+            gameStage.insertAdjacentHTML("beforeend", `<div class="points-toast" style="background: rgba(180,30,30,0.4); border-color: #ff6b6b; color: #ffd6d6;">❌ Envoi impossible. Vérifie ta connexion et réessaie.</div>`);
+          }
+        });
+      }
+    }
+
+    async function renderSecretMissionStage() {
+      const roundId = ALL_NIGHT_GAMES_ROUND_ID;
+      if (activeMissionRoundId === roundId && missionProgressUnsubscribe) {
+        if (activeMissionText) renderSecretMissionProgress(roundId, activeMissionText, missionProgress);
+        return;
+      }
+      if (missionProgressUnsubscribe) missionProgressUnsubscribe();
+      activeMissionRoundId = roundId;
+      const generation = ++missionRenderGeneration;
+      gameStage.innerHTML = `<div class="mode-badge">🕵️ Attribution de ta mission secrète...</div>`;
+
+      try {
+        const missionIndex = await getOrAssignSecretMission(roundId);
+        if (generation !== missionRenderGeneration || activePlayerTab !== "missions") return;
+        const missionText = SECRET_MISSIONS[missionIndex];
+        activeMissionText = missionText;
+        const progressRef = doc(db, PARTY_ROUNDS_COLLECTION, roundId, "mission_claims", currentUserId);
+        missionProgressUnsubscribe = onSnapshot(progressRef, (progressSnap) => {
+          missionProgress = progressSnap.exists() ? progressSnap.data() : {};
+          if (activePlayerTab === "missions") {
+            renderSecretMissionProgress(roundId, missionText, missionProgress);
+          }
+        }, (err) => {
+          console.error("Erreur de suivi de mission :", err);
+          missionProgressUnsubscribe = null;
+          if (activePlayerTab === "missions") {
+            gameStage.innerHTML = `<div class="mode-badge">🕵️ Mission secrète</div><div class="points-toast" style="background: rgba(180,30,30,0.4); border-color: #ff6b6b; color: #ffd6d6;">❌ Impossible de suivre la mission. Réessaie.</div><button type="button" id="missionRetryBtn" class="btn-gold">🔄 Réessayer</button>`;
+            document.getElementById("missionRetryBtn").addEventListener("click", renderSecretMissionStage);
+          }
+        });
+      } catch (err) {
+        console.error("Erreur d'attribution de mission :", err);
+        if (activePlayerTab === "missions") {
+          gameStage.innerHTML = `<div class="mode-badge">🕵️ Mission secrète</div><div class="points-toast" style="background: rgba(180,30,30,0.4); border-color: #ff6b6b; color: #ffd6d6;">❌ ${escapeHtml(err.message || "Impossible d'obtenir une mission unique.")}</div><button type="button" id="missionRetryBtn" class="btn-gold">🔄 Réessayer</button>`;
+          document.getElementById("missionRetryBtn").addEventListener("click", renderSecretMissionStage);
+        }
+      }
+    }
+
+    function renderLiveStage(state) {
+      if (!state) return;
+      if (state.mode === "quiz") renderQuizStage(state);
+      else if (state.mode === "who_said") renderWhoSaidStage(state);
+      else if (state.mode === "pictionary") renderPictionaryStage(state);
+      else if (state.mode === "buzzer") renderBuzzerStage(state);
+      else if (state.mode === "awards") renderAwardsStage(state);
+      else renderIdlePhotos();
+    }
+
+    function scheduleSoloAction(callback, delay) {
+      const timer = window.setTimeout(() => {
+        soloGameTimeouts = soloGameTimeouts.filter(id => id !== timer);
+        callback();
+      }, delay);
+      soloGameTimeouts.push(timer);
+    }
+
+    function renderSoloStage() {
+      stopSoloGame();
+      gameStage.innerHTML = `
+        <div class="mode-badge">❄️ Jeux Solo</div>
+        <nav class="solo-mode-tabs" aria-label="Jeux solo">
+          <button type="button" class="solo-mode-tab ${soloSubmode === "slalom" ? "active" : ""}" data-solo-mode="slalom">🛷 La Descente</button>
+          <button type="button" class="solo-mode-tab ${soloSubmode === "memory" ? "active" : ""}" data-solo-mode="memory">🧠 Mémoire Éclair</button>
+          <button type="button" class="solo-mode-tab ${soloSubmode === "hidden-elf" ? "active" : ""}" data-solo-mode="hidden-elf">🧝 Lutin caché</button>
+          <button type="button" class="solo-mode-tab ${soloSubmode === "delivery" ? "active" : ""}" data-solo-mode="delivery">🎁 Livraison</button>
+          <button type="button" class="solo-mode-tab ${soloSubmode === "leaderboard" ? "active" : ""}" data-solo-mode="leaderboard">🏆 Classement</button>
+        </nav>
+        <div id="soloModeContent"></div>
+      `;
+
+      document.querySelectorAll(".solo-mode-tab").forEach(button => {
+        button.addEventListener("click", () => {
+          soloSubmode = button.dataset.soloMode;
+          renderSoloStage();
+        });
+      });
+
+      const soloContent = document.getElementById("soloModeContent");
+      if (soloSubmode === "memory") renderSoloMemoryStage(soloContent);
+      else if (soloSubmode === "hidden-elf") renderHiddenElfStage(soloContent);
+      else if (soloSubmode === "delivery") renderExpressDeliveryStage(soloContent);
+      else if (soloSubmode === "leaderboard") renderSoloLeaderboard();
+      else renderSoloSlalomStage(soloContent);
+    }
+
+    function renderSoloLeaderboard() {
+      const soloContent = document.getElementById("soloModeContent");
+      if (!soloContent) return;
+
+      const players = knownPlayers.map(player => {
+        const records = player.soloRecords || {};
+        const total = SOLO_GAMES.reduce((sum, game) => sum + (Number(records[game.id]) || 0), 0);
+        return { ...player, records, total };
+      });
+      const renderRanking = (title, entries) => {
+        const podiumSlots = [
+          { player: entries[1], rank: 2, label: "🥈 2ème" },
+          { player: entries[0], rank: 1, label: "🥇 1er" },
+          { player: entries[2], rank: 3, label: "🥉 3ème" }
+        ];
+        const podium = entries.length ? `
+          <div class="solo-ranking-podium">
+            ${podiumSlots.map(slot => slot.player ? `
+              <div class="solo-ranking-podium-col rank-${slot.rank}">
+                ${slot.rank === 1 ? `<span class="solo-ranking-crown">👑</span>` : ""}
+                <img class="solo-ranking-avatar" src="${escapeHtml(slot.player.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(slot.player.username || "Joueur")}">
+                <span class="solo-ranking-name">${escapeHtml(slot.player.username || "Joueur")}</span>
+                <div class="solo-ranking-pillar">
+                  <span>${slot.label}</span>
+                  <span class="solo-ranking-podium-score">${slot.player.score}</span>
+                  <small>points</small>
+                </div>
+              </div>
+            ` : "").join("")}
+          </div>
+        ` : "";
+        const rows = entries.length ? `
+          <div class="solo-ranking-list">
+            ${entries.map((player, index) => {
+              const isMe = player.userId === currentUserId;
+              const position = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`;
+              return `
+                <div class="solo-ranking-row ${isMe ? "is-me" : ""}">
+                  <div class="solo-ranking-player">
+                    <span class="solo-ranking-position">${position}</span>
+                    <img class="solo-ranking-avatar" src="${escapeHtml(player.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(player.username || "Joueur")}">
+                    <div class="solo-ranking-info">
+                      <div class="solo-ranking-row-name">${escapeHtml(player.username || "Joueur")}${isMe ? " • Toi" : ""}</div>
+                      <div class="solo-ranking-detail">${escapeHtml(player.detail || "")}</div>
+                    </div>
+                  </div>
+                  <span class="solo-ranking-score">${player.score} pts</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : `<p class="solo-ranking-empty">Aucun record enregistré pour le moment.</p>`;
+        return `
+          <section class="solo-leaderboard-card">
+            <h3>${title}</h3>
+            ${podium}
+            ${rows}
+          </section>
+        `;
+      };
+      const overall = players
+        .filter(player => player.total > 0)
+        .sort((a, b) => b.total - a.total || String(a.username || "").localeCompare(String(b.username || ""), "fr"))
+        .map(player => ({
+          ...player,
+          score: player.total,
+          detail: SOLO_GAMES.map(game => `${game.name} ${Number(player.records[game.id]) || 0}`).join(" • ")
+        }));
+
+      soloContent.innerHTML = `
+        <div class="mode-badge">🏆 Classement Jeux Solo</div>
+        <p class="solo-game-intro">Le classement général additionne les meilleurs records des quatre jeux. Chaque classement par jeu affiche le meilleur score de chaque joueur.</p>
+        <div class="solo-leaderboard">
+          ${renderRanking("🌟 Classement général • Total des records", overall)}
+          ${SOLO_GAMES.map(game => {
+            const entries = players
+              .filter(player => (Number(player.records[game.id]) || 0) > 0)
+              .sort((a, b) => (Number(b.records[game.id]) || 0) - (Number(a.records[game.id]) || 0)
+                || String(a.username || "").localeCompare(String(b.username || ""), "fr"))
+              .map(player => ({
+                ...player,
+                score: Number(player.records[game.id]) || 0,
+                detail: `Record personnel • ${game.name}`
+              }));
+            return renderRanking(game.name, entries);
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderSoloSlalomStage(soloContent) {
+      soloContent.innerHTML = `
+        <div class="mode-badge">🛷 La Descente • Slalom 3D</div>
+        <p class="solo-game-intro">Plonge dans une descente de Noël en perspective, avec un lutin sur son traîneau. Change de voie pour éviter cadeaux et bonshommes de neige. Tape sur les flèches ou glisse sur la piste !</p>
+        <div class="solo-game-hud" aria-live="polite">
+          <div class="solo-game-stat">Score<strong id="soloScore">0</strong></div>
+          <div class="solo-game-stat">Combo<strong id="soloCombo">x0</strong></div>
+          <div class="solo-game-stat">Record<strong id="soloBest">0</strong></div>
+        </div>
+        <canvas class="solo-slalom-canvas" id="soloSlalomCanvas" aria-label="Piste de slalom en perspective. Utilise les flèches pour changer de voie."></canvas>
+        <div class="solo-game-controls">
+          <button type="button" class="solo-control-btn" id="soloLeftBtn" aria-label="Aller à gauche">⬅️ Gauche</button>
+          <button type="button" class="solo-control-btn" id="soloRightBtn" aria-label="Aller à droite">Droite ➡️</button>
+        </div>
+        <p id="soloGameMessage" class="mission-note" aria-live="polite">Prêt ? Évite les obstacles et tiens le plus longtemps possible !</p>
+        <button type="button" class="btn-gold" id="soloStartBtn">🎿 Commencer la descente</button>
+      `;
+
+      const canvas = document.getElementById("soloSlalomCanvas");
+      const context = canvas.getContext("2d");
+      const scoreEl = document.getElementById("soloScore");
+      const comboEl = document.getElementById("soloCombo");
+      const bestEl = document.getElementById("soloBest");
+      const messageEl = document.getElementById("soloGameMessage");
+      const startBtn = document.getElementById("soloStartBtn");
+      const bestKey = `soloSlalomBest_${currentUserId}`;
+      let bestScore = Number(localStorage.getItem(bestKey)) || 0;
+      let pointerStartX = null;
+      bestEl.textContent = String(bestScore);
+
+      function resizeCanvas() {
+        const ratio = window.devicePixelRatio || 1;
+        const bounds = canvas.getBoundingClientRect();
+        canvas.width = Math.round(bounds.width * ratio);
+        canvas.height = Math.round(bounds.height * ratio);
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        if (!soloGameState || !soloGameState.playing) drawSoloSlalom();
+      }
+
+      function drawSoloSlalom() {
+        if (!canvas.isConnected) return;
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        const horizon = height * 0.2;
+        const playerY = height * 0.83;
+        const state = soloGameState;
+        context.clearRect(0, 0, width, height);
+        const background = context.createLinearGradient(0, 0, 0, horizon);
+        background.addColorStop(0, "#65bce8");
+        background.addColorStop(1, "#e8f8ff");
+        context.fillStyle = background;
+        context.fillRect(0, 0, width, height * 0.48);
+        context.fillStyle = "#f4fbff";
+        context.beginPath();
+        context.moveTo(0, horizon + 16);
+        context.lineTo(width * 0.15, horizon - 16);
+        context.lineTo(width * 0.27, horizon + 5);
+        context.lineTo(width * 0.43, horizon - 33);
+        context.lineTo(width * 0.57, horizon + 6);
+        context.lineTo(width * 0.75, horizon - 25);
+        context.lineTo(width, horizon + 15);
+        context.lineTo(width, height);
+        context.lineTo(0, height);
+        context.closePath();
+        context.fill();
+
+        const roadWidthAt = depth => width * (0.16 + depth * 0.9);
+        const roadYAt = depth => horizon + Math.pow(depth, 1.32) * (playerY - horizon);
+        const laneXAt = (lane, depth) => width / 2 + (lane - 1) * roadWidthAt(depth) / 3;
+        const scroll = state ? (state.elapsed * 0.72) % 0.14 : 0;
+
+        function drawTree(x, y, size) {
+          context.fillStyle = "rgba(12,66,54,0.24)";
+          context.beginPath();
+          context.ellipse(x, y + size * 0.08, size * 0.42, size * 0.12, 0, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = "#68422c";
+          context.fillRect(x - size * 0.07, y - size * 0.15, size * 0.14, size * 0.26);
+          for (let tier = 0; tier < 3; tier++) {
+            const tierY = y - size * (0.2 + tier * 0.22);
+            const half = size * (0.4 - tier * 0.095);
+            context.fillStyle = tier % 2 ? "#17634a" : "#0d503e";
+            context.beginPath();
+            context.moveTo(x, tierY - size * 0.48);
+            context.lineTo(x - half, tierY + size * 0.12);
+            context.lineTo(x + half, tierY + size * 0.12);
+            context.closePath();
+            context.fill();
+            context.strokeStyle = "rgba(255,255,255,0.88)";
+            context.lineWidth = Math.max(1, size * 0.035);
+            context.beginPath();
+            context.moveTo(x - half * 0.65, tierY - size * 0.04);
+            context.lineTo(x, tierY + size * 0.08);
+            context.lineTo(x + half * 0.65, tierY - size * 0.04);
+            context.stroke();
+          }
+          context.fillStyle = "#ffd84d";
+          context.beginPath();
+          context.arc(x, y - size * 0.67, Math.max(1.5, size * 0.045), 0, Math.PI * 2);
+          context.fill();
+        }
+
+        for (let index = 0; index < 8; index++) {
+          const depth = ((index / 8 + scroll) % 1) * 0.78;
+          const y = roadYAt(depth);
+          const scale = 0.22 + depth * 0.82;
+          const edge = roadWidthAt(depth) / 2;
+          drawTree(width / 2 - edge - 17 * scale, y, 42 * scale);
+          drawTree(width / 2 + edge + 17 * scale, y, 42 * scale);
+        }
+
+        const topWidth = roadWidthAt(0);
+        const bottomWidth = roadWidthAt(1);
+        const road = context.createLinearGradient(0, horizon, 0, height);
+        road.addColorStop(0, "#d4f1ff");
+        road.addColorStop(0.55, "#92d2ef");
+        road.addColorStop(1, "#c8edff");
+        context.fillStyle = road;
+        context.beginPath();
+        context.moveTo(width / 2 - topWidth / 2, horizon);
+        context.lineTo(width / 2 + topWidth / 2, horizon);
+        context.lineTo(width / 2 + bottomWidth / 2, height);
+        context.lineTo(width / 2 - bottomWidth / 2, height);
+        context.closePath();
+        context.fill();
+
+        context.strokeStyle = "rgba(255,255,255,0.78)";
+        context.lineWidth = 4;
+        for (const side of [-1, 1]) {
+          context.beginPath();
+          context.moveTo(width / 2 + side * topWidth / 2, horizon);
+          context.lineTo(width / 2 + side * bottomWidth / 2, height);
+          context.stroke();
+        }
+
+        for (let index = 0; index < 9; index++) {
+          const depth = ((index / 9 + scroll) % 1) * 0.98;
+          const y = roadYAt(depth);
+          const half = roadWidthAt(depth) / 2;
+          context.fillStyle = "rgba(255,255,255,0.36)";
+          context.fillRect(width / 2 - half, y, half * 2, Math.max(1, 1 + depth * 4));
+        }
+        for (let divider = 1; divider < 3; divider++) {
+          for (let index = 0; index < 7; index++) {
+            const depth = ((index / 7 + scroll * 1.5) % 1) * 0.96;
+            const y = roadYAt(depth);
+            const x = width / 2 + (divider - 1.5) * roadWidthAt(depth) / 3;
+            context.fillStyle = `rgba(255,255,255,${0.25 + depth * 0.45})`;
+            context.fillRect(x - 1, y, 2 + depth * 2, 2 + depth * 11);
+          }
+        }
+
+        function drawGift(x, y, scale) {
+          const size = 25 * scale;
+          context.fillStyle = "rgba(13,54,70,0.28)";
+          context.beginPath();
+          context.ellipse(x, y + size * 0.52, size * 0.7, size * 0.22, 0, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = "#b51f2b";
+          context.beginPath();
+          context.moveTo(x - size * 0.5, y - size * 0.2);
+          context.lineTo(x, y - size * 0.43);
+          context.lineTo(x + size * 0.5, y - size * 0.2);
+          context.lineTo(x + size * 0.5, y + size * 0.38);
+          context.lineTo(x, y + size * 0.62);
+          context.lineTo(x - size * 0.5, y + size * 0.38);
+          context.closePath();
+          context.fill();
+          context.fillStyle = "#e83c44";
+          context.beginPath();
+          context.moveTo(x - size * 0.5, y - size * 0.2);
+          context.lineTo(x - size * 0.08, y - size * 0.42);
+          context.lineTo(x + size * 0.36, y - size * 0.21);
+          context.lineTo(x, y + size * 0.02);
+          context.closePath();
+          context.fill();
+          context.fillStyle = "#ffd54a";
+          context.fillRect(x - size * 0.09, y - size * 0.31, size * 0.18, size * 0.86);
+          context.fillRect(x - size * 0.5, y + size * 0.02, size, size * 0.14);
+          context.beginPath();
+          context.ellipse(x - size * 0.11, y - size * 0.44, size * 0.16, size * 0.1, -0.5, 0, Math.PI * 2);
+          context.ellipse(x + size * 0.11, y - size * 0.44, size * 0.16, size * 0.1, 0.5, 0, Math.PI * 2);
+          context.fill();
+        }
+
+        function drawSnowman(x, y, scale) {
+          const size = 21 * scale;
+          context.fillStyle = "rgba(13,54,70,0.25)";
+          context.beginPath();
+          context.ellipse(x, y + size * 0.56, size * 0.62, size * 0.19, 0, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = "#f9fdff";
+          context.beginPath();
+          context.arc(x, y + size * 0.18, size * 0.42, 0, Math.PI * 2);
+          context.arc(x, y - size * 0.34, size * 0.29, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = "#263b4a";
+          context.fillRect(x - size * 0.27, y - size * 0.68, size * 0.54, size * 0.1);
+          context.fillRect(x - size * 0.17, y - size * 0.91, size * 0.34, size * 0.25);
+          context.fillStyle = "#253849";
+          context.beginPath();
+          context.arc(x - size * 0.1, y - size * 0.38, Math.max(1, size * 0.035), 0, Math.PI * 2);
+          context.arc(x + size * 0.1, y - size * 0.38, Math.max(1, size * 0.035), 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = "#ff8b38";
+          context.beginPath();
+          context.moveTo(x, y - size * 0.3);
+          context.lineTo(x + size * 0.22, y - size * 0.24);
+          context.lineTo(x, y - size * 0.2);
+          context.fill();
+          context.fillStyle = "#b52835";
+          context.fillRect(x - size * 0.35, y - size * 0.04, size * 0.7, size * 0.12);
+        }
+
+        if (state) {
+          for (const obstacle of [...state.obstacles].sort((a, b) => a.z - b.z)) {
+            const y = roadYAt(obstacle.z);
+            const x = laneXAt(obstacle.lane, obstacle.z);
+            const scale = 0.24 + obstacle.z * 1.05;
+            if (obstacle.kind === "gift") drawGift(x, y, scale);
+            else drawSnowman(x, y, scale);
+          }
+
+          const playerLane = state.visualLane;
+          const playerX = laneXAt(playerLane, 0.98);
+          const sledScale = Math.min(width / 340, 1.25);
+          context.save();
+          context.translate(playerX, playerY);
+          context.scale(sledScale, sledScale);
+          context.fillStyle = "rgba(19,54,68,0.28)";
+          context.beginPath();
+          context.ellipse(0, 21, 29, 8, 0, 0, Math.PI * 2);
+          context.fill();
+          context.strokeStyle = "#d33c31";
+          context.lineWidth = 4;
+          context.lineCap = "round";
+          context.beginPath();
+          context.moveTo(-26, 19);
+          context.quadraticCurveTo(-3, 29, 26, 16);
+          context.moveTo(-22, 14);
+          context.quadraticCurveTo(0, 23, 22, 12);
+          context.stroke();
+          context.fillStyle = "#a71e2a";
+          context.beginPath();
+          context.moveTo(-19, 9);
+          context.lineTo(13, 6);
+          context.lineTo(23, 13);
+          context.lineTo(-14, 17);
+          context.closePath();
+          context.fill();
+          context.fillStyle = "#28734b";
+          context.beginPath();
+          context.ellipse(-1, -2, 13, 18, -0.12, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = "#f2c99f";
+          context.beginPath();
+          context.arc(0, -23, 10, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = "#b72231";
+          context.beginPath();
+          context.moveTo(-12, -27);
+          context.lineTo(0, -45);
+          context.lineTo(12, -27);
+          context.closePath();
+          context.fill();
+          context.fillStyle = "#fff";
+          context.beginPath();
+          context.arc(0, -44, 3.5, 0, Math.PI * 2);
+          context.arc(0, -27, 11, Math.PI, 0);
+          context.fill();
+          context.fillStyle = "#29343a";
+          context.beginPath();
+          context.arc(-3.5, -23, 1.2, 0, Math.PI * 2);
+          context.arc(3.5, -23, 1.2, 0, Math.PI * 2);
+          context.fill();
+          context.restore();
+
+          if (state.combo >= 3) {
+            context.fillStyle = "#a62b20";
+            context.textAlign = "center";
+            context.font = `bold ${Math.max(14, Math.min(20, width * 0.045))}px sans-serif`;
+            context.fillText(state.combo >= 8 ? `🔥 COMBO x${state.combo} !` : `✨ COMBO x${state.combo}`, width / 2, 30);
+          }
+        }
+
+      }
+
+      function moveLane(direction) {
+        if (!soloGameState || !soloGameState.playing) return;
+        soloGameState.lane = Math.max(0, Math.min(2, soloGameState.lane + direction));
+        drawSoloSlalom();
+      }
+
+      function finishSoloGame() {
+        if (!soloGameState || !soloGameState.playing) return;
+        soloGameState.playing = false;
+        cancelAnimationFrame(soloGameAnimationFrame);
+        startBtn.textContent = "🔄 Rejouer";
+        scoreEl.textContent = String(soloGameState.score);
+        comboEl.textContent = `x${soloGameState.combo}`;
+        if (soloGameState.score > bestScore) {
+          bestScore = soloGameState.score;
+          bestEl.textContent = String(bestScore);
+          localStorage.setItem(bestKey, String(bestScore));
+          saveSoloRecord("slalom", bestScore).catch(error => {
+            console.error("Erreur d'enregistrement du record La Descente :", error);
+          });
+        }
+        messageEl.textContent = `💥 Oups ! Score : ${soloGameState.score}. ${soloGameState.combo >= 3 ? `Combo final x${soloGameState.combo} !` : "Relance-toi pour battre ton record !"}`;
+      }
+
+      function tick(timestamp) {
+        if (!soloGameState || !soloGameState.playing || activePlayerTab !== "solo") return;
+        const state = soloGameState;
+        const delta = Math.min((timestamp - state.lastTime) / 1000, 0.05);
+        state.lastTime = timestamp;
+        state.elapsed += delta;
+        state.spawnElapsed += delta;
+        state.obstacleSpeed = 215 + Math.min(state.elapsed * 7, 180);
+        state.visualLane += (state.lane - state.visualLane) * Math.min(delta * 10, 1);
+
+        if (state.spawnElapsed >= Math.max(0.46, 0.92 - state.elapsed * 0.008)) {
+          state.spawnElapsed = 0;
+          state.obstacles.push({
+            lane: Math.floor(Math.random() * 3),
+            z: 0,
+            kind: Math.random() > 0.5 ? "gift" : "snowman",
+            counted: false
+          });
+        }
+
+        for (const obstacle of state.obstacles) {
+          obstacle.z += state.obstacleSpeed * delta / 430;
+          if (!obstacle.counted && obstacle.z >= 0.98) {
+            obstacle.counted = true;
+            if (obstacle.lane === state.lane) {
+              finishSoloGame();
+              break;
+            }
+            state.combo += 1;
+            state.score += 10 + Math.min(state.combo, 10) * 2;
+          }
+        }
+        state.obstacles = state.obstacles.filter(obstacle => obstacle.z < 1.08);
+        if (state.elapsed > state.lastHudUpdate + 0.12) {
+          state.lastHudUpdate = state.elapsed;
+          scoreEl.textContent = String(state.score);
+          comboEl.textContent = `x${state.combo}`;
+          if (state.combo >= 3) messageEl.textContent = state.combo >= 8
+            ? "🔥 Incroyable ! La piste s'enflamme !"
+            : "✨ Bien joué, continue d'enchaîner les esquives !";
+          if (state.score > bestScore) {
+            bestScore = state.score;
+            bestEl.textContent = String(bestScore);
+            localStorage.setItem(bestKey, String(bestScore));
+            saveSoloRecord("slalom", bestScore).catch(error => {
+              console.error("Erreur d'enregistrement du record La Descente :", error);
+            });
+          }
+        }
+        drawSoloSlalom();
+        if (state.playing) soloGameAnimationFrame = requestAnimationFrame(tick);
+      }
+
+      function startSoloGame() {
+        cancelAnimationFrame(soloGameAnimationFrame);
+        soloGameState = {
+          playing: true,
+          lane: 1,
+          visualLane: 1,
+          score: 0,
+          combo: 0,
+          elapsed: 0,
+          spawnElapsed: 0,
+          obstacleSpeed: 215,
+          lastTime: performance.now(),
+          lastHudUpdate: 0,
+          obstacles: []
+        };
+        scoreEl.textContent = "0";
+        comboEl.textContent = "x0";
+        messageEl.textContent = "À toi de jouer ! Évite les obstacles !";
+        startBtn.textContent = "🎿 Recommencer";
+        soloGameAnimationFrame = requestAnimationFrame(tick);
+      }
+
+      canvas.addEventListener("pointerdown", event => {
+        pointerStartX = event.clientX;
+      });
+      canvas.addEventListener("pointerup", event => {
+        if (pointerStartX === null) return;
+        const distance = event.clientX - pointerStartX;
+        if (Math.abs(distance) > 24) moveLane(distance < 0 ? -1 : 1);
+        pointerStartX = null;
+      });
+      document.getElementById("soloLeftBtn").addEventListener("click", () => moveLane(-1));
+      document.getElementById("soloRightBtn").addEventListener("click", () => moveLane(1));
+      startBtn.addEventListener("click", startSoloGame);
+      soloResizeHandler = resizeCanvas;
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+    }
+
+    function renderHiddenElfStage(soloContent) {
+      soloContent.innerHTML = `
+        <div class="mode-badge">🧝 Trouve le Lutin Caché</div>
+        <p class="solo-game-intro">Repère vite la bonne décoration dans la scène de Noël ! Les manches accélèrent, et une erreur te coûte une vie.</p>
+        <div class="hidden-target">À trouver<strong id="hiddenTarget">Prêt ?</strong></div>
+        <div class="solo-game-hud hidden-game-hud" aria-live="polite">
+          <div class="solo-game-stat">Score<strong id="hiddenScore">0</strong></div>
+          <div class="solo-game-stat">Combo<strong id="hiddenCombo">x0</strong></div>
+          <div class="solo-game-stat">Record<strong id="hiddenBest">0</strong></div>
+          <div class="solo-game-stat">Vies<strong id="hiddenLives">❤️❤️❤️</strong></div>
+        </div>
+        <div class="hidden-scene" id="hiddenScene" role="group" aria-label="Scène de Noël à explorer"></div>
+        <p id="hiddenMessage" class="mission-note" aria-live="polite">Cherche un lutin, un cadeau ou une décoration avant la fin du chrono.</p>
+        <button type="button" class="btn-gold" id="hiddenStartBtn">🔎 Commencer la recherche</button>
+      `;
+
+      const scene = document.getElementById("hiddenScene");
+      const targetEl = document.getElementById("hiddenTarget");
+      const scoreEl = document.getElementById("hiddenScore");
+      const comboEl = document.getElementById("hiddenCombo");
+      const bestEl = document.getElementById("hiddenBest");
+      const livesEl = document.getElementById("hiddenLives");
+      const messageEl = document.getElementById("hiddenMessage");
+      const startBtn = document.getElementById("hiddenStartBtn");
+      const bestKey = `soloHiddenElfBest_${currentUserId}`;
+      const objects = [
+        { id: "elf", emoji: "🧝", name: "Le lutin" },
+        { id: "elf-woman", emoji: "🧝‍♀️", name: "La lutine" },
+        { id: "gift", emoji: "🎁", name: "Le cadeau rouge" },
+        { id: "bell", emoji: "🔔", name: "La cloche dorée" },
+        { id: "snowman", emoji: "⛄", name: "Le bonhomme de neige" },
+        { id: "reindeer", emoji: "🦌", name: "Le renne" },
+        { id: "tree", emoji: "🎄", name: "Le sapin" },
+        { id: "stocking", emoji: "🧦", name: "La chaussette" },
+        { id: "candy", emoji: "🍬", name: "Le bonbon" }
+      ];
+      let bestScore = Number(localStorage.getItem(bestKey)) || 0;
+      let state = null;
+      bestEl.textContent = String(bestScore);
+
+      function updateHud() {
+        scoreEl.textContent = String(state.score);
+        comboEl.textContent = `x${state.combo}`;
+        bestEl.textContent = String(bestScore);
+        livesEl.textContent = `❤️ ${state.lives}`;
+      }
+
+      function drawBoard(target) {
+        targetEl.textContent = `${target.emoji} ${target.name}`;
+        const decoys = objects.filter(item => item.id !== target.id);
+        const board = Array.from({ length: 24 }, () => decoys[Math.floor(Math.random() * decoys.length)]);
+        board.push(target);
+        for (let index = board.length - 1; index > 0; index--) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [board[index], board[swapIndex]] = [board[swapIndex], board[index]];
+        }
+        scene.innerHTML = board.map((item, index) =>
+          `<button type="button" class="hidden-scene-tile" data-hidden-object="${item.id}" aria-label="Case ${index + 1} : ${item.name}">${item.emoji}</button>`
+        ).join("");
+        scene.querySelectorAll(".hidden-scene-tile").forEach(tile => {
+          tile.addEventListener("click", () => {
+            if (!state || !state.playing) return;
+            if (tile.dataset.hiddenObject === state.target.id) {
+              state.score += 10 + Math.min(state.combo, 10) * 2;
+              state.combo += 1;
+              state.round += 1;
+              if (state.score > bestScore) {
+                bestScore = state.score;
+                localStorage.setItem(bestKey, String(bestScore));
+                saveSoloRecord("hidden-elf", bestScore).catch(error => {
+                  console.error("Erreur d'enregistrement du record Lutin caché :", error);
+                });
+              }
+              messageEl.textContent = "✨ Trouvé ! Le prochain objet arrive.";
+              updateHud();
+              drawNextTarget();
+            } else {
+              tile.classList.add("wrong");
+              loseLife("Pas celui-là ! Une vie en moins.");
+            }
+          });
+        });
+      }
+
+      function drawNextTarget() {
+        if (!state || !state.playing) return;
+        state.target = objects[Math.floor(Math.random() * objects.length)];
+        state.timeLimit = Math.max(3.2, 8.5 - (state.round - 1) * 0.22);
+        state.timeLeft = state.timeLimit;
+        state.lastFrame = performance.now();
+        drawBoard(state.target);
+      }
+
+      function endSearch(message) {
+        if (!state || !state.playing) return;
+        state.playing = false;
+        cancelAnimationFrame(soloGameAnimationFrame);
+        soloGameAnimationFrame = 0;
+        messageEl.textContent = `${message} Score final : ${state.score}.`;
+        startBtn.textContent = "🔄 Rejouer";
+      }
+
+      function loseLife(message) {
+        if (!state || !state.playing) return;
+        state.lives -= 1;
+        state.combo = 0;
+        updateHud();
+        if (state.lives <= 0) {
+          endSearch(`💥 Partie terminée ! Record : ${bestScore}.`);
+          return;
+        }
+        state.round += 1;
+        messageEl.textContent = message;
+        drawNextTarget();
+      }
+
+      function startTimer() {
+        state.lastFrame = performance.now();
+        function tick(timestamp) {
+          if (!state || !state.playing || activePlayerTab !== "solo" || soloSubmode !== "hidden-elf") return;
+          const delta = Math.min((timestamp - state.lastFrame) / 1000, 0.05);
+          state.lastFrame = timestamp;
+          state.timeLeft -= delta;
+          messageEl.textContent = `⏱️ ${Math.max(0, state.timeLeft).toFixed(1)} s • Trouve la cible !`;
+          if (state.timeLeft <= 0) {
+            loseLife("⏰ Trop lent ! Une vie en moins.");
+            if (!state.playing) return;
+          }
+          soloGameAnimationFrame = requestAnimationFrame(tick);
+        }
+        soloGameAnimationFrame = requestAnimationFrame(tick);
+      }
+
+      scene.innerHTML = Array.from({ length: 25 }, () => {
+        const item = objects[Math.floor(Math.random() * objects.length)];
+        return `<div class="hidden-scene-tile" aria-hidden="true">${item.emoji}</div>`;
+      }).join("");
+      startBtn.addEventListener("click", () => {
+        if (soloGameAnimationFrame) cancelAnimationFrame(soloGameAnimationFrame);
+        state = { playing: true, score: 0, combo: 0, lives: 3, round: 1, timeLeft: 0, lastFrame: 0, target: null };
+        updateHud();
+        startBtn.textContent = "🔄 Recommencer";
+        drawNextTarget();
+        startTimer();
+      });
+    }
+
+    function renderExpressDeliveryStage(soloContent) {
+      soloContent.innerHTML = `
+        <div class="mode-badge">🎁 Livraison Express</div>
+        <p class="solo-game-intro">Trie chaque paquet dans la bonne zone avant qu’il ne quitte le tapis. Touche un colis puis sa zone, ou glisse-le directement. Les colis accélèrent : garde ton combo !</p>
+        <div class="solo-game-hud delivery-game-hud" aria-live="polite">
+          <div class="solo-game-stat">Score<strong id="deliveryScore">0</strong></div>
+          <div class="solo-game-stat">Combo<strong id="deliveryCombo">x0</strong></div>
+          <div class="solo-game-stat">Record<strong id="deliveryBest">0</strong></div>
+          <div class="solo-game-stat">Vies<strong id="deliveryLives">❤️❤️❤️</strong></div>
+        </div>
+        <div class="delivery-belt" id="deliveryBelt" aria-label="Tapis roulant">
+          <div class="delivery-progress" id="deliveryProgress"></div>
+          <button type="button" class="delivery-package" id="deliveryPackage" aria-label="Colis à trier"></button>
+        </div>
+        <div class="delivery-zone-grid" role="group" aria-label="Zones de tri">
+          <button type="button" class="delivery-zone" data-delivery-zone="north"><span>🎅</span>Pôle Nord</button>
+          <button type="button" class="delivery-zone" data-delivery-zone="fragile"><span>🧸</span>Fragile</button>
+          <button type="button" class="delivery-zone" data-delivery-zone="reject"><span>🪨</span>Rebut / charbon</button>
+        </div>
+        <p id="deliveryMessage" class="mission-note" aria-live="polite">Lis l’étiquette, puis trie le paquet à temps.</p>
+        <button type="button" class="btn-gold" id="deliveryStartBtn">🚚 Lancer le tapis</button>
+      `;
+
+      const belt = document.getElementById("deliveryBelt");
+      const packageEl = document.getElementById("deliveryPackage");
+      const progressEl = document.getElementById("deliveryProgress");
+      const scoreEl = document.getElementById("deliveryScore");
+      const comboEl = document.getElementById("deliveryCombo");
+      const bestEl = document.getElementById("deliveryBest");
+      const livesEl = document.getElementById("deliveryLives");
+      const messageEl = document.getElementById("deliveryMessage");
+      const startBtn = document.getElementById("deliveryStartBtn");
+      const zones = [...soloContent.querySelectorAll("[data-delivery-zone]")];
+      const bestKey = `soloDeliveryBest_${currentUserId}`;
+      const parcels = [
+        { kind: "north", emoji: "🎁", label: "PÔLE NORD", zone: "north" },
+        { kind: "fragile", emoji: "🧸", label: "FRAGILE", zone: "fragile" },
+        { kind: "trap", emoji: "🪨", label: "PIÈGE • CHARBON", zone: "reject" }
+      ];
+      let bestScore = Number(localStorage.getItem(bestKey)) || 0;
+      bestEl.textContent = String(bestScore);
+      let state = null;
+      let pointerStart = null;
+      let dragMoved = false;
+      let suppressNextClick = false;
+
+      function updateHud() {
+        scoreEl.textContent = String(state.score);
+        comboEl.textContent = `x${state.combo}`;
+        bestEl.textContent = String(bestScore);
+        livesEl.textContent = `❤️ ${state.lives}`;
+      }
+
+      function endDelivery() {
+        if (!state || state.phase === "over") return;
+        state.phase = "over";
+        cancelAnimationFrame(soloGameAnimationFrame);
+        soloGameAnimationFrame = 0;
+        startBtn.textContent = "🔄 Rejouer";
+        messageEl.textContent = `🏁 Fin de la tournée ! Score : ${state.score}. Record : ${bestScore}.`;
+        packageEl.classList.remove("selected");
+      }
+
+      function queueNextParcel(delay = 350) {
+        scheduleSoloAction(() => {
+          if (state && state.phase === "between" && activePlayerTab === "solo" && soloSubmode === "delivery") {
+            nextParcel();
+          }
+        }, delay);
+      }
+
+      function sortParcel(zone, missed = false) {
+        if (!state || state.phase !== "moving") return;
+        state.phase = "between";
+        packageEl.classList.remove("selected");
+        zones.forEach(button => button.classList.remove("ready"));
+        if (!missed && zone === state.parcel.zone) {
+          state.score += 10 + Math.min(state.combo, 10) * 2;
+          state.combo += 1;
+          if (state.score > bestScore) {
+            bestScore = state.score;
+            localStorage.setItem(bestKey, String(bestScore));
+            saveSoloRecord("delivery", bestScore).catch(error => {
+              console.error("Erreur d'enregistrement du record Livraison Express :", error);
+            });
+          }
+          messageEl.textContent = "✅ Bien trié ! Le prochain colis arrive.";
+          updateHud();
+          queueNextParcel();
+          return;
+        }
+
+        state.lives -= 1;
+        state.combo = 0;
+        updateHud();
+        if (state.lives <= 0) {
+          endDelivery();
+          return;
+        }
+        messageEl.textContent = missed ? "⏰ Colis raté ! Une vie en moins." : "❌ Mauvaise zone ! Une vie en moins.";
+        queueNextParcel(550);
+      }
+
+      function nextParcel() {
+        if (!state || state.phase === "over") return;
+        state.parcel = parcels[Math.floor(Math.random() * parcels.length)];
+        state.x = -118;
+        state.speed = Math.min(175 + state.score * 5, 460);
+        state.phase = "moving";
+        state.lastFrame = performance.now();
+        packageEl.dataset.kind = state.parcel.kind;
+        packageEl.innerHTML = `<span class="delivery-package-icon">${state.parcel.emoji}</span>${state.parcel.label}`;
+        packageEl.style.setProperty("--parcel-x", `${state.x}px`);
+        progressEl.style.width = "0";
+        zones.forEach(button => button.classList.remove("ready"));
+        messageEl.textContent = "Lis l’étiquette : touche la bonne zone ou glisse-y le colis.";
+        soloGameAnimationFrame = requestAnimationFrame(tick);
+      }
+
+      function tick(timestamp) {
+        if (!state || state.phase !== "moving" || activePlayerTab !== "solo" || soloSubmode !== "delivery") return;
+        const delta = Math.min((timestamp - state.lastFrame) / 1000, 0.05);
+        state.lastFrame = timestamp;
+        state.x += state.speed * delta;
+        packageEl.style.setProperty("--parcel-x", `${state.x}px`);
+        progressEl.style.width = `${Math.min(100, (state.x + 118) / (belt.clientWidth + 118) * 100)}%`;
+        if (state.x >= belt.clientWidth) {
+          sortParcel(null, true);
+          return;
+        }
+        soloGameAnimationFrame = requestAnimationFrame(tick);
+      }
+
+      zones.forEach(zone => {
+        zone.addEventListener("click", () => sortParcel(zone.dataset.deliveryZone));
+      });
+      packageEl.addEventListener("click", () => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        if (!state || state.phase !== "moving") return;
+        packageEl.classList.add("selected");
+        zones.forEach(zone => zone.classList.add("ready"));
+        messageEl.textContent = "Colis sélectionné ! Choisis sa zone de tri.";
+      });
+      packageEl.addEventListener("pointerdown", event => {
+        if (!state || state.phase !== "moving") return;
+        pointerStart = { x: event.clientX, y: event.clientY };
+        dragMoved = false;
+        packageEl.setPointerCapture(event.pointerId);
+      });
+      packageEl.addEventListener("pointermove", event => {
+        if (!pointerStart) return;
+        if (Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 10) {
+          dragMoved = true;
+          packageEl.classList.add("selected");
+        }
+      });
+      packageEl.addEventListener("pointerup", event => {
+        if (!pointerStart) return;
+        if (dragMoved) {
+          const targetZone = zones.find(zone => {
+            const rect = zone.getBoundingClientRect();
+            return event.clientX >= rect.left && event.clientX <= rect.right &&
+              event.clientY >= rect.top && event.clientY <= rect.bottom;
+          });
+          if (targetZone) sortParcel(targetZone.dataset.deliveryZone);
+          else messageEl.textContent = "Colis saisi : dépose-le dans une zone de tri.";
+          suppressNextClick = true;
+          window.setTimeout(() => { suppressNextClick = false; }, 0);
+        }
+        pointerStart = null;
+      });
+      packageEl.addEventListener("pointercancel", () => {
+        pointerStart = null;
+        dragMoved = false;
+      });
+      startBtn.addEventListener("click", () => {
+        if (soloGameAnimationFrame) cancelAnimationFrame(soloGameAnimationFrame);
+        for (const timer of soloGameTimeouts) window.clearTimeout(timer);
+        soloGameTimeouts = [];
+        state = { phase: "ready", score: 0, combo: 0, lives: 3, parcel: null, x: -118, speed: 175, lastFrame: 0 };
+        updateHud();
+        startBtn.textContent = "🔄 Recommencer";
+        nextParcel();
+      });
+      soloResizeHandler = () => {
+        if (state && state.phase === "moving" && state.x >= belt.clientWidth) sortParcel(null, true);
+      };
+      window.addEventListener("resize", soloResizeHandler);
+      updateHud();
+    }
+
+    function renderSoloMemoryStage(soloContent) {
+      soloContent.innerHTML = `
+        <div class="mode-badge">🧠 Mémoire Éclair • Simon musical</div>
+        <p class="solo-game-intro">Écoute les notes et mémorise la séquence de Noël. Rejoue-la dans le bon ordre : un son s’ajoute à chaque tour. Avec le son activé, chaque symbole correspond à une note.</p>
+        <div class="solo-game-hud" aria-live="polite">
+          <div class="solo-game-stat">Tour<strong id="memoryRound">0</strong></div>
+          <div class="solo-game-stat">Score<strong id="memoryScore">0</strong></div>
+          <div class="solo-game-stat">Record<strong id="memoryBest">0</strong></div>
+        </div>
+        <div class="memory-pad-grid" role="group" aria-label="Reproduis la séquence musicale">
+          <button type="button" class="memory-pad pad-gift" data-memory-pad="0" aria-label="Cadeau, note Do">🎁<span>Cadeau</span></button>
+          <button type="button" class="memory-pad pad-bell" data-memory-pad="1" aria-label="Cloche, note Mi">🔔<span>Cloche</span></button>
+          <button type="button" class="memory-pad pad-snow" data-memory-pad="2" aria-label="Flocon, note Sol">❄️<span>Flocon</span></button>
+          <button type="button" class="memory-pad pad-tree" data-memory-pad="3" aria-label="Sapin, note La">🎄<span>Sapin</span></button>
+        </div>
+        <p id="memoryMessage" class="mission-note" aria-live="polite">Appuie sur commencer, écoute la mélodie, puis répète-la.</p>
+        <button type="button" class="btn-gold" id="memoryStartBtn">🎵 Commencer à jouer</button>
+      `;
+
+      const pads = [...soloContent.querySelectorAll("[data-memory-pad]")];
+      const roundEl = document.getElementById("memoryRound");
+      const scoreEl = document.getElementById("memoryScore");
+      const bestEl = document.getElementById("memoryBest");
+      const messageEl = document.getElementById("memoryMessage");
+      const startBtn = document.getElementById("memoryStartBtn");
+      const bestKey = `soloMemoryBest_${currentUserId}`;
+      const frequencies = [261.63, 329.63, 392, 440];
+      const jingle = [523.25, 659.25, 783.99, 698.46, 659.25, 587.33, 523.25, 392];
+      let bestScore = Number(localStorage.getItem(bestKey)) || 0;
+      let startInProgress = false;
+      bestEl.textContent = String(bestScore);
+
+      function getAudioContext() {
+        const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextConstructor) return null;
+        if (!memoryAudioContext || memoryAudioContext.state === "closed") {
+          memoryAudioContext = new AudioContextConstructor();
+        }
+        return memoryAudioContext;
+      }
+
+      function playFrequency(frequency, startOffset = 0, duration = 0.28) {
+        if (!memoryAudioContext || memoryAudioContext.state !== "running") return;
+        const startAt = memoryAudioContext.currentTime + startOffset;
+        for (const [multiple, volume, type] of [[1, 0.11, "sine"], [2, 0.025, "sine"], [3, 0.012, "triangle"]]) {
+          const oscillator = memoryAudioContext.createOscillator();
+          const envelope = memoryAudioContext.createGain();
+          oscillator.type = type;
+          oscillator.frequency.setValueAtTime(frequency * multiple, startAt);
+          envelope.gain.setValueAtTime(0.0001, startAt);
+          envelope.gain.exponentialRampToValueAtTime(volume, startAt + 0.02);
+          envelope.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+          oscillator.connect(envelope);
+          envelope.connect(memoryAudioContext.destination);
+          oscillator.start(startAt);
+          oscillator.stop(startAt + duration + 0.03);
+        }
+      }
+
+      function scheduleMemory(state, callback, delay) {
+        const timer = window.setTimeout(() => {
+          memoryGameTimeouts = memoryGameTimeouts.filter(id => id !== timer);
+          if (memoryGameState !== state) return;
+          callback();
+        }, delay);
+        memoryGameTimeouts.push(timer);
+      }
+
+      function flashPad(state, index) {
+        const pad = pads[index];
+        pad.classList.add("flash");
+        playFrequency(frequencies[index]);
+        scheduleMemory(state, () => pad.classList.remove("flash"), 190);
+      }
+
+      function playSequence(state) {
+        if (memoryGameState !== state) return;
+        state.phase = "showing";
+        state.inputIndex = 0;
+        state.stepMs = Math.max(310, 650 - state.sequence.length * 18);
+        roundEl.textContent = String(state.sequence.length);
+        messageEl.textContent = "🎧 Écoute bien la mélodie…";
+
+        state.sequence.forEach((padIndex, index) => {
+          scheduleMemory(state, () => flashPad(state, padIndex), index * state.stepMs);
+        });
+        scheduleMemory(state, () => {
+          state.phase = "input";
+          messageEl.textContent = "À toi ! Reproduis la séquence dans le bon ordre.";
+        }, state.sequence.length * state.stepMs + 170);
+      }
+
+      function playVictoryJingle() {
+        let offset = 0;
+        jingle.forEach((frequency, index) => {
+          const duration = index === 2 || index === 7 ? 0.3 : 0.18;
+          playFrequency(frequency, offset, duration);
+          offset += duration + 0.035;
+        });
+      }
+
+      function playFailJingle() {
+        [329.63, 293.66, 220].forEach((frequency, index) => {
+          playFrequency(frequency, index * 0.16, 0.2);
+        });
+      }
+
+      function finishRound(state) {
+        state.phase = "between";
+        state.score = state.sequence.length;
+        scoreEl.textContent = String(state.score);
+        if (state.score > bestScore) {
+          bestScore = state.score;
+          bestEl.textContent = String(bestScore);
+          localStorage.setItem(bestKey, String(bestScore));
+          saveSoloRecord("memory", bestScore).catch(error => {
+            console.error("Erreur d'enregistrement du record Mémoire Éclair :", error);
+          });
+        }
+        messageEl.textContent = "✨ Bravo ! Une nouvelle note va s’ajouter…";
+        playVictoryJingle();
+        scheduleMemory(state, () => {
+          state.sequence.push(Math.floor(Math.random() * pads.length));
+          playSequence(state);
+        }, 1900);
+      }
+
+      function handlePadPress(index) {
+        const state = memoryGameState;
+        if (!state || state.phase !== "input") return;
+        flashPad(state, index);
+        if (state.sequence[state.inputIndex] !== index) {
+          state.phase = "over";
+          startBtn.textContent = "🔄 Rejouer";
+          messageEl.textContent = `🎄 Fin de la partie ! Tu as tenu ${state.score} tour${state.score === 1 ? "" : "s"}. Ton meilleur score est ${bestScore}.`;
+          playFailJingle();
+          return;
+        }
+        state.inputIndex += 1;
+        if (state.inputIndex === state.sequence.length) finishRound(state);
+      }
+
+      async function startMemoryGame() {
+        if (startInProgress) return;
+        startInProgress = true;
+        startBtn.disabled = true;
+        for (const timer of memoryGameTimeouts) window.clearTimeout(timer);
+        memoryGameTimeouts = [];
+        try {
+          const audio = getAudioContext();
+          if (!audio) {
+            messageEl.textContent = "Le son n’est pas pris en charge par ce navigateur.";
+            return;
+          }
+          await audio.resume();
+          memoryGameState = {
+            phase: "showing",
+            sequence: [Math.floor(Math.random() * pads.length)],
+            inputIndex: 0,
+            score: 0,
+            stepMs: 650
+          };
+          scoreEl.textContent = "0";
+          roundEl.textContent = "1";
+          startBtn.textContent = "🔄 Recommencer";
+          playSequence(memoryGameState);
+        } catch (error) {
+          console.error("Impossible d’activer le son du jeu :", error);
+          messageEl.textContent = "Impossible d’activer le son. Vérifie les réglages audio du navigateur.";
+        } finally {
+          startInProgress = false;
+          startBtn.disabled = false;
+        }
+      }
+
+      pads.forEach((pad, index) => {
+        pad.addEventListener("click", () => handlePadPress(index));
+      });
+      startBtn.addEventListener("click", startMemoryGame);
+    }
+
+    function stopSoloGame() {
+      if (soloGameAnimationFrame) cancelAnimationFrame(soloGameAnimationFrame);
+      soloGameAnimationFrame = 0;
+      soloGameState = null;
+      for (const timer of soloGameTimeouts) window.clearTimeout(timer);
+      soloGameTimeouts = [];
+      for (const timer of memoryGameTimeouts) window.clearTimeout(timer);
+      memoryGameTimeouts = [];
+      memoryGameState = null;
+      if (memoryAudioContext && memoryAudioContext.state !== "closed") {
+        memoryAudioContext.close().catch(error => console.warn("Erreur de fermeture du son solo :", error));
+      }
+      memoryAudioContext = null;
+      if (soloResizeHandler) window.removeEventListener("resize", soloResizeHandler);
+      soloResizeHandler = null;
+    }
+
+    document.querySelectorAll(".player-game-tab").forEach(button => {
+      button.addEventListener("click", () => {
+        if (activePlayerTab === "solo" && button.dataset.playerTab !== "solo") stopSoloGame();
+        activePlayerTab = button.dataset.playerTab;
+        document.querySelectorAll(".player-game-tab").forEach(tab => {
+          tab.classList.toggle("active", tab === button);
+        });
+        if (activePlayerTab === "live") renderLiveStage(currentState);
+        else if (activePlayerTab === "bingo") renderBingoStage();
+        else if (activePlayerTab === "missions") renderSecretMissionStage();
+        else if (activePlayerTab === "solo") renderSoloStage();
+        else {
+          renderFriendGames ||= mountFriendGames({
+            db,
+            container: gameStage,
+            user: { id: currentUserId, name: currentUserName, avatar: currentUserAvatar },
+            isActive: () => activePlayerTab === "friends"
+          });
+          renderFriendGames();
+        }
+      });
+    });
+
     // ================= ÉCOUTE TEMPS RÉEL DE LA TV =================
     onSnapshot(doc(db, PARTY_STATE_COLLECTION, PARTY_STATE_DOC), (snap) => {
       const state = snap.exists() ? snap.data() : { mode: "photos" };
@@ -1080,19 +3233,7 @@
       if (sig === lastRenderSignature) return;
       lastRenderSignature = sig;
 
-      if (state.mode === "quiz") {
-        renderQuizStage(state);
-      } else if (state.mode === "who_said") {
-        renderWhoSaidStage(state);
-      } else if (state.mode === "pictionary") {
-        renderPictionaryStage(state);
-      } else if (state.mode === "buzzer") {
-        renderBuzzerStage(state);
-      } else if (state.mode === "awards") {
-        renderAwardsStage(state);
-      } else {
-        renderIdlePhotos();
-      }
+      if (activePlayerTab === "live") renderLiveStage(state);
     });
   </script>
 
