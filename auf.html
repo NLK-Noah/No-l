@@ -163,7 +163,7 @@
 
 <script src="static/java/christmas-camera.js"></script>
 <script type="module">
-import { getFirestore, collection, query, where, getDocs, addDoc, serverTimestamp, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"; 
+import { getFirestore, collection, query, getDocs, addDoc, serverTimestamp, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js"; 
 
 const firebaseConfig = {
@@ -178,6 +178,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const currentUser = localStorage.getItem("username");
+const normalizeUsername = (name) => (name || "").trim().toUpperCase();
 
 const unlockDate = new Date("December 1, 2026 00:00:00").getTime();
 if (Date.now() < unlockDate) {
@@ -186,6 +187,7 @@ if (Date.now() < unlockDate) {
 }
 
 let assignedPlayer = null;
+let activeChatId = null;
 
 const messagesList = document.getElementById('messages');
 const messageInput = document.getElementById('messageInput');
@@ -193,25 +195,44 @@ const sendBtn = document.getElementById('sendBtn');
 let pendingPhotoBase64 = null;
 
 async function fetchAssignedPlayer() {
-    const resultsRef = collection(db, "results");
-    const q = query(resultsRef, where("player", "==", currentUser));
-    const querySnapshot = await getDocs(q);
-    if (!querySnapshot.empty) {
-        assignedPlayer = querySnapshot.docs[0].data().picked;
+    if (!currentUser) {
+        window.location.replace("index.html");
+        return;
+    }
+
+    try {
+        const resultsSnapshot = await getDocs(collection(db, "results"));
+        const match = resultsSnapshot.docs.find((doc) =>
+            normalizeUsername(doc.data().player) === normalizeUsername(currentUser)
+        );
+
+        if (!match) {
+            messagesList.textContent = "Aucun tirage n'est associé à ce compte pour le moment.";
+            return;
+        }
+
+        const { player, picked } = match.data();
+        assignedPlayer = picked;
+        activeChatId = getChatId(player, picked);
         setupChat();
+    } catch (error) {
+        console.error("Erreur de chargement du tirage :", error);
+        messagesList.textContent = "Impossible de charger ton tirage. Réessaie plus tard.";
     }
 }
 
 function getChatId(u1, u2) { return [u1, u2].sort().join('_'); }
 
 function setupChat() {
-    if (!currentUser || !assignedPlayer) return;
-    const chatId = getChatId(currentUser, assignedPlayer);
-    const q = query(collection(db, "chats/" + chatId + "/messages"), orderBy("timestamp", "asc")); 
+    if (!currentUser || !assignedPlayer || !activeChatId) return;
+    const q = query(collection(db, "chats/" + activeChatId + "/messages"), orderBy("timestamp", "asc"));
     onSnapshot(q, (snapshot) => {
         snapshot.docChanges().forEach((change) => {
             if (change.type === "added") displayMessage(change.doc.data());
         });
+    }, (error) => {
+        console.error("Erreur d'écoute de la conversation :", error);
+        messagesList.textContent = "Impossible de charger les messages de cette conversation.";
     });
     sendBtn.onclick = sendMessage;
 }
@@ -220,8 +241,7 @@ const SANTA_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
 
 async function sendMessage() {
     const content = messageInput.value.trim();
-    if ((content || pendingPhotoBase64) && currentUser && assignedPlayer) {
-        const chatId = getChatId(currentUser, assignedPlayer);
+    if ((content || pendingPhotoBase64) && currentUser && assignedPlayer && activeChatId) {
         const docData = {
             sender: currentUser,
             content: content,
@@ -231,7 +251,7 @@ async function sendMessage() {
         if (pendingPhotoBase64) {
             docData.photo = pendingPhotoBase64;
         }
-        await addDoc(collection(db, "chats/" + chatId + "/messages"), docData);
+        await addDoc(collection(db, "chats/" + activeChatId + "/messages"), docData);
         messageInput.value = '';
         pendingPhotoBase64 = null;
         if (attachedPreview) attachedPreview.innerHTML = '';
