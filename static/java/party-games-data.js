@@ -1,4 +1,4 @@
-export const QUIZ_QUESTIONS = [
+const BASE_QUIZ_QUESTIONS = [
     {
         q: "Dans « Maman, j'ai raté l'avion », où part la famille McCallister ?",
         options: ["Paris", "Rome", "Londres", "New York"],
@@ -61,6 +61,113 @@ export const QUIZ_QUESTIONS = [
     }
 ];
 
+const EXTRA_QUIZ_QUESTIONS = [
+  { category: "Culture G", q: "Quelle est la capitale du Canada ?", options: ["Ottawa", "Toronto", "Montréal", "Vancouver"], answerIndex: 0 },
+  { category: "Culture G", q: "Quelle planète est célèbre pour ses anneaux ?", options: ["Mars", "Saturne", "Vénus", "Mercure"], answerIndex: 1 },
+  { category: "Culture G", q: "Quel est le plus grand océan de la Terre ?", options: ["Atlantique", "Indien", "Pacifique", "Arctique"], answerIndex: 2 },
+  { category: "Culture G", q: "Quelle formule chimique correspond à l'eau ?", options: ["O₂", "NaCl", "H₂O", "CO₂"], answerIndex: 2 },
+  { category: "Culture G", q: "Quelle monnaie utilise le Japon ?", options: ["Yen", "Won", "Yuan", "Baht"], answerIndex: 0 },
+  { category: "Culture G", q: "Quel est le plus haut sommet du monde ?", options: ["K2", "Everest", "Mont Blanc", "Kilimandjaro"], answerIndex: 1 },
+  { category: "Culture G", q: "Dans quel pays se trouvent les pyramides de Gizeh ?", options: ["Pérou", "Inde", "Égypte", "Mexique"], answerIndex: 2 },
+  { category: "Culture G", q: "Combien de touches possède généralement un piano moderne ?", options: ["76", "80", "88", "92"], answerIndex: 2 },
+  { category: "Culture G", q: "Qui a peint La Joconde ?", options: ["Michel-Ange", "Léonard de Vinci", "Raphaël", "Claude Monet"], answerIndex: 1 },
+  { category: "Culture G", q: "À quelle date la France célèbre-t-elle sa fête nationale ?", options: ["1er mai", "8 mai", "11 novembre", "14 juillet"], answerIndex: 3 },
+  { category: "Culture G", q: "Combien de côtés possède un hexagone ?", options: ["6", "5", "7", "8"], answerIndex: 0 },
+  { category: "Culture G", q: "Quelle est la langue officielle du Brésil ?", options: ["Espagnol", "Portugais", "Français", "Anglais"], answerIndex: 1 },
+  { category: "Culture G", q: "Quel insecte fabrique le miel ?", options: ["La guêpe", "L'abeille", "La fourmi", "Le papillon"], answerIndex: 1 },
+  { category: "Culture G", q: "Quel est le plus grand animal vivant connu ?", options: ["L'éléphant d'Afrique", "Le requin-baleine", "La girafe", "La baleine bleue"], answerIndex: 3 },
+  { category: "Culture G", q: "Quel gaz les plantes absorbent-elles principalement pour la photosynthèse ?", options: ["Oxygène", "Azote", "Dioxyde de carbone", "Hélium"], answerIndex: 2 },
+  { category: "Culture G", q: "Quel est le plus petit nombre premier ?", options: ["1", "2", "3", "0"], answerIndex: 1 },
+  { category: "Culture G", q: "Quel est le symbole chimique du sodium ?", options: ["Na", "So", "S", "N"], answerIndex: 0 },
+  { category: "Culture G", q: "À quelle température l'eau bout-elle au niveau de la mer ?", options: ["90 °C", "100 °C", "110 °C", "120 °C"], answerIndex: 1 },
+  { category: "Culture G", q: "Combien de cavités possède le cœur humain ?", options: ["2", "3", "4", "5"], answerIndex: 2 },
+  { category: "Culture G", q: "Dans quelle ville se trouve la tour Eiffel ?", options: ["Paris", "Lyon", "Lille", "Bordeaux"], answerIndex: 0 },
+  { category: "Culture G", q: "Sur quel continent se trouve le désert du Sahara ?", options: ["Asie", "Afrique", "Europe", "Océanie"], answerIndex: 1 },
+  { category: "Culture G", q: "Dans quel pays se trouve la Grande Muraille ?", options: ["Inde", "Japon", "Chine", "Thaïlande"], answerIndex: 2 },
+  { category: "Culture G", q: "Combien de pièces chaque joueur possède-t-il au début d'une partie d'échecs ?", options: ["12", "14", "16", "18"], answerIndex: 2 },
+  { category: "Culture G", q: "Quelle est la plus grande planète du système solaire ?", options: ["Terre", "Saturne", "Neptune", "Jupiter"], answerIndex: 3 },
+  { category: "Culture G", q: "Quelle est la monnaie du Royaume-Uni ?", options: ["Euro", "Livre sterling", "Franc", "Couronne"], answerIndex: 1 },
+  { category: "Culture G", q: "Combien de bras possède une pieuvre ?", options: ["6", "7", "8", "10"], answerIndex: 2 },
+  { category: "Culture G", q: "Quelle unité utilise-t-on couramment pour mesurer la température en France ?", options: ["Le degré Celsius", "Le degré Fahrenheit", "Le kelvin uniquement", "Le watt"], answerIndex: 0 },
+  { category: "Culture G", q: "Quel pays a souvent la forme d'une botte sur une carte ?", options: ["Grèce", "Italie", "Portugal", "Norvège"], answerIndex: 1 },
+  { category: "Culture G", q: "Quelle est la capitale de la Grèce ?", options: ["Athènes", "Sparte", "Patras", "Thessalonique"], answerIndex: 0 },
+  { category: "Culture G", q: "Quelle est la première lettre de l'alphabet grec ?", options: ["Bêta", "Delta", "Alpha", "Oméga"], answerIndex: 2 },
+  { category: "Culture G", q: "Sur quel continent se trouve l'Argentine ?", options: ["Amérique du Sud", "Afrique", "Europe", "Asie"], answerIndex: 0 },
+  { category: "Culture G", q: "À environ quelle vitesse la lumière se déplace-t-elle dans le vide ?", options: ["30 000 km/s", "150 000 km/s", "300 000 km/s", "3 000 km/s"], answerIndex: 2 },
+  { category: "Culture G", q: "Combien de degrés mesure un cercle complet ?", options: ["180", "360", "90", "270"], answerIndex: 1 },
+  { category: "Culture G", q: "Quel artiste a peint le plafond de la chapelle Sixtine ?", options: ["Léonard de Vinci", "Raphaël", "Donatello", "Michel-Ange"], answerIndex: 3 },
+  { category: "Culture G", q: "Quelles sont les trois couleurs primaires de la lumière ?", options: ["Rouge, vert et bleu", "Rouge, jaune et bleu", "Cyan, magenta et jaune", "Noir, blanc et gris"], answerIndex: 0 },
+
+  { category: "Pop culture", q: "En quelle année Apollo 11 a-t-il aluni ?", options: ["1965", "1969", "1972", "1980"], answerIndex: 1 },
+  { category: "Pop culture", q: "De quel type est Pikachu dans Pokémon ?", options: ["Électrik", "Eau", "Feu", "Plante"], answerIndex: 0 },
+  { category: "Pop culture", q: "Quelle société a créé le personnage de Mario ?", options: ["Sega", "Sony", "Nintendo", "Atari"], answerIndex: 2 },
+  { category: "Pop culture", q: "À quoi sert principalement Spotify ?", options: ["Écouter de la musique en streaming", "Commander un taxi", "Créer des cartes", "Regarder la météo"], answerIndex: 0 },
+  { category: "Pop culture", q: "Quel film d'animation est sorti en 1995 comme premier long métrage Pixar ?", options: ["Cars", "Toy Story", "Ratatouille", "Là-haut"], answerIndex: 1 },
+  { category: "Pop culture", q: "Qui a créé le détective Sherlock Holmes ?", options: ["Arthur Conan Doyle", "Agatha Christie", "Jules Verne", "Victor Hugo"], answerIndex: 0 },
+  { category: "Pop culture", q: "Comment s'appelle le chien de Tintin en français ?", options: ["Idéfix", "Rantanplan", "Milou", "Snoopy"], answerIndex: 2 },
+  { category: "Pop culture", q: "Comment s'appelle la région des premiers jeux Pokémon ?", options: ["Johto", "Kanto", "Hoenn", "Sinnoh"], answerIndex: 1 },
+  { category: "Pop culture", q: "Dans quel pays Nintendo a-t-elle été fondée ?", options: ["États-Unis", "France", "Japon", "Suède"], answerIndex: 2 },
+  { category: "Pop culture", q: "Quel droïde accompagne souvent Luke Skywalker dans Star Wars ?", options: ["R2-D2", "WALL-E", "Data", "Bender"], answerIndex: 0 },
+  { category: "Pop culture", q: "Dans quelle ville fictive vit la famille des Simpsons ?", options: ["Gotham", "Springfield", "Metropolis", "Hill Valley"], answerIndex: 1 },
+  { category: "Pop culture", q: "Qui a créé le jeu vidéo Tetris ?", options: ["Shigeru Miyamoto", "Alexeï Pajitnov", "Hideo Kojima", "Markus Persson"], answerIndex: 1 },
+  { category: "Pop culture", q: "Quel était le premier modèle économique de Netflix ?", options: ["DVD envoyés par courrier", "Vente de téléphones", "Jeux d'arcade", "Livraison de repas"], answerIndex: 0 },
+  { category: "Pop culture", q: "De quel pays vient la société LEGO ?", options: ["Danemark", "Allemagne", "Canada", "Japon"], answerIndex: 0 },
+  { category: "Pop culture", q: "Quel est le célèbre matricule de James Bond ?", options: ["004", "007", "101", "911"], answerIndex: 1 },
+  { category: "Pop culture", q: "Qui a réalisé le film Avatar sorti en 2009 ?", options: ["Steven Spielberg", "James Cameron", "Peter Jackson", "Christopher Nolan"], answerIndex: 1 },
+  { category: "Pop culture", q: "Comment s'appelle le jeune lion héros du Roi Lion ?", options: ["Simba", "Mufasa", "Scar", "Timon"], answerIndex: 0 },
+  { category: "Pop culture", q: "Quel est le prénom du rat cuisinier dans Ratatouille ?", options: ["Émile", "Linguini", "Rémy", "Alfredo"], answerIndex: 2 },
+  { category: "Pop culture", q: "Qui a écrit le manga One Piece ?", options: ["Akira Toriyama", "Masashi Kishimoto", "Naoko Takeuchi", "Eiichiro Oda"], answerIndex: 3 },
+  { category: "Pop culture", q: "Mercredi Addams appartient à quelle famille fictive ?", options: ["La famille Addams", "La famille Simpson", "La famille Banks", "La famille Griffin"], answerIndex: 0 },
+  { category: "Pop culture", q: "Quel jeu vidéo célèbre permet de construire avec des blocs ?", options: ["Minecraft", "Tetris", "The Sims", "Pac-Man"], answerIndex: 0 },
+  { category: "Pop culture", q: "Quel animal est Sonic, le personnage de jeu vidéo ?", options: ["Un renard", "Un hérisson", "Un chat", "Un lapin"], answerIndex: 1 },
+  { category: "Pop culture", q: "Quel est le prénom du héros principal de The Legend of Zelda ?", options: ["Zelda", "Link", "Ganon", "Epona"], answerIndex: 1 },
+  { category: "Pop culture", q: "Quel studio développe principalement Fortnite ?", options: ["Epic Games", "Mojang", "Valve", "Nintendo"], answerIndex: 0 },
+  { category: "Pop culture", q: "Qui a réalisé le film Barbie sorti en 2023 ?", options: ["Greta Gerwig", "Sofia Coppola", "Patty Jenkins", "Ava DuVernay"], answerIndex: 0 },
+  { category: "Pop culture", q: "Comment s'appelle le café fréquenté par les héros de Friends ?", options: ["MacLaren's", "Central Perk", "Monk's Café", "Café Nervosa"], answerIndex: 1 },
+  { category: "Pop culture", q: "Dans quel pays le groupe BTS a-t-il été formé ?", options: ["Japon", "Corée du Sud", "Chine", "Thaïlande"], answerIndex: 1 },
+  { category: "Pop culture", q: "Quel est le nom civil de Spider-Man dans la plupart des histoires ?", options: ["Clark Kent", "Bruce Wayne", "Peter Parker", "Tony Stark"], answerIndex: 2 },
+  { category: "Pop culture", q: "Quel est le meilleur ami d'Astérix ?", options: ["Obélix", "Panoramix", "Abraracourcix", "Idéfix"], answerIndex: 0 },
+  { category: "Pop culture", q: "Dans quelle ville les Beatles se sont-ils formés ?", options: ["Londres", "Manchester", "Liverpool", "Bristol"], answerIndex: 2 },
+  { category: "Pop culture", q: "Quel était le chanteur principal du groupe Queen ?", options: ["David Bowie", "Freddie Mercury", "Elton John", "Mick Jagger"], answerIndex: 1 },
+  { category: "Pop culture", q: "Quel type de personnage est Shrek ?", options: ["Un ogre", "Un dragon", "Un troll", "Un géant"], answerIndex: 0 },
+  { category: "Pop culture", q: "Comment s'appelle le bonhomme de neige dans La Reine des neiges ?", options: ["Sven", "Olaf", "Kristoff", "Hans"], answerIndex: 1 },
+  { category: "Pop culture", q: "Quel nom porte le héros de Matrix ?", options: ["Morpheus", "Trinity", "Neo", "Cypher"], answerIndex: 2 },
+  { category: "Pop culture", q: "Quel visiteur venu d'ailleurs est au centre du film E.T. ?", options: ["Un extraterrestre", "Un robot", "Un dinosaure", "Un super-héros"], answerIndex: 0 },
+
+  { category: "Noël", q: "À quelle date célèbre-t-on Noël dans la tradition occidentale ?", options: ["24 décembre", "25 décembre", "31 décembre", "6 janvier"], answerIndex: 1 },
+  { category: "Noël", q: "Combien de cases comporte généralement un calendrier de l'Avent classique ?", options: ["24", "12", "30", "31"], answerIndex: 0 },
+  { category: "Noël", q: "Quelle tradition est associée au gui ?", options: ["S'embrasser dessous", "Cacher ses chaussures", "Allumer une lanterne", "Offrir une couronne"], answerIndex: 0 },
+  { category: "Noël", q: "Quel arbre est le plus souvent décoré pour Noël ?", options: ["Un palmier", "Un olivier", "Un chêne", "Un sapin"], answerIndex: 3 },
+  { category: "Noël", q: "Quelle particularité est attribuée au nez de Rudolphe ?", options: ["Il est bleu", "Il est rouge et lumineux", "Il est doré", "Il est tacheté de vert"], answerIndex: 1 },
+  { category: "Noël", q: "Quelle étoile est associée au récit de la Nativité ?", options: ["L'étoile de Bethléem", "L'étoile Polaire", "Sirius", "Véga"], answerIndex: 0 },
+  { category: "Noël", q: "Où le Père Noël est-il généralement censé habiter ?", options: ["Au Sahara", "À l'équateur", "Au pôle Nord", "Dans les Alpes"], answerIndex: 2 },
+  { category: "Noël", q: "À quelle date a lieu le réveillon de Noël ?", options: ["23 décembre", "25 décembre", "26 décembre", "24 décembre"], answerIndex: 3 },
+  { category: "Noël", q: "À quelle date tombe le Boxing Day au Royaume-Uni ?", options: ["24 décembre", "26 décembre", "31 décembre", "1er janvier"], answerIndex: 1 },
+  { category: "Noël", q: "Quel gâteau italien est souvent dégusté pendant les fêtes ?", options: ["Le tiramisu", "Le cannoli", "Le panettone", "La panna cotta"], answerIndex: 2 },
+  { category: "Noël", q: "Quelle confiserie espagnole est populaire à Noël ?", options: ["Le nougat de Montélimar", "Le baklava", "Le loukoum", "Le turrón"], answerIndex: 3 },
+  { category: "Noël", q: "Quelle plante aux feuilles souvent rouges est associée à Noël ?", options: ["Le poinsettia", "La lavande", "Le tournesol", "Le mimosa"], answerIndex: 0 },
+  { category: "Noël", q: "Combien de bougies porte généralement une couronne de l'Avent ?", options: ["2", "4", "6", "8"], answerIndex: 1 },
+  { category: "Noël", q: "Quel personnage apporte des cadeaux en Italie autour de l'Épiphanie ?", options: ["La Befana", "Krampus", "Le Lapin de Pâques", "Jack Frost"], answerIndex: 0 },
+  { category: "Noël", q: "Quelle fête chrétienne est célébrée le 6 janvier ?", options: ["La Pentecôte", "L'Épiphanie", "L'Assomption", "La Toussaint"], answerIndex: 1 },
+  { category: "Noël", q: "Quel animal tire traditionnellement le traîneau du Père Noël ?", options: ["Des chevaux", "Des chiens", "Des rennes", "Des chèvres"], answerIndex: 2 },
+  { category: "Noël", q: "Que suspend-on souvent près de la cheminée dans les histoires de Noël ?", options: ["Des chaussettes", "Des parapluies", "Des assiettes", "Des chapeaux"], answerIndex: 0 },
+  { category: "Noël", q: "Comment dit-on « Merry Christmas » en français ?", options: ["Bonne année", "Joyeux Noël", "Bon anniversaire", "Bon réveillon"], answerIndex: 1 },
+  { category: "Noël", q: "Dans quelle langue « Feliz Navidad » signifie-t-il « Joyeux Noël » ?", options: ["Italien", "Allemand", "Espagnol", "Portugais"], answerIndex: 2 },
+  { category: "Noël", q: "Quelle saison est-ce en Australie à Noël ?", options: ["L'été", "L'hiver", "L'automne", "Le printemps"], answerIndex: 0 },
+  { category: "Noël", q: "Quelles couleurs sont souvent associées aux décorations de Noël ?", options: ["Rouge et vert", "Violet et orange", "Bleu et noir", "Rose et gris"], answerIndex: 0 },
+  { category: "Noël", q: "Quelles couleurs retrouve-t-on souvent sur une canne en sucre de Noël ?", options: ["Bleu et blanc", "Rouge et blanc", "Vert et noir", "Jaune et violet"], answerIndex: 1 },
+  { category: "Noël", q: "Quel saint est fêté le 6 décembre dans plusieurs régions d'Europe ?", options: ["Saint Patrick", "Saint Valentin", "Saint Nicolas", "Saint Georges"], answerIndex: 2 },
+  { category: "Noël", q: "Quelle décoration ronde accroche-t-on souvent à une porte à Noël ?", options: ["Une couronne", "Un cerf-volant", "Un éventail", "Un moulinet"], answerIndex: 0 },
+  { category: "Noël", q: "Quel plat de poisson est traditionnellement servi à Noël dans certaines régions du Portugal ?", options: ["Le saumon fumé", "La morue", "La sardine grillée", "Le thon cru"], answerIndex: 1 },
+  { category: "Noël", q: "Quel dessert français est traditionnellement dégusté à l'Épiphanie ?", options: ["La tarte Tatin", "Le clafoutis", "La galette des rois", "Le far breton"], answerIndex: 2 },
+  { category: "Noël", q: "Que représente une crèche de Noël ?", options: ["La Nativité", "La fonte des neiges", "Un marché médiéval", "Le voyage des Rois mages uniquement"], answerIndex: 0 },
+  { category: "Noël", q: "Comment appelle-t-on les chansons traditionnelles chantées pendant les fêtes ?", options: ["Des berceuses", "Des comptines", "Des chants de Noël", "Des hymnes sportifs"], answerIndex: 2 },
+  { category: "Noël", q: "Quel vin chaud épicé est connu sous le nom de Glühwein en allemand ?", options: ["Le cidre", "Le chocolat chaud", "Le jus de pomme", "Le vin chaud"], answerIndex: 3 },
+  { category: "Noël", q: "Quelle surprise trouve-t-on souvent dans un Christmas cracker britannique ?", options: ["Un petit objet et une blague", "Une boule de neige", "Une carte postale", "Une bougie parfumée"], answerIndex: 0 }
+];
+
+export const QUIZ_QUESTIONS = [...BASE_QUIZ_QUESTIONS, ...EXTRA_QUIZ_QUESTIONS];
+
 export const WHO_SAID_PROMPTS = [
     "Quel est le pire cadeau que tu aies jamais reçu (ou offert) ?",
     "Quelle est ta résolution 2027 que tu sais déjà que tu ne tiendras pas ?",
@@ -95,7 +202,7 @@ export const PICTIONARY_WORDS = [
     "Bonnet rouge"
 ];
 
-export const BLIND_TEST_TRACKS = [
+const BASE_BLIND_TEST_TRACKS = [
     {
         title: "Vive le vent (Jingle Bells)",
         hint: "Grand classique des clochettes d'hiver",
@@ -166,6 +273,71 @@ export const BLIND_TEST_TRACKS = [
             [659.25, 0.3], [698.46, 0.3], [783.99, 0.6]
         ]
     }
+];
+
+const PUBLIC_DOMAIN_BLIND_TESTS = [
+  { title: "Ode à la joie — Beethoven", hint: "Thème célèbre d'une symphonie en ré majeur", notes: [[62, 0.24], [62, 0.24], [64, 0.24], [65, 0.24], [65, 0.24], [64, 0.24], [62, 0.24], [60, 0.24], [59, 0.24], [59, 0.24], [60, 0.24], [62, 0.24], [62, 0.36], [60, 0.12], [60, 0.48]] },
+  { title: "Lettre à Élise — Beethoven", hint: "Une pièce pour piano qui commence par trois notes répétées en alternance", notes: [[76, 0.18], [75, 0.18], [76, 0.18], [75, 0.18], [76, 0.18], [71, 0.18], [74, 0.18], [72, 0.18], [69, 0.36]] },
+  { title: "Au clair de la lune — traditionnel", hint: "Une comptine française associée à la lune", notes: [[60, 0.3], [60, 0.3], [60, 0.3], [62, 0.3], [64, 0.6], [62, 0.6], [60, 0.3], [64, 0.3], [62, 0.3], [62, 0.3], [60, 0.6]] },
+  { title: "Sur le pont d'Avignon — traditionnel", hint: "Une ronde populaire chantée autour d'un pont du sud de la France", notes: [[60, 0.25], [60, 0.25], [60, 0.25], [62, 0.25], [64, 0.5], [64, 0.25], [64, 0.25], [65, 0.25], [67, 0.5], [67, 0.25], [65, 0.25], [64, 0.25], [62, 0.5]] },
+  { title: "Ah ! vous dirai-je, maman — Mozart", hint: "Le thème est aussi connu dans une comptine anglaise", notes: [[60, 0.28], [60, 0.28], [67, 0.28], [67, 0.28], [69, 0.28], [69, 0.28], [67, 0.56], [65, 0.28], [65, 0.28], [64, 0.28], [64, 0.28], [62, 0.28], [62, 0.28], [60, 0.56]] },
+  { title: "La Marseillaise — Rouget de Lisle", hint: "L'hymne national français", notes: [[67, 0.22], [67, 0.22], [67, 0.22], [72, 0.42], [72, 0.22], [72, 0.42], [74, 0.22], [74, 0.22], [71, 0.22], [69, 0.22], [67, 0.22], [69, 0.22], [71, 0.42]] },
+  { title: "Greensleeves — traditionnel", hint: "Une vieille mélodie traditionnelle anglaise", notes: [[69, 0.34], [72, 0.5], [74, 0.17], [76, 0.34], [77, 0.5], [76, 0.34], [74, 0.5], [71, 0.34], [67, 0.5], [69, 0.7]] },
+  { title: "Amazing Grace — traditionnel", hint: "Un hymne traditionnel souvent joué à la cornemuse", notes: [[67, 0.42], [72, 0.66], [76, 0.42], [72, 0.42], [76, 0.66], [74, 0.42], [72, 0.66], [69, 0.42], [67, 0.8]] },
+  { title: "When the Saints Go Marching In — traditionnel", hint: "Un standard souvent entendu dans le jazz de La Nouvelle-Orléans", notes: [[60, 0.25], [64, 0.25], [65, 0.25], [67, 0.5], [60, 0.25], [64, 0.25], [65, 0.25], [67, 0.5], [60, 0.25], [64, 0.25], [65, 0.25], [67, 0.25], [65, 0.25], [64, 0.25], [60, 0.5]] },
+  { title: "Yankee Doodle — traditionnel", hint: "Un air traditionnel associé à l'histoire des États-Unis", notes: [[60, 0.25], [60, 0.25], [62, 0.25], [64, 0.25], [60, 0.25], [64, 0.25], [62, 0.5], [60, 0.25], [60, 0.25], [62, 0.25], [64, 0.25], [60, 0.25], [64, 0.25], [62, 0.5]] },
+  { title: "Oh! Susanna — Stephen Foster", hint: "Une chanson populaire américaine du XIXe siècle", notes: [[60, 0.25], [62, 0.25], [64, 0.5], [67, 0.25], [67, 0.25], [69, 0.25], [67, 0.25], [64, 0.5], [60, 0.25], [62, 0.25], [64, 0.5]] },
+  { title: "The Entertainer — Scott Joplin", hint: "Un ragtime de piano du début du XXe siècle", notes: [[74, 0.18], [75, 0.18], [76, 0.18], [72, 0.36], [76, 0.18], [72, 0.18], [76, 0.18], [72, 0.36], [71, 0.18], [72, 0.18], [74, 0.18], [71, 0.36]] },
+  { title: "Ouverture de Guillaume Tell — Rossini", hint: "Une ouverture d'opéra célèbre pour son final très énergique", notes: [[76, 0.18], [76, 0.18], [76, 0.18], [76, 0.18], [76, 0.18], [76, 0.18], [76, 0.18], [79, 0.18], [72, 0.18], [76, 0.18], [79, 0.18], [84, 0.5]] },
+  { title: "Marche turque — Mozart", hint: "Un mouvement pour piano au rythme très reconnaissable", notes: [[83, 0.2], [81, 0.2], [80, 0.2], [81, 0.2], [88, 0.2], [81, 0.2], [80, 0.2], [81, 0.2], [83, 0.2], [81, 0.2], [80, 0.2], [81, 0.2], [88, 0.4]] },
+  { title: "Petite musique de nuit — Mozart", hint: "Une sérénade orchestrale composée à Salzbourg", notes: [[62, 0.2], [67, 0.2], [62, 0.2], [67, 0.2], [71, 0.2], [74, 0.4], [79, 0.2], [78, 0.2], [79, 0.2], [74, 0.2], [71, 0.2], [67, 0.4]] },
+  { title: "Le Printemps — Vivaldi", hint: "Le premier concerto d'un célèbre cycle consacré aux saisons", notes: [[76, 0.2], [76, 0.2], [76, 0.2], [76, 0.2], [75, 0.2], [76, 0.2], [79, 0.2], [79, 0.4], [76, 0.2], [74, 0.2], [72, 0.2], [71, 0.4]] },
+  { title: "Canon en ré — Pachelbel", hint: "Une progression classique souvent jouée lors des cérémonies", notes: [[66, 0.35], [69, 0.35], [62, 0.35], [61, 0.35], [59, 0.35], [57, 0.35], [59, 0.35], [61, 0.35], [66, 0.35], [64, 0.35], [62, 0.35], [61, 0.35]] },
+  { title: "Habanera — Bizet", hint: "Un air d'opéra au rythme dansant, venu de Carmen", notes: [[60, 0.3], [63, 0.3], [66, 0.3], [69, 0.5], [68, 0.3], [66, 0.3], [63, 0.3], [60, 0.5], [63, 0.3], [66, 0.3], [69, 0.5]] },
+  { title: "Air du Toréador — Bizet", hint: "Un air d'opéra qui évoque une entrée dans l'arène", notes: [[60, 0.25], [65, 0.25], [65, 0.25], [65, 0.25], [67, 0.25], [69, 0.5], [69, 0.25], [67, 0.25], [65, 0.25], [64, 0.25], [62, 0.5]] },
+  { title: "Le Lac des cygnes — Tchaïkovski", hint: "Un ballet célèbre avec des cygnes sur un lac", notes: [[71, 0.3], [69, 0.3], [67, 0.3], [66, 0.3], [67, 0.5], [64, 0.3], [62, 0.3], [64, 0.3], [66, 0.5], [71, 0.3], [69, 0.3], [67, 0.5]] },
+  { title: "Le Beau Danube bleu — Johann Strauss II", hint: "Une valse viennoise dont le titre évoque un grand fleuve", notes: [[66, 0.3], [69, 0.3], [66, 0.3], [62, 0.6], [62, 0.3], [64, 0.3], [66, 0.6], [66, 0.3], [69, 0.3], [71, 0.3], [74, 0.6]] },
+  { title: "Toccata et fugue — Bach", hint: "Une pièce d'orgue dramatique souvent associée aux films fantastiques", notes: [[74, 0.2], [73, 0.2], [74, 0.2], [73, 0.2], [74, 0.2], [69, 0.2], [72, 0.2], [71, 0.2], [67, 0.45], [74, 0.2], [73, 0.2], [74, 0.4]] },
+  { title: "Menuet en sol — Bach", hint: "Une danse de cour écrite pour le clavecin", notes: [[67, 0.25], [62, 0.25], [64, 0.25], [66, 0.25], [67, 0.25], [62, 0.25], [62, 0.5], [69, 0.25], [66, 0.25], [67, 0.25], [69, 0.25], [71, 0.25], [67, 0.25], [67, 0.5]] },
+  { title: "Clair de lune — Debussy", hint: "Une pièce pour piano dont le titre évoque la lumière nocturne", notes: [[63, 0.45], [66, 0.45], [71, 0.6], [70, 0.35], [66, 0.45], [63, 0.5], [59, 0.45], [63, 0.45], [66, 0.6]] },
+  { title: "Gymnopédie n° 1 — Erik Satie", hint: "Une pièce lente pour piano composée par un musicien français", notes: [[62, 0.5], [69, 0.5], [65, 0.5], [71, 0.5], [69, 0.5], [65, 0.5], [60, 0.5], [67, 0.5], [64, 0.5]] },
+  { title: "Marche de Radetzky — Johann Strauss père", hint: "Une marche célèbre souvent reprise par un orchestre viennois", notes: [[67, 0.22], [67, 0.22], [67, 0.22], [67, 0.22], [67, 0.22], [69, 0.22], [71, 0.44], [67, 0.22], [67, 0.22], [67, 0.22], [67, 0.22], [67, 0.22], [69, 0.22], [71, 0.44]] },
+  { title: "Auld Lang Syne — traditionnel écossais", hint: "Un chant traditionnel repris lors des changements d'année", notes: [[67, 0.35], [72, 0.35], [71, 0.35], [72, 0.35], [69, 0.7], [69, 0.35], [72, 0.35], [71, 0.35], [72, 0.35], [74, 0.7]] },
+  { title: "Scarborough Fair — traditionnel", hint: "Une ballade traditionnelle anglaise liée à une ancienne foire", notes: [[69, 0.45], [74, 0.45], [76, 0.45], [69, 0.45], [67, 0.45], [69, 0.45], [66, 0.7], [64, 0.45], [66, 0.45], [69, 0.7]] },
+  { title: "Alouette — traditionnel", hint: "Une chanson à répondre connue dans la francophonie", notes: [[67, 0.25], [69, 0.25], [71, 0.25], [72, 0.25], [71, 0.25], [69, 0.25], [67, 0.5], [67, 0.25], [69, 0.25], [71, 0.25], [72, 0.5]] },
+  { title: "J'ai du bon tabac — traditionnel", hint: "Une vieille chanson populaire française", notes: [[60, 0.25], [64, 0.25], [67, 0.5], [67, 0.25], [69, 0.25], [67, 0.25], [64, 0.25], [62, 0.5], [60, 0.25], [62, 0.25], [64, 0.5]] }
+].map(track => ({
+  title: track.title,
+  hint: track.hint,
+  notes: track.notes.map(([midiNote, duration]) => [
+    440 * (2 ** ((midiNote - 69) / 12)),
+    duration
+  ])
+}));
+
+export const BLIND_TEST_TRACKS = [...BASE_BLIND_TEST_TRACKS, ...PUBLIC_DOMAIN_BLIND_TESTS];
+
+export const LOGO_QUIZ = [
+  { brand: "Apple", mark: "🍎", theme: "red", options: ["Apple", "Samsung", "Google", "Microsoft"], answerIndex: 0 },
+  { brand: "Nike", mark: "✓", theme: "black", options: ["Puma", "Nike", "Adidas", "Reebok"], answerIndex: 1 },
+  { brand: "Adidas", mark: "▲ ▲ ▲", theme: "black", options: ["Nike", "Puma", "Adidas", "New Balance"], answerIndex: 2 },
+  { brand: "McDonald's", mark: "M", theme: "gold", options: ["McDonald's", "Burger King", "Subway", "KFC"], answerIndex: 0 },
+  { brand: "YouTube", mark: "▶", theme: "red", options: ["Netflix", "Twitch", "YouTube", "Vimeo"], answerIndex: 2 },
+  { brand: "LEGO", mark: "🧱", theme: "yellow", options: ["Playmobil", "LEGO", "Mattel", "Hasbro"], answerIndex: 1 },
+  { brand: "Netflix", mark: "N", theme: "red", options: ["Nintendo", "Netflix", "Nokia", "National Geographic"], answerIndex: 1 },
+  { brand: "Google", mark: "G", theme: "blue", options: ["Google", "Gmail", "IBM", "Intel"], answerIndex: 0 },
+  { brand: "Amazon", mark: "a → z", theme: "gold", options: ["Alibaba", "Amazon", "eBay", "Cdiscount"], answerIndex: 1 },
+  { brand: "Spotify", mark: "≋", theme: "green", options: ["Deezer", "Apple Music", "Spotify", "SoundCloud"], answerIndex: 2 },
+  { brand: "IKEA", mark: "IKEA", theme: "blue", options: ["IKEA", "Leroy Merlin", "Conforama", "Castorama"], answerIndex: 0 },
+  { brand: "Starbucks", mark: "☕", theme: "green", options: ["Costa Coffee", "Starbucks", "Tim Hortons", "Nespresso"], answerIndex: 1 },
+  { brand: "Disney", mark: "✦", theme: "blue", options: ["DreamWorks", "Pixar", "Disney", "Universal"], answerIndex: 2 },
+  { brand: "PlayStation", mark: "△ ○ × □", theme: "blue", options: ["Xbox", "Nintendo", "Sega", "PlayStation"], answerIndex: 3 },
+  { brand: "Coca-Cola", mark: "CC", theme: "red", options: ["Pepsi", "Coca-Cola", "Fanta", "Orangina"], answerIndex: 1 },
+  { brand: "Nintendo", mark: "N", theme: "red", options: ["Nintendo", "Sega", "Atari", "PlayStation"], answerIndex: 0 },
+  { brand: "Shell", mark: "🐚", theme: "gold", options: ["TotalEnergies", "BP", "Shell", "Esso"], answerIndex: 2 },
+  { brand: "Michelin", mark: "🛞", theme: "blue", options: ["Goodyear", "Pirelli", "Michelin", "Dunlop"], answerIndex: 2 },
+  { brand: "Puma", mark: "🐈", theme: "black", options: ["Puma", "Nike", "Adidas", "Asics"], answerIndex: 0 },
+  { brand: "Mastercard", mark: "● ●", theme: "red", options: ["Visa", "PayPal", "American Express", "Mastercard"], answerIndex: 3 }
 ];
 
 export const AWARDS_CATEGORIES = [

@@ -31,6 +31,28 @@ const DUEL_CHARACTERS = [
   { id: "penguin", name: "Pingouin", emoji: "🐧", color: "#8fc6ff" },
   { id: "snowqueen", name: "Reine des Neiges", emoji: "👸", color: "#aabfff" }
 ];
+const IMPOSTEUR_WORD_HINTS = {
+  "Sapin": "On le décore souvent pendant les fêtes.",
+  "Bonhomme de neige": "On peut le construire quand il fait froid.",
+  "Traîneau": "Il sert à se déplacer sur la neige.",
+  "Renne": "Cet animal est associé aux régions du nord.",
+  "Guirlande": "C'est une décoration que l'on accroche.",
+  "Chocolat chaud": "C'est une boisson réconfortante d'hiver.",
+  "Bûche": "On la partage souvent à la fin du repas.",
+  "Étoile": "On la place parfois tout en haut.",
+  "Luge": "On l'utilise pour glisser sur une pente.",
+  "Cheminée": "C'est un endroit où l'on fait un feu.",
+  "Patinoire": "On y glisse avec des patins.",
+  "Flocon": "Il tombe du ciel quand il neige.",
+  "Cadeau": "On l'offre pour faire plaisir.",
+  "Père Noël": "Il apparaît dans les histoires de fin d'année.",
+  "Pull de Noël": "On le porte parfois avec des motifs amusants.",
+  "Marché de Noël": "On y trouve des chalets et des décorations.",
+  "Raclette": "C'est un repas convivial autour du fromage fondu.",
+  "Couronne": "On peut l'accrocher à une porte.",
+  "Cloche": "Elle produit un son quand on la fait bouger.",
+  "Chaussette": "On peut en suspendre une près du feu."
+};
 const KART_CHARACTERS = [
   { id: "grinch", name: "Grinch", emoji: "👹", color: "#72c832" },
   { id: "santa", name: "Père Noël", emoji: "🎅", color: "#e33b3b" },
@@ -329,16 +351,21 @@ export function mountFriendGames({ db, container, user, isActive }) {
       } else if (current.gameType === "imposteur") {
         const secretWord = randomItem(IMPOSTEUR_WORDS);
         const impostorId = randomItem(playerIds);
+        const clueOrder = shuffled(playerIds);
         playerIds.forEach(playerId => {
           transaction.set(secretRef(activeCode, playerId), {
             roundNumber: nextRound,
             role: playerId === impostorId ? "imposteur" : "joueur",
-            word: playerId === impostorId ? "" : secretWord
+            word: playerId === impostorId ? "" : secretWord,
+            wordHint: playerId === impostorId ? IMPOSTEUR_WORD_HINTS[secretWord] || "Un objet ou une tradition de l'hiver." : ""
           });
         });
         transaction.set(roundRef(activeCode), {
           phase: "clues",
           roundNumber: nextRound,
+          clueOrder,
+          firstClueGiverId: clueOrder[0],
+          nextClueIndex: 0,
           startedAt: Date.now()
         });
       } else if (current.gameType === "mot_secret") {
@@ -481,14 +508,23 @@ export function mountFriendGames({ db, container, user, isActive }) {
       const nextRound = (snapshot.data().roundNumber || 0) + 1;
       const secretWord = randomItem(IMPOSTEUR_WORDS);
       const impostorId = randomItem(playerIds);
+      const clueOrder = shuffled(playerIds);
       playerIds.forEach(playerId => {
         transaction.set(secretRef(activeCode, playerId), {
           roundNumber: nextRound,
           role: playerId === impostorId ? "imposteur" : "joueur",
-          word: playerId === impostorId ? "" : secretWord
+          word: playerId === impostorId ? "" : secretWord,
+          wordHint: playerId === impostorId ? IMPOSTEUR_WORD_HINTS[secretWord] || "Un objet ou une tradition de l'hiver." : ""
         });
       });
-      transaction.set(roundRef(activeCode), { phase: "clues", roundNumber: nextRound, startedAt: Date.now() });
+      transaction.set(roundRef(activeCode), {
+        phase: "clues",
+        roundNumber: nextRound,
+        clueOrder,
+        firstClueGiverId: clueOrder[0],
+        nextClueIndex: 0,
+        startedAt: Date.now()
+      });
       transaction.update(ref, { roundNumber: nextRound });
     });
   }
@@ -553,15 +589,23 @@ export function mountFriendGames({ db, container, user, isActive }) {
       const snapshot = await transaction.get(roundRef(activeCode));
       const moveSnapshot = await transaction.get(moveRef);
       if (!snapshot.exists() || snapshot.data().phase !== "clues") throw new Error("La phase des indices est terminée.");
+      const roundState = snapshot.data();
+      const clueOrder = Array.isArray(roundState.clueOrder) ? roundState.clueOrder : [];
+      const nextClueIndex = Number.isInteger(roundState.nextClueIndex) ? roundState.nextClueIndex : 0;
+      if (clueOrder.length && clueOrder[nextClueIndex] !== user.id) {
+        const nextPlayer = members.find(member => member.id === clueOrder[nextClueIndex]);
+        throw new Error(`Attends le tour de ${nextPlayer?.username || "la personne suivante"}.`);
+      }
       if (moveSnapshot.exists() && moveSnapshot.data().roundNumber === snapshot.data().roundNumber) {
         throw new Error("Ton indice est déjà envoyé.");
       }
       transaction.set(moveRef, {
-        roundNumber: snapshot.data().roundNumber,
+        roundNumber: roundState.roundNumber,
         clue: value,
         username: user.name,
         voteFor: ""
       });
+      if (clueOrder.length) transaction.update(roundRef(activeCode), { nextClueIndex: nextClueIndex + 1 });
     });
   }
 
@@ -1077,13 +1121,20 @@ export function mountFriendGames({ db, container, user, isActive }) {
     const currentMoves = moves.filter(move => move.roundNumber === round.roundNumber);
     const memberById = new Map(members.map(member => [member.id, member]));
     const ownMove = currentMoves.find(move => move.id === user.id);
-    const roleLabel = ownSecret.role === "imposteur" ? "Tu es l’imposteur" : `Ton mot : ${ownSecret.word}`;
+    const roleLabel = ownSecret.role === "imposteur"
+      ? `Tu es l’imposteur • Indice : ${ownSecret.wordHint || "Un objet ou une tradition de l'hiver."}`
+      : `Ton mot : ${ownSecret.word}`;
+    const clueOrder = Array.isArray(round.clueOrder) ? round.clueOrder : [];
+    const nextClueGiverId = clueOrder[round.nextClueIndex || 0] || "";
+    const firstClueGiverName = memberById.get(round.firstClueGiverId || clueOrder[0])?.username || "";
     let phaseHtml = "";
 
     if (round.phase === "clues") {
       phaseHtml = ownMove?.clue
         ? `<div class="points-toast">✅ Ton indice est envoyé : « ${escapeHtml(ownMove.clue)} »</div>`
-        : `<form id="friendClueForm"><label for="friendClue">Donne un indice sans révéler directement le mot</label><input id="friendClue" class="party-input" maxlength="60" required><button class="btn-gold" type="submit">Envoyer mon indice</button></form>`;
+        : !clueOrder.length || nextClueGiverId === user.id
+          ? `<form id="friendClueForm"><label for="friendClue">Donne un indice sans révéler directement le mot</label><input id="friendClue" class="party-input" maxlength="60" required><button class="btn-gold" type="submit">Envoyer mon indice</button></form>`
+          : `<div class="points-toast">⏳ ${escapeHtml(memberById.get(nextClueGiverId)?.username || "La personne suivante")} donne son indice en premier.</div>`;
       phaseHtml += `<div class="friend-clues">${currentMoves.filter(move => move.clue).map(move => `<div><strong>${escapeHtml(memberById.get(move.id)?.username || move.username || "Joueur")} :</strong> ${escapeHtml(move.clue)}</div>`).join("")}</div>`;
       if (session.hostId === user.id) {
         phaseHtml += `<button type="button" class="btn-gold" data-friend-action="open-vote" ${currentMoves.filter(move => move.clue).length < members.length ? "disabled" : ""}>🗳️ Ouvrir les votes</button>`;
@@ -1112,7 +1163,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
       <div class="mode-badge">🕵️ Imposteur • Manche ${round.roundNumber}</div>
       ${friendSceneMarkup("Scène 3D d’enquête avec les joueurs du salon")}
       <div class="friend-private-card">${escapeHtml(roleLabel)}</div>
-      <p class="mission-note">${round.phase === "clues" ? "Chacun donne un indice. L’imposteur doit se fondre dans le groupe." : round.phase === "vote" ? "Qui n’a pas reçu le mot ?" : "Voici la révélation de la manche."}</p>
+      <p class="mission-note">${round.phase === "clues" ? `Chacun donne un indice. L’imposteur doit se fondre dans le groupe.${firstClueGiverName ? ` ${escapeHtml(firstClueGiverName)} commence cette manche.` : ""}` : round.phase === "vote" ? "Qui n’a pas reçu le mot ?" : "Voici la révélation de la manche."}</p>
       ${phaseHtml}
       ${session.hostId === user.id ? `<button type="button" class="friend-text-button" data-friend-action="exit">Terminer la partie</button>` : `<button type="button" class="friend-text-button" data-friend-action="exit">Quitter la partie</button>`}
     `;

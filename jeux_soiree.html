@@ -1618,6 +1618,7 @@
     import {
       BINGO_SITUATIONS,
       QUIZ_QUESTIONS,
+      LOGO_QUIZ,
       SECRET_MISSIONS
     } from "./static/java/party-games-data.js";
     import { mountFriendGames } from "./static/java/friend-games.js";
@@ -1724,6 +1725,7 @@
     let currentState = null;
     let lastRenderSignature = "";
     let localQuizAnswer = null; // { roundId, questionIndex, optionIndex, elapsedMs }
+    let localLogoAnswer = null;
     let localWhoVote = null;
     let localAwardVote = null;
     let awardedKeys = new Set();
@@ -1831,7 +1833,7 @@
       }
 
       gameStage.innerHTML = `
-        <div class="mode-badge">🏆 Quiz Live • Question ${qIdx + 1}/${QUIZ_QUESTIONS.length}</div>
+        <div class="mode-badge">🏆 Quiz Live • ${escapeHtml(question.category || "Noël")} • Question ${qIdx + 1}/${QUIZ_QUESTIONS.length}</div>
         <div class="question-box">${escapeHtml(question.q)}</div>
         <div class="quiz-grid">
           ${question.options.map((opt, idx) => {
@@ -1868,6 +1870,78 @@
             } catch (err) {
               console.error("Erreur envoi réponse quiz :", err);
             }
+          });
+        });
+      }
+    }
+
+    async function renderLogoQuizStage(state) {
+      const logoIndex = Number(state.logoIndex) || 0;
+      const logo = LOGO_QUIZ[logoIndex % LOGO_QUIZ.length];
+      const roundKey = `${state.roundId}_logo${logoIndex}`;
+      const isReveal = state.phase === "reveal";
+      if (localLogoAnswer && localLogoAnswer.roundKey !== roundKey) localLogoAnswer = null;
+      if (!localLogoAnswer) {
+        try {
+          const answerSnapshot = await getDoc(doc(db, PARTY_ROUNDS_COLLECTION, roundKey, "answers", currentUserId));
+          if (answerSnapshot.exists()) localLogoAnswer = { roundKey, ...answerSnapshot.data() };
+        } catch (error) {
+          console.error("Erreur de lecture de la réponse logo :", error);
+        }
+      }
+
+      let feedbackHtml = "";
+      if (isReveal && localLogoAnswer) {
+        if (localLogoAnswer.optionIndex === logo.answerIndex) {
+          const speedBonus = Math.max(0, Math.min(10, Math.round((15000 - (localLogoAnswer.elapsedMs || 15000)) / 1500)));
+          await awardOnce(`logo_${roundKey}`, 20 + speedBonus, "logo_guess", `Logo : ${logo.brand}`);
+          feedbackHtml = `<div class="points-toast">✅ Bonne réponse ! C'était ${escapeHtml(logo.brand)}. +${20 + speedBonus} pts 🏆</div>`;
+        } else {
+          feedbackHtml = `<div class="points-toast">❌ La bonne réponse était ${escapeHtml(logo.brand)}.</div>`;
+        }
+      } else if (isReveal) {
+        feedbackHtml = `<div class="points-toast">⏳ Tu n'as pas répondu. C'était ${escapeHtml(logo.brand)}.</div>`;
+      }
+
+      const themeColors = { red: "#d82932", blue: "#1d59a8", green: "#168a5b", gold: "#d89500", yellow: "#e6ac00", black: "#20232a" };
+      gameStage.innerHTML = `
+        <div class="mode-badge">🔎 Devine le logo • ${isReveal ? "Réponse" : "Regarde le Grand Écran"}</div>
+        <div style="display:grid;place-items:center;width:min(42vw,220px);min-width:150px;aspect-ratio:1;margin:10px auto 16px;border:4px solid rgba(255,255,255,.82);border-radius:26px;background:radial-gradient(circle at 30% 25%,#fff,#dce5ef);box-shadow:0 12px 30px rgba(0,0,0,.4);color:${themeColors[logo.theme] || "#172033"};font:900 clamp(3rem,12vw,5rem)/1 Arial,sans-serif;">
+          ${escapeHtml(logo.mark)}
+        </div>
+        ${isReveal ? `<div class="question-box">La marque était <strong>${escapeHtml(logo.brand)}</strong></div>` : `<div class="question-box">Quelle marque reconnais-tu ? Choisis une réponse !</div>`}
+        <div class="quiz-grid">
+          ${logo.options.map((option, index) => {
+            const selected = localLogoAnswer?.optionIndex === index;
+            const dimmed = localLogoAnswer && !selected ? "dimmed" : "";
+            const correct = isReveal && index === logo.answerIndex ? "correct-reveal" : "";
+            return `<button type="button" class="quiz-choice-btn opt-${index} ${selected ? "selected" : ""} ${dimmed} ${correct}" data-logo-opt="${index}" ${isReveal || localLogoAnswer ? "disabled" : ""}><span class="opt-letter">${["A", "B", "C", "D"][index]}</span><span>${escapeHtml(option)}</span></button>`;
+          }).join("")}
+        </div>
+        ${feedbackHtml}
+      `;
+
+      if (!isReveal && !localLogoAnswer) {
+        gameStage.querySelectorAll("[data-logo-opt]").forEach(button => {
+          button.addEventListener("click", async () => {
+            const optionIndex = Number(button.dataset.logoOpt);
+            const elapsedMs = Math.max(0, Date.now() - (state.questionStartedAt || Date.now()));
+            localLogoAnswer = { roundKey, optionIndex, elapsedMs };
+            try {
+              await setDoc(doc(db, PARTY_ROUNDS_COLLECTION, roundKey, "answers", currentUserId), {
+                userId: currentUserId,
+                username: currentUserName,
+                avatar: currentUserAvatar,
+                optionIndex,
+                elapsedMs,
+                answeredAt: Date.now()
+              });
+            } catch (error) {
+              console.error("Erreur d'envoi de la réponse logo :", error);
+              localLogoAnswer = null;
+              return;
+            }
+            renderLogoQuizStage(state);
           });
         });
       }
@@ -2606,6 +2680,7 @@
     function renderLiveStage(state) {
       if (!state) return;
       if (state.mode === "quiz") renderQuizStage(state);
+      else if (state.mode === "logo_guess") renderLogoQuizStage(state);
       else if (state.mode === "who_said") renderWhoSaidStage(state);
       else if (state.mode === "pictionary") renderPictionaryStage(state);
       else if (state.mode === "buzzer") renderBuzzerStage(state);
