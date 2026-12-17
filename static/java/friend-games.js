@@ -23,6 +23,8 @@ import {
 const SESSION_COLLECTION = "party_sessions";
 const MAX_PLAYERS = 8;
 const MAX_NORTH_POLE_DAYS = 3;
+const POWER_FOUR_ROWS = 6;
+const POWER_FOUR_COLUMNS = 7;
 const DUEL_MIN_X = 25;
 const DUEL_MAX_X = 75;
 const DUEL_CHARACTERS = [
@@ -100,6 +102,27 @@ function normalizeAnswer(value) {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
+}
+
+function hasPowerFour(board, row, column, playerId) {
+  const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
+  return directions.some(([rowStep, columnStep]) => {
+    let count = 1;
+    for (const direction of [-1, 1]) {
+      let nextRow = row + rowStep * direction;
+      let nextColumn = column + columnStep * direction;
+      while (
+        nextRow >= 0 && nextRow < POWER_FOUR_ROWS &&
+        nextColumn >= 0 && nextColumn < POWER_FOUR_COLUMNS &&
+        board[nextRow * POWER_FOUR_COLUMNS + nextColumn] === playerId
+      ) {
+        count++;
+        nextRow += rowStep * direction;
+        nextColumn += columnStep * direction;
+      }
+    }
+    return count >= 4;
+  });
 }
 
 const NORTH_POLE_ROLE_NAMES = {
@@ -289,7 +312,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
       const data = sessionSnapshot.data();
       if (data.status !== "waiting") throw new Error("Cette partie a déjà commencé ou est terminée.");
       const ids = Array.isArray(data.playerIds) ? data.playerIds : [];
-      const maximum = data.gameType === "duel" ? 2 : MAX_PLAYERS;
+      const maximum = ["duel", "puissance4"].includes(data.gameType) ? 2 : MAX_PLAYERS;
       if (!playerSnapshot.exists() && ids.length >= maximum) {
         throw new Error(`Le salon est complet (${maximum} joueurs maximum).`);
       }
@@ -317,12 +340,27 @@ export function mountFriendGames({ db, container, user, isActive }) {
       const playerIds = Array.isArray(current.playerIds) ? current.playerIds : [];
       const minimum = current.gameType === "enquete" ? 5 : current.gameType === "imposteur" ? 3 : 2;
       if (current.status !== "waiting") throw new Error("Cette partie a déjà commencé.");
+      if (current.gameType === "puissance4" && playerIds.length !== 2) {
+        throw new Error("Puissance 4 se joue à exactement deux joueurs.");
+      }
       if (playerIds.length < minimum) {
         throw new Error(`Il faut au moins ${minimum} joueurs pour lancer cette partie.`);
       }
 
       const nextRound = (current.roundNumber || 0) + 1;
-      if (current.gameType === "kart") {
+      if (current.gameType === "puissance4") {
+        transaction.set(roundRef(activeCode), {
+          phase: "playing",
+          roundNumber: nextRound,
+          player1Id: playerIds[0],
+          player2Id: playerIds[1],
+          currentPlayerId: playerIds[0],
+          board: Array(POWER_FOUR_ROWS * POWER_FOUR_COLUMNS).fill(null),
+          winnerId: "",
+          isDraw: false,
+          startedAt: Date.now()
+        });
+      } else if (current.gameType === "kart") {
         if (playerIds.length > MAX_PLAYERS) throw new Error(`Le circuit accepte ${MAX_PLAYERS} pilotes maximum.`);
         const characterSnapshots = await Promise.all(playerIds.map(playerId =>
           transaction.get(secretRef(activeCode, playerId))
@@ -1024,6 +1062,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="mot_secret">💬 Créer une partie de Mot secret</button>
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="duel">🥊 Créer un duel Noël 1 contre 1</button>
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="kart">🏎️ Créer une course 3D Grinch Kart</button>
+        <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="puissance4">🔴🟡 Créer une partie de Puissance 4</button>
       </div>
       <details class="friend-rules">
         <summary>📜 Règles de L’Enquête au Pôle Nord</summary>
@@ -1060,16 +1099,17 @@ export function mountFriendGames({ db, container, user, isActive }) {
 
   function renderWaitingRoom() {
     const isHost = session.hostId === user.id;
-    const gameName = session.gameType === "imposteur" ? "Imposteur" : session.gameType === "enquete" ? "L’Enquête au Pôle Nord" : session.gameType === "duel" ? "Duel Noël" : session.gameType === "kart" ? "Grinch Kart 3D" : "Mot secret";
+    const gameName = session.gameType === "imposteur" ? "Imposteur" : session.gameType === "enquete" ? "L’Enquête au Pôle Nord" : session.gameType === "duel" ? "Duel Noël" : session.gameType === "kart" ? "Grinch Kart 3D" : session.gameType === "puissance4" ? "Puissance 4" : "Mot secret";
     const minPlayers = session.gameType === "enquete" ? 5 : session.gameType === "imposteur" ? 3 : session.gameType === "duel" ? 2 : 2;
     const selectedKart = ownSecret?.characterId || "";
     const allKartCharactersChosen = session.gameType !== "kart" || members.every(member => member.characterChosen === true);
+    const hasEnoughPlayers = session.gameType === "puissance4" ? members.length === 2 : members.length >= minPlayers;
     return `
       <div class="friend-room-heading">
-        <div class="mode-badge">${session.gameType === "imposteur" ? "🕵️" : session.gameType === "kart" ? "🏎️" : "💬"} ${gameName}</div>
+        <div class="mode-badge">${session.gameType === "imposteur" ? "🕵️" : session.gameType === "kart" ? "🏎️" : session.gameType === "puissance4" ? "🔴🟡" : "💬"} ${gameName}</div>
         <p class="mission-note">Partage ce code avec les joueurs que tu veux inviter.</p>
         <button type="button" class="friend-room-code" data-friend-action="copy-code" aria-label="Copier le code ${escapeHtml(activeCode)}">${escapeHtml(activeCode)} <span>📋</span></button>
-        <small>${members.length}/${session.gameType === "duel" ? 2 : MAX_PLAYERS} joueurs • minimum ${minPlayers}</small>
+        <small>${members.length}/${["duel", "puissance4"].includes(session.gameType) ? 2 : MAX_PLAYERS} joueurs • minimum ${minPlayers}</small>
       </div>
       ${session.gameType === "kart" ? `
         <p class="mission-note">Choisis ton pilote et un circuit complet de 3 tours !</p>
@@ -1093,10 +1133,11 @@ export function mountFriendGames({ db, container, user, isActive }) {
           `).join("")}
         </div>
       ` : ""}
+      ${session.gameType === "puissance4" ? `<p class="mission-note">Deux joueurs, chacun son tour : aligne quatre jetons horizontalement, verticalement ou en diagonale.</p>` : ""}
       ${session.gameType === "enquete" ? `<details class="friend-rules"><summary>📜 Lire les règles</summary><div><p>La nuit, le Saboteur choisit une cible, la Voyante enquête et le Gardien protège (à partir de 7 joueurs).</p><p>Le jour, les survivants discutent puis votent. Le rôle de la personne éliminée est révélé; en cas d’égalité, personne ne sort.</p><p>Les Lutins gagnent en éliminant le Saboteur. Le Saboteur gagne dès qu’il est au moins aussi nombreux que les autres survivants ou s’il survit au 3e vote avant minuit.</p></div></details>` : ""}
       ${renderMembers()}
       ${session.gameType === "enquete" ? `<button type="button" class="friend-tv-button" data-friend-action="display-tv">📺 Afficher sur le Grand Écran</button>` : ""}
-      ${isHost ? `<button type="button" class="btn-gold" data-friend-action="start" ${members.length < minPlayers || busy || !allKartCharactersChosen ? "disabled" : ""}>🚀 ${session.gameType === "kart" ? "Donner le départ" : "Lancer la partie"}</button>` : `<p class="mission-note">⏳ En attente du lancement par l’hôte…</p>`}
+      ${isHost ? `<button type="button" class="btn-gold" data-friend-action="start" ${!hasEnoughPlayers || busy || !allKartCharactersChosen ? "disabled" : ""}>🚀 ${session.gameType === "kart" ? "Donner le départ" : "Lancer la partie"}</button>` : `<p class="mission-note">⏳ En attente du lancement par l’hôte…</p>`}
       ${session.gameType === "kart" && !allKartCharactersChosen ? `<p class="mission-note">⏳ Chaque pilote doit choisir son personnage pour démarrer.</p>` : ""}
       <button type="button" class="friend-text-button" data-friend-action="exit">Quitter le salon</button>
     `;
@@ -1410,6 +1451,144 @@ export function mountFriendGames({ db, container, user, isActive }) {
     `;
   }
 
+  async function submitPowerFourMove(column) {
+    if (!Number.isInteger(column) || column < 0 || column >= POWER_FOUR_COLUMNS) {
+      throw new Error("Cette colonne n’existe pas.");
+    }
+
+    await runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(roundRef(activeCode));
+      if (!snapshot.exists()) throw new Error("La partie n’existe plus.");
+      const state = snapshot.data();
+      if (![state.player1Id, state.player2Id].includes(user.id)) throw new Error("Tu ne participes pas à cette partie.");
+      if (state.phase !== "playing") throw new Error("Cette partie est déjà terminée.");
+      if (state.currentPlayerId !== user.id) throw new Error("Ce n’est pas à toi de jouer.");
+      if (!Array.isArray(state.board) || state.board.length !== POWER_FOUR_ROWS * POWER_FOUR_COLUMNS) {
+        throw new Error("Le plateau de Puissance 4 est invalide.");
+      }
+
+      const board = state.board.slice();
+      let row = -1;
+      for (let candidate = POWER_FOUR_ROWS - 1; candidate >= 0; candidate--) {
+        if (board[candidate * POWER_FOUR_COLUMNS + column] === null) {
+          row = candidate;
+          break;
+        }
+      }
+      if (row === -1) throw new Error("Cette colonne est pleine.");
+
+      board[row * POWER_FOUR_COLUMNS + column] = user.id;
+      const won = hasPowerFour(board, row, column, user.id);
+      const isDraw = !won && board.every(cell => cell !== null);
+      const nextPlayerId = state.player1Id === user.id ? state.player2Id : state.player1Id;
+      transaction.update(roundRef(activeCode), {
+        board,
+        phase: won || isDraw ? "finished" : "playing",
+        currentPlayerId: won || isDraw ? user.id : nextPlayerId,
+        winnerId: won ? user.id : "",
+        isDraw,
+        lastMove: { row, column, playerId: user.id, at: Date.now() }
+      });
+    });
+  }
+
+  async function rematchPowerFour() {
+    if (!session || session.hostId !== user.id) throw new Error("Seul l’hôte peut relancer la partie.");
+    await runTransaction(db, async transaction => {
+      const [sessionSnapshot, roundSnapshot] = await Promise.all([
+        transaction.get(sessionRef(activeCode)),
+        transaction.get(roundRef(activeCode))
+      ]);
+      if (!sessionSnapshot.exists() || !roundSnapshot.exists()) throw new Error("La partie n’existe plus.");
+      const currentSession = sessionSnapshot.data();
+      const state = roundSnapshot.data();
+      if (currentSession.hostId !== user.id) throw new Error("Seul l’hôte peut relancer la partie.");
+      if (state.phase !== "finished") throw new Error("Termine la manche avant de rejouer.");
+      if (!state.player1Id || !state.player2Id || state.player1Id === state.player2Id) {
+        throw new Error("Les deux joueurs de cette partie sont introuvables.");
+      }
+
+      const nextRound = (state.roundNumber || 0) + 1;
+      const firstPlayerId = nextRound % 2 === 1 ? state.player1Id : state.player2Id;
+      transaction.update(roundRef(activeCode), {
+        phase: "playing",
+        roundNumber: nextRound,
+        currentPlayerId: firstPlayerId,
+        board: Array(POWER_FOUR_ROWS * POWER_FOUR_COLUMNS).fill(null),
+        winnerId: "",
+        isDraw: false,
+        lastMove: null,
+        startedAt: Date.now()
+      });
+      transaction.update(sessionRef(activeCode), { roundNumber: nextRound });
+    });
+  }
+
+  function renderPowerFourGame() {
+    if (!round) return `<div class="points-toast">⏳ Préparation du plateau...</div>`;
+    if (!Array.isArray(round.board) || round.board.length !== POWER_FOUR_ROWS * POWER_FOUR_COLUMNS) {
+      return `<div class="points-toast friend-error">Le plateau de Puissance 4 est invalide. Quitte puis recrée le salon.</div>`;
+    }
+    if (!round.player1Id || !round.player2Id || ![round.player1Id, round.player2Id].includes(user.id)) {
+      return `<div class="points-toast friend-error">Les joueurs de cette partie sont introuvables. Quitte puis recrée le salon.</div>`;
+    }
+
+    const player1 = members.find(member => member.id === round.player1Id);
+    const player2 = members.find(member => member.id === round.player2Id);
+    const isMyTurn = round.phase === "playing" && round.currentPlayerId === user.id;
+    const activeName = members.find(member => member.id === round.currentPlayerId)?.username || "l’autre joueur";
+    const status = round.phase === "finished"
+      ? round.winnerId
+        ? round.winnerId === user.id
+          ? "🎉 Tu as gagné la manche !"
+          : `🏆 ${escapeHtml(members.find(member => member.id === round.winnerId)?.username || "Ton adversaire")} a gagné !`
+        : "🤝 Égalité ! Le plateau est plein."
+      : isMyTurn
+        ? "À toi de jouer ! Choisis une colonne."
+        : `Au tour de ${escapeHtml(activeName)}.`;
+    const columnFull = column => round.board[column] !== null;
+    const cells = round.board.map((playerId, index) => {
+      const row = Math.floor(index / POWER_FOUR_COLUMNS);
+      const column = index % POWER_FOUR_COLUMNS;
+      const discClass = playerId === round.player1Id
+        ? "power4-disc-red"
+        : playerId === round.player2Id ? "power4-disc-yellow" : "";
+      const isLastMove = round.lastMove?.row === row && round.lastMove?.column === column;
+      const ownerName = playerId === round.player1Id
+        ? player1?.username || "Joueur rouge"
+        : playerId === round.player2Id ? player2?.username || "Joueur jaune" : "case vide";
+      return `<div class="power4-slot" role="gridcell" aria-label="Ligne ${row + 1}, colonne ${column + 1}, ${escapeHtml(ownerName)}"><span class="power4-disc ${discClass} ${isLastMove ? "power4-last-move" : ""}" aria-hidden="true"></span></div>`;
+    }).join("");
+
+    return `
+      <div class="mode-badge">🔴🟡 Puissance 4 • Manche ${round.roundNumber}</div>
+      <section class="power4-game" aria-label="Partie de Puissance 4">
+        <div class="power4-players">
+          ${[
+            { member: player1, id: round.player1Id, color: "red", label: "Rouge" },
+            { member: player2, id: round.player2Id, color: "yellow", label: "Jaune" }
+          ].map(player => `
+            <div class="power4-player ${round.phase === "playing" && round.currentPlayerId === player.id ? "is-current" : ""} ${round.phase === "finished" && round.winnerId === player.id ? "is-winner" : ""}">
+              <span class="power4-token power4-token-${player.color}" aria-hidden="true"></span>
+              <span class="power4-player-copy"><strong>${escapeHtml(player.member?.username || "Joueur")}</strong><small>${player.label}${player.id === user.id ? " • toi" : ""}</small></span>
+            </div>
+          `).join("")}
+        </div>
+        <p class="power4-status" aria-live="polite">${status}</p>
+        <div class="power4-column-controls" aria-label="Choisir une colonne">
+          ${Array.from({ length: POWER_FOUR_COLUMNS }, (_, column) => `
+            <button type="button" class="power4-column-button" data-friend-action="puissance4-drop" data-column="${column}" aria-label="Déposer un jeton dans la colonne ${column + 1}" ${!isMyTurn || columnFull(column) ? "disabled" : ""}>▼</button>
+          `).join("")}
+        </div>
+        <div class="power4-board" role="grid" aria-label="Plateau de Puissance 4">
+          ${cells}
+        </div>
+        ${round.phase === "finished" && session.hostId === user.id ? `<button type="button" class="btn-gold power4-rematch" data-friend-action="puissance4-rematch">🔄 Rejouer (l’autre joueur commence)</button>` : ""}
+        <button type="button" class="friend-text-button" data-friend-action="exit">Quitter la partie</button>
+      </section>
+    `;
+  }
+
   function kartPlayers() {
     return moves.map(move => ({
       id: move.id,
@@ -1703,6 +1882,9 @@ export function mountFriendGames({ db, container, user, isActive }) {
     } else if (session.gameType === "duel") {
       container.innerHTML = `${status}${renderDuelGame()}`;
       syncFriend3DScene();
+    } else if (session.gameType === "puissance4") {
+      destroyFriend3DRenderer();
+      container.innerHTML = `${status}${renderPowerFourGame()}`;
     } else {
       container.innerHTML = `${status}${renderSecretWordGame()}`;
       syncFriend3DScene();
@@ -1893,6 +2075,10 @@ export function mountFriendGames({ db, container, user, isActive }) {
       } else if (action === "duel-rematch") {
         dismissedGameboyKey = "";
         await rematchDuel();
+      } else if (action === "puissance4-drop") {
+        await submitPowerFourMove(Number(button.dataset.column));
+      } else if (action === "puissance4-rematch") {
+        await rematchPowerFour();
       } else if (action === "kart-character") {
         await chooseKartCharacter(button.dataset.character);
       } else if (action === "kart-track") {

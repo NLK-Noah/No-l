@@ -726,6 +726,144 @@
       object-fit: cover;
     }
     .friend-roster-item small { margin-left: auto; color: var(--gold); }
+    .power4-game {
+      max-width: 470px;
+      margin: 0 auto;
+      padding: 14px;
+      border: 2px solid rgba(255, 215, 0, 0.62);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(13, 35, 83, 0.9), rgba(4, 17, 47, 0.96));
+      box-shadow: 0 18px 34px rgba(0,0,0,0.42), inset 0 1px rgba(255,255,255,0.14);
+      perspective: 1000px;
+    }
+    .power4-players {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .power4-player {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 9px;
+      border: 2px solid rgba(255,255,255,0.24);
+      border-radius: 14px;
+      background: rgba(0,0,0,0.25);
+      transform: translateZ(8px) rotateY(-2deg);
+      transform-style: preserve-3d;
+      box-shadow: 0 8px 14px rgba(0,0,0,0.25);
+    }
+    .power4-player:nth-child(2) { transform: translateZ(8px) rotateY(2deg); }
+    .power4-player.is-current {
+      border-color: var(--gold);
+      box-shadow: 0 0 17px rgba(255,215,0,0.4), 0 10px 18px rgba(0,0,0,0.32);
+    }
+    .power4-player.is-winner { border-color: #64ff88; }
+    .power4-token {
+      display: inline-block;
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.75), inset 0 -3px 4px rgba(0,0,0,0.42), 0 3px 6px rgba(0,0,0,0.4);
+    }
+    .power4-token-red { background: radial-gradient(circle at 32% 25%, #ffb1a6, #e73131 58%, #8d1111); }
+    .power4-token-yellow { background: radial-gradient(circle at 32% 25%, #fff6a6, #ffd42a 58%, #bb7800); }
+    .power4-player-copy { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+    .power4-player-copy strong, .power4-player-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .power4-player-copy strong { font-size: 0.78rem; }
+    .power4-player-copy small { color: rgba(255,255,255,0.72); font-size: 0.65rem; }
+    .power4-status {
+      min-height: 1.4em;
+      margin: 12px 0 8px;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+    .power4-column-controls,
+    .power4-board {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: clamp(3px, 1.3vw, 7px);
+      width: min(100%, 430px);
+      margin: 0 auto;
+    }
+    .power4-column-button {
+      min-width: 0;
+      aspect-ratio: 1 / 0.72;
+      padding: 0;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 10px 10px 5px 5px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(0,0,0,0.18));
+      color: var(--gold);
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.16s, background 0.16s;
+    }
+    .power4-column-button:not(:disabled):hover {
+      transform: translateY(-2px) translateZ(10px);
+      background: rgba(255,215,0,0.22);
+    }
+    .power4-column-button:disabled { opacity: 0.38; cursor: not-allowed; }
+    .power4-board {
+      aspect-ratio: 7 / 6;
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+      padding: clamp(7px, 2vw, 12px);
+      border: 3px solid #e8c85b;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #287be3, #10439c 65%, #092766);
+      box-shadow: inset 0 7px 14px rgba(255,255,255,0.28), inset 0 -12px 20px rgba(0,0,0,0.28), 0 18px 25px rgba(0,0,0,0.42);
+      transform: rotateX(5deg);
+      transform-style: preserve-3d;
+    }
+    .power4-slot {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, #06183d, #02091e 74%);
+      box-shadow: inset 0 4px 8px rgba(0,0,0,0.72), 0 1px rgba(255,255,255,0.14);
+      transform: translateZ(3px);
+    }
+    .power4-disc {
+      display: block;
+      width: 82%;
+      height: 82%;
+      border-radius: 50%;
+      box-shadow: inset 0 4px 5px rgba(255,255,255,0.68), inset 0 -6px 8px rgba(0,0,0,0.45), 0 5px 8px rgba(0,0,0,0.42);
+      transform: translateZ(12px);
+    }
+    .power4-disc-red { background: radial-gradient(circle at 32% 24%, #ffb7a9, #f13535 56%, #9a1111); }
+    .power4-disc-yellow { background: radial-gradient(circle at 32% 24%, #fff8ac, #ffd52b 56%, #b87100); }
+    .power4-last-move { animation: power4Drop 0.28s cubic-bezier(.2,.8,.25,1.15); }
+    @keyframes power4Drop {
+      from { transform: translateY(-20px) translateZ(12px) scale(.8); opacity: .5; }
+      to { transform: translateY(0) translateZ(12px) scale(1); opacity: 1; }
+    }
+    .power4-rematch { margin-top: 12px; }
+    @media (max-width: 380px) {
+      .power4-game { padding: 9px; }
+      .power4-players { gap: 5px; }
+      .power4-player { gap: 5px; padding: 7px 5px; }
+      .power4-player-copy strong { font-size: 0.7rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .power4-player,
+      .power4-player:nth-child(2),
+      .power4-column-button,
+      .power4-column-button:not(:disabled):hover,
+      .power4-board,
+      .power4-slot,
+      .power4-disc {
+        transform: none;
+        transition: none;
+      }
+      .power4-last-move { animation: none; }
+    }
     .friend-vote-button {
       padding: 12px;
       border: 1px solid var(--gold);
