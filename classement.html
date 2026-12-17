@@ -187,6 +187,8 @@
       margin: 10px 0 28px;
       min-height: 230px;
       padding-top: 24px;
+      perspective: 1100px;
+      transform-style: preserve-3d;
     }
 
     .podium-col {
@@ -196,6 +198,7 @@
       width: 31%;
       max-width: 175px;
       opacity: 0;
+      transform-style: preserve-3d;
       animation: podiumPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .podium-col.rank-2 { animation-delay: 0.18s; }
@@ -227,6 +230,7 @@
       background: #111;
       margin-bottom: 8px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
+      transform: translateZ(18px);
     }
     .podium-col.rank-1 .podium-avatar {
       width: 84px;
@@ -264,6 +268,7 @@
       align-items: center;
       box-shadow: inset 0 4px 12px rgba(255, 255, 255, 0.2), 0 8px 20px rgba(0, 0, 0, 0.6);
       transform-origin: bottom;
+      transform-style: preserve-3d;
       animation: risePillar 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes risePillar {
@@ -300,6 +305,8 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      perspective: 1200px;
+      transform-style: preserve-3d;
     }
 
     .rank-row {
@@ -314,12 +321,18 @@
       padding: 12px 14px;
       overflow: hidden;
       opacity: 0;
-      transform: translateX(-24px);
+      transform: translateX(-24px) rotateY(-2deg);
+      transform-style: preserve-3d;
       animation: rowEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
     @keyframes rowEnter {
-      to { opacity: 1; transform: translateX(0); }
+      to { opacity: 1; transform: translateX(0) rotateY(-1deg); }
+    }
+
+    .rank-row:hover {
+      transform: translateY(-3px) translateZ(12px) rotateX(-1deg) rotateY(0);
+      box-shadow: 0 14px 24px rgba(0,0,0,0.42);
     }
 
     .rank-row.is-me {
@@ -376,6 +389,7 @@
       border: 2.5px solid var(--gold);
       background: #111;
       flex-shrink: 0;
+      transform: translateZ(14px);
     }
 
     .rank-info {
@@ -465,6 +479,23 @@
     .quick-btn:hover {
       background: rgba(255, 215, 0, 0.3);
       transform: translateY(-2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .podium-col,
+      .podium-pillar,
+      .rank-row {
+        animation: none;
+        transition: none;
+      }
+
+      .podium-col,
+      .podium-avatar,
+      .rank-row,
+      .rank-row:hover {
+        opacity: 1;
+        transform: none;
+      }
     }
   </style>
 </head>

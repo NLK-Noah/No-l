@@ -45,6 +45,8 @@
           box-sizing: border-box;
           position: relative;
           z-index: 100;
+          perspective: 1000px;
+          transform-style: preserve-3d;
       }
       h1 {
           color: var(--gold);
@@ -70,6 +72,8 @@
           height: 130px;
           margin-bottom: 15px;
           cursor: pointer;
+          perspective: 700px;
+          transform-style: preserve-3d;
       }
       .profile-photo-circle {
           width: 130px;
@@ -80,6 +84,7 @@
           background: rgba(255, 255, 255, 0.1);
           box-shadow: 0 8px 25px rgba(255, 215, 0, 0.35);
           display: block;
+          transform: rotateY(-7deg) rotateX(4deg) translateZ(8px);
       }
       .photo-badge {
           position: absolute;
@@ -97,10 +102,11 @@
           border: 2px solid var(--gold);
           box-shadow: 0 4px 8px rgba(0,0,0,0.5);
           cursor: pointer;
+          transform: translateZ(24px);
           transition: transform 0.2s;
       }
       .photo-badge:hover {
-          transform: scale(1.15);
+          transform: translateZ(30px) scale(1.15);
       }
       .btn-upload {
           background: linear-gradient(135deg, #ffd700, #ffae00);
@@ -144,6 +150,8 @@
           flex-wrap: wrap;
           gap: 15px;
           margin-bottom: 25px;
+          perspective: 900px;
+          transform-style: preserve-3d;
       }
       .avatar-option {
           cursor: pointer;
@@ -152,6 +160,12 @@
           border-radius: 18px;
           padding: 6px;
           background: rgba(255,255,255,0.1);
+          transform: rotateY(-4deg) translateZ(4px);
+          transform-style: preserve-3d;
+      }
+      .avatar-option:hover {
+          transform: translateY(-4px) translateZ(14px) rotateY(0);
+          box-shadow: 0 10px 18px rgba(0,0,0,0.35);
       }
       .avatar-option img {
           width: 55px;
@@ -159,12 +173,13 @@
           border-radius: 12px;
           object-fit: cover;
           display: block;
+          transform: translateZ(10px);
       }
       .avatar-option.selected {
           border-color: var(--gold);
           background: rgba(255,215,0,0.25);
           box-shadow: 0 0 15px var(--gold);
-          transform: scale(1.1);
+          transform: translateZ(18px) scale(1.1);
       }
       .security-card {
           margin: 20px 0 15px;
@@ -459,6 +474,8 @@
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
           gap: 8px;
+          perspective: 900px;
+          transform-style: preserve-3d;
       }
       .bitmoji-option-card {
           background: rgba(0, 0, 0, 0.3);
@@ -473,20 +490,23 @@
           cursor: pointer;
           transition: all 0.2s;
           user-select: none;
+          transform: rotateY(-3deg) translateZ(4px);
+          transform-style: preserve-3d;
       }
       .bitmoji-option-card:hover {
           border-color: var(--gold);
           background: rgba(255, 215, 0, 0.15);
-          transform: translateY(-2px);
+          transform: translateY(-4px) translateZ(12px) rotateX(-2deg);
       }
       .bitmoji-option-card.active {
           border-color: var(--gold);
           background: rgba(255, 215, 0, 0.3);
           box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
-          transform: scale(1.03);
+          transform: translateZ(18px) scale(1.03);
       }
       .bitmoji-card-icon {
           font-size: 1.5rem;
+          transform: translateZ(10px);
       }
       .bitmoji-card-label {
           font-size: 0.75rem;
@@ -560,6 +580,19 @@
       }
       .btn-save-bitmoji:active {
           transform: scale(0.97);
+      }
+      @media (prefers-reduced-motion: reduce) {
+          .profile-photo-circle,
+          .photo-badge,
+          .avatar-option,
+          .avatar-option:hover,
+          .avatar-option.selected,
+          .bitmoji-option-card,
+          .bitmoji-option-card:hover,
+          .bitmoji-option-card.active {
+              transform: none;
+              transition: none;
+          }
       }
   </style>
   <link rel="stylesheet" href="static/css/pwa-notifications.css">

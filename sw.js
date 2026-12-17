@@ -1,6 +1,6 @@
 importScripts('./firebase-messaging-sw.js');
 
-const CACHE_NAME = 'festin-hiver-v18';
+const CACHE_NAME = 'festin-hiver-v20';
 const STATIC_ASSETS = [
   './',
   './index.html',

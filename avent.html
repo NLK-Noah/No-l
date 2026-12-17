@@ -150,6 +150,8 @@
             gap: 15px;
             width: 100%;
             box-sizing: border-box;
+            perspective: 1200px;
+            transform-style: preserve-3d;
         }
 
         @media (max-width: 480px) {
@@ -175,10 +177,16 @@
             box-shadow: 0 8px 16px rgba(0,0,0,0.5);
             position: relative;
             user-select: none;
+            transform: rotateX(3deg) rotateY(-2deg);
+            transform-style: preserve-3d;
+        }
+
+        .day-card:nth-child(even) {
+            transform: rotateX(3deg) rotateY(2deg);
         }
 
         .day-card:hover {
-            transform: translateY(-4px) scale(1.03);
+            transform: translateY(-6px) translateZ(14px) rotateX(-1deg) rotateY(0) scale(1.03);
             box-shadow: 0 12px 25px rgba(255, 215, 0, 0.4);
             filter: brightness(1.1);
         }
@@ -239,6 +247,8 @@
             max-width: 700px;
             box-sizing: border-box;
             box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+            perspective: 1000px;
+            transform-style: preserve-3d;
         }
 
         .leaderboard-header {
@@ -258,6 +268,8 @@
             gap: 12px;
             margin-bottom: 25px;
             padding-top: 10px;
+            perspective: 900px;
+            transform-style: preserve-3d;
         }
 
         .podium-item {
@@ -267,6 +279,7 @@
             text-align: center;
             width: 30%;
             max-width: 140px;
+            transform-style: preserve-3d;
         }
 
         .podium-avatar {
@@ -276,6 +289,8 @@
             border: 3px solid var(--gold, #ffd700);
             object-fit: cover;
             margin-bottom: 6px;
+            transform: translateZ(16px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.45);
         }
 
         .podium-item:nth-child(2) .podium-avatar {
@@ -297,6 +312,9 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            transform: rotateX(-4deg) translateZ(8px);
+            transform-style: preserve-3d;
+            box-shadow: inset 0 5px 12px rgba(255,255,255,0.18), 0 12px 18px rgba(0,0,0,0.4);
         }
         .podium-item:nth-child(2) .podium-bar {
             height: 100px;
@@ -333,11 +351,18 @@
             border: 1px solid rgba(255,215,0,0.3);
             border-radius: 14px;
             padding: 10px 14px;
-            transition: transform 0.15s;
+            transition: transform 0.2s, box-shadow 0.2s;
+            transform: rotateY(-1deg);
+            transform-style: preserve-3d;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+        }
+        .rank-row:nth-child(even) {
+            transform: rotateY(1deg);
         }
         .rank-row:hover {
-            transform: translateX(4px);
+            transform: translateY(-3px) translateZ(10px) rotateX(-1deg);
             border-color: var(--gold, #ffd700);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.4);
         }
 
         .rank-left {
@@ -357,6 +382,7 @@
             border-radius: 50%;
             border: 2px solid var(--gold, #ffd700);
             object-fit: cover;
+            transform: translateZ(12px);
         }
         .rank-name {
             font-weight: bold;
@@ -693,6 +719,20 @@
             align-items: center;
             gap: 8px;
             cursor: pointer;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .day-card,
+            .day-card:nth-child(even),
+            .day-card:hover,
+            .rank-row,
+            .rank-row:nth-child(even),
+            .rank-row:hover,
+            .podium-avatar,
+            .podium-bar {
+                transform: none;
+                transition: none;
+            }
         }
     </style>
 <link rel="manifest" href="./manifest.json">

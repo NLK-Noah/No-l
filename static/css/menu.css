@@ -69,6 +69,8 @@ body {
     align-items: stretch !important;
     width: 100% !important;
     margin: 0 auto;
+    perspective: 1100px;
+    transform-style: preserve-3d;
 }
 
 /* Chaque bouton avec sa box réduite et soignée */
@@ -90,11 +92,17 @@ body {
     width: 100% !important;
     height: 100% !important;
     min-height: 125px;
+    transform: rotateX(1deg) rotateY(-2deg);
+    transform-style: preserve-3d;
+}
+
+.button-item:nth-child(even) {
+    transform: rotateX(1deg) rotateY(2deg);
 }
 
 .button-item:hover {
     background: rgba(0, 0, 0, 0.92) !important;
-    transform: translateY(-3px) scale(1.02);
+    transform: translateY(-6px) translateZ(14px) rotateX(-2deg) rotateY(0) scale(1.02);
     box-shadow: 0 10px 22px rgba(255, 215, 0, 0.35) !important;
 }
 
@@ -106,6 +114,7 @@ body {
     line-height: 1.25;
     color: var(--gold, #ffd700) !important;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+    transform: translateZ(14px);
 }
 
 /* Image du bouton */
@@ -129,11 +138,25 @@ body {
     transition: transform 0.2s ease;
     display: block;
     margin: 0 auto;
+    transform: translateZ(22px);
+    filter: drop-shadow(0 10px 8px rgba(0,0,0,0.35));
 }
 
 /* Hover sur l'image */
 .button-item img:hover {
-    transform: scale(1.08) !important;
+    transform: translateZ(30px) scale(1.08) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button-item,
+    .button-item:nth-child(even),
+    .button-item:hover,
+    .button-item p,
+    .button-item img,
+    .button-item img:hover {
+        transform: none !important;
+        transition: none;
+    }
 }
 
 /* Section activités secondaires */

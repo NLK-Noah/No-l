@@ -201,6 +201,35 @@
       box-shadow: 0 0 25px rgba(100, 255, 136, 0.85);
       opacity: 1 !important;
     }
+    .film-emoji-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 4px 18px;
+      perspective: 900px;
+      transform-style: preserve-3d;
+    }
+    .film-emoji-card {
+      display: grid;
+      place-items: center;
+      width: clamp(70px, 22vw, 105px);
+      aspect-ratio: 1;
+      border: 2px solid rgba(255,255,255,.82);
+      border-radius: 20px;
+      background: linear-gradient(145deg, #fff, #d9e8ff);
+      box-shadow: 0 14px 22px rgba(0,0,0,.34), inset 0 2px 7px rgba(255,255,255,.9);
+      font-size: clamp(2.2rem, 10vw, 3.4rem);
+      transform-style: preserve-3d;
+      animation: filmCardReveal .45s ease both;
+    }
+    .film-emoji-card:nth-child(1) { transform: rotateY(-14deg) translateZ(-5px); }
+    .film-emoji-card:nth-child(2) { transform: translateY(-8px) translateZ(22px); animation-delay: .06s; }
+    .film-emoji-card:nth-child(3) { transform: rotateY(14deg) translateZ(-5px); animation-delay: .12s; }
+    @keyframes filmCardReveal {
+      from { opacity: 0; filter: blur(3px); }
+      to { opacity: 1; filter: blur(0); }
+    }
     .opt-letter {
       width: 30px;
       height: 30px;
@@ -350,12 +379,30 @@
       box-shadow: 0 0 16px rgba(255, 215, 0, 0.55);
       transform: scale(1.03);
     }
+    .awards-vote-grid {
+      perspective: 900px;
+      transform-style: preserve-3d;
+    }
+    .awards-vote-grid .vote-player-btn {
+      transform: rotateY(-2deg) translateZ(6px);
+      transform-style: preserve-3d;
+      box-shadow: 0 10px 18px rgba(0,0,0,.28);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .awards-vote-grid .vote-player-btn:nth-child(even) { transform: rotateY(2deg) translateZ(6px); }
+    .awards-vote-grid .vote-player-btn:hover { transform: translateY(-4px) translateZ(20px) rotateX(-2deg); }
+    .awards-vote-grid .vote-player-btn.selected { transform: translateZ(22px) scale(1.04); }
+    .awards-vote-grid .vote-player-btn img { transform: translateZ(14px); }
     .vote-player-btn img {
       width: 44px;
       height: 44px;
       border-radius: 50%;
       border: 2px solid var(--gold);
       object-fit: cover;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .film-emoji-card { animation: none; }
+      .awards-vote-grid .vote-player-btn { transition: none; }
     }
 
     .points-toast {
@@ -1618,7 +1665,7 @@
     import {
       BINGO_SITUATIONS,
       QUIZ_QUESTIONS,
-      LOGO_QUIZ,
+      FILM_EMOJI_QUIZ,
       SECRET_MISSIONS
     } from "./static/java/party-games-data.js";
     import { mountFriendGames } from "./static/java/friend-games.js";
@@ -1725,7 +1772,7 @@
     let currentState = null;
     let lastRenderSignature = "";
     let localQuizAnswer = null; // { roundId, questionIndex, optionIndex, elapsedMs }
-    let localLogoAnswer = null;
+    let localFilmAnswer = null;
     let localWhoVote = null;
     let localAwardVote = null;
     let awardedKeys = new Set();
@@ -1875,58 +1922,57 @@
       }
     }
 
-    async function renderLogoQuizStage(state) {
-      const logoIndex = Number(state.logoIndex) || 0;
-      const logo = LOGO_QUIZ[logoIndex % LOGO_QUIZ.length];
-      const roundKey = `${state.roundId}_logo${logoIndex}`;
+    async function renderFilmEmojiStage(state) {
+      const filmIndex = Number(state.filmIndex) || 0;
+      const film = FILM_EMOJI_QUIZ[filmIndex % FILM_EMOJI_QUIZ.length];
+      const roundKey = `${state.roundId}_film${filmIndex}`;
       const isReveal = state.phase === "reveal";
-      if (localLogoAnswer && localLogoAnswer.roundKey !== roundKey) localLogoAnswer = null;
-      if (!localLogoAnswer) {
+      if (localFilmAnswer && localFilmAnswer.roundKey !== roundKey) localFilmAnswer = null;
+      if (!localFilmAnswer) {
         try {
           const answerSnapshot = await getDoc(doc(db, PARTY_ROUNDS_COLLECTION, roundKey, "answers", currentUserId));
-          if (answerSnapshot.exists()) localLogoAnswer = { roundKey, ...answerSnapshot.data() };
+          if (answerSnapshot.exists()) localFilmAnswer = { roundKey, ...answerSnapshot.data() };
         } catch (error) {
-          console.error("Erreur de lecture de la réponse logo :", error);
+          console.error("Erreur de lecture de la réponse film :", error);
         }
       }
 
       let feedbackHtml = "";
-      if (isReveal && localLogoAnswer) {
-        if (localLogoAnswer.optionIndex === logo.answerIndex) {
-          const speedBonus = Math.max(0, Math.min(10, Math.round((15000 - (localLogoAnswer.elapsedMs || 15000)) / 1500)));
-          await awardOnce(`logo_${roundKey}`, 20 + speedBonus, "logo_guess", `Logo : ${logo.brand}`);
-          feedbackHtml = `<div class="points-toast">✅ Bonne réponse ! C'était ${escapeHtml(logo.brand)}. +${20 + speedBonus} pts 🏆</div>`;
+      if (isReveal && localFilmAnswer) {
+        if (localFilmAnswer.optionIndex === film.answerIndex) {
+          const speedBonus = Math.max(0, Math.min(10, Math.round((15000 - (localFilmAnswer.elapsedMs || 15000)) / 1500)));
+          await awardOnce(`film_${roundKey}`, 20 + speedBonus, "film_emoji", `Film : ${film.title}`);
+          feedbackHtml = `<div class="points-toast">✅ Bonne réponse ! C'était ${escapeHtml(film.title)}. +${20 + speedBonus} pts 🏆</div>`;
         } else {
-          feedbackHtml = `<div class="points-toast">❌ La bonne réponse était ${escapeHtml(logo.brand)}.</div>`;
+          feedbackHtml = `<div class="points-toast">❌ La bonne réponse était ${escapeHtml(film.title)}.</div>`;
         }
       } else if (isReveal) {
-        feedbackHtml = `<div class="points-toast">⏳ Tu n'as pas répondu. C'était ${escapeHtml(logo.brand)}.</div>`;
+        feedbackHtml = `<div class="points-toast">⏳ Tu n'as pas répondu. C'était ${escapeHtml(film.title)}.</div>`;
       }
 
-      const themeColors = { red: "#d82932", blue: "#1d59a8", green: "#168a5b", gold: "#d89500", yellow: "#e6ac00", black: "#20232a" };
       gameStage.innerHTML = `
-        <div class="mode-badge">🔎 Devine le logo • ${isReveal ? "Réponse" : "Regarde le Grand Écran"}</div>
-        <div style="display:grid;place-items:center;width:min(42vw,220px);min-width:150px;aspect-ratio:1;margin:10px auto 16px;border:4px solid rgba(255,255,255,.82);border-radius:26px;background:radial-gradient(circle at 30% 25%,#fff,#dce5ef);box-shadow:0 12px 30px rgba(0,0,0,.4);color:${themeColors[logo.theme] || "#172033"};font:900 clamp(3rem,12vw,5rem)/1 Arial,sans-serif;">
-          ${escapeHtml(logo.mark)}
+        <div class="mode-badge">🎬 Devine le film • ${isReveal ? "Réponse" : "Regarde le Grand Écran"}</div>
+        <div class="film-emoji-stage" aria-label="Trois indices en emoji">
+          ${film.emojis.map((emoji, index) => `<div class="film-emoji-card" aria-label="Indice ${index + 1}">${escapeHtml(emoji)}</div>`).join("")}
         </div>
-        ${isReveal ? `<div class="question-box">La marque était <strong>${escapeHtml(logo.brand)}</strong></div>` : `<div class="question-box">Quelle marque reconnais-tu ? Choisis une réponse !</div>`}
+        ${isReveal ? `<div class="question-box">Le film était <strong>${escapeHtml(film.title)}</strong></div>` : `<div class="question-box">Quel film ces trois emojis te font-ils deviner ?</div>`}
         <div class="quiz-grid">
-          ${logo.options.map((option, index) => {
-            const selected = localLogoAnswer?.optionIndex === index;
-            const dimmed = localLogoAnswer && !selected ? "dimmed" : "";
-            const correct = isReveal && index === logo.answerIndex ? "correct-reveal" : "";
-            return `<button type="button" class="quiz-choice-btn opt-${index} ${selected ? "selected" : ""} ${dimmed} ${correct}" data-logo-opt="${index}" ${isReveal || localLogoAnswer ? "disabled" : ""}><span class="opt-letter">${["A", "B", "C", "D"][index]}</span><span>${escapeHtml(option)}</span></button>`;
+          ${film.options.map((option, index) => {
+            const selected = localFilmAnswer?.optionIndex === index;
+            const dimmed = localFilmAnswer && !selected ? "dimmed" : "";
+            const correct = isReveal && index === film.answerIndex ? "correct-reveal" : "";
+            return `<button type="button" class="quiz-choice-btn opt-${index} ${selected ? "selected" : ""} ${dimmed} ${correct}" data-film-opt="${index}" ${isReveal || localFilmAnswer ? "disabled" : ""}><span class="opt-letter">${["A", "B", "C", "D"][index]}</span><span>${escapeHtml(option)}</span></button>`;
           }).join("")}
         </div>
         ${feedbackHtml}
       `;
 
-      if (!isReveal && !localLogoAnswer) {
-        gameStage.querySelectorAll("[data-logo-opt]").forEach(button => {
+      if (!isReveal && !localFilmAnswer) {
+        gameStage.querySelectorAll("[data-film-opt]").forEach(button => {
           button.addEventListener("click", async () => {
-            const optionIndex = Number(button.dataset.logoOpt);
+            const optionIndex = Number(button.dataset.filmOpt);
             const elapsedMs = Math.max(0, Date.now() - (state.questionStartedAt || Date.now()));
-            localLogoAnswer = { roundKey, optionIndex, elapsedMs };
+            localFilmAnswer = { roundKey, optionIndex, elapsedMs };
             try {
               await setDoc(doc(db, PARTY_ROUNDS_COLLECTION, roundKey, "answers", currentUserId), {
                 userId: currentUserId,
@@ -1937,11 +1983,11 @@
                 answeredAt: Date.now()
               });
             } catch (error) {
-              console.error("Erreur d'envoi de la réponse logo :", error);
-              localLogoAnswer = null;
+              console.error("Erreur d'envoi de la réponse film :", error);
+              localFilmAnswer = null;
               return;
             }
-            renderLogoQuizStage(state);
+            renderFilmEmojiStage(state);
           });
         });
       }
@@ -2327,9 +2373,10 @@
     // ================= 5. AWARDS / SONDAGES FLASH =================
     async function renderAwardsStage(state) {
       const rId = state.roundId;
-      const candidates = Array.isArray(state.candidates) && state.candidates.length > 0
+      const allCandidates = Array.isArray(state.candidates) && state.candidates.length > 0
         ? state.candidates
         : knownPlayers;
+      const candidates = allCandidates.filter(player => player.userId !== currentUserId);
 
       if (localAwardVote && localAwardVote.roundId !== rId) localAwardVote = null;
       if (!localAwardVote) {
@@ -2338,6 +2385,7 @@
           if (v.exists()) localAwardVote = { roundId: rId, targetId: v.data().targetId };
         } catch (_) {}
       }
+      if (localAwardVote?.targetId === currentUserId) localAwardVote = null;
 
       if (state.phase === "results") {
         const winnerIds = Array.isArray(state.winnerIds) ? state.winnerIds : [];
@@ -2359,13 +2407,13 @@
       gameStage.innerHTML = `
         <div class="mode-badge">🗳️ Vote Flash</div>
         <div class="question-box">${escapeHtml(state.categoryTitle || "Vote pour ton favori !")}</div>
-        <div class="vote-players-grid">
+        <div class="vote-players-grid awards-vote-grid">
           ${candidates.map(p => `
             <button type="button" class="vote-player-btn ${localAwardVote?.targetId === p.userId ? "selected" : ""}" data-target="${escapeHtml(p.userId)}" ${localAwardVote ? "disabled" : ""}>
               <img src="${escapeHtml(p.avatar || DEFAULT_AVATAR)}" alt="">
               <span>${escapeHtml(p.username)}</span>
             </button>
-          `).join("")}
+          `).join("") || `<div class="points-toast">Il n'y a pas d'autre joueur disponible pour voter.</div>`}
         </div>
         ${localAwardVote ? `<div class="points-toast">✅ Vote enregistré ! Regarde la barre de progression sur la TV !</div>` : ""}
       `;
@@ -2374,6 +2422,7 @@
         gameStage.querySelectorAll(".vote-player-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             const targetId = btn.dataset.target;
+            if (targetId === currentUserId || !candidates.some(player => player.userId === targetId)) return;
             localAwardVote = { roundId: rId, targetId };
             renderAwardsStage(state);
             await setDoc(doc(db, PARTY_ROUNDS_COLLECTION, rId, "votes", currentUserId), {
@@ -2680,7 +2729,7 @@
     function renderLiveStage(state) {
       if (!state) return;
       if (state.mode === "quiz") renderQuizStage(state);
-      else if (state.mode === "logo_guess") renderLogoQuizStage(state);
+      else if (state.mode === "film_emoji") renderFilmEmojiStage(state);
       else if (state.mode === "who_said") renderWhoSaidStage(state);
       else if (state.mode === "pictionary") renderPictionaryStage(state);
       else if (state.mode === "buzzer") renderBuzzerStage(state);

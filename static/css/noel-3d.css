@@ -116,6 +116,8 @@ body {
     position: relative;
     z-index: 100;
     text-align: center;
+    perspective: 1000px;
+    transform-style: preserve-3d;
 }
 
 .button-container {
@@ -124,6 +126,8 @@ body {
     gap: 30px;
     justify-items: center;
     width: 100%;
+    perspective: 1200px;
+    transform-style: preserve-3d;
 }
 
 .button-item {
@@ -132,16 +136,29 @@ body {
     align-items: center;
     text-align: center;
     width: 100%;
+    transform: rotateX(1deg) rotateY(-2deg);
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.button-item:nth-child(even) {
+    transform: rotateX(1deg) rotateY(2deg);
+}
+
+.button-item:hover {
+    transform: translateY(-6px) translateZ(14px) rotateX(-2deg) rotateY(0);
 }
 
 .button-item img {
     max-width: 120px;
     height: auto;
+    transform: translateZ(22px);
+    filter: drop-shadow(0 10px 8px rgba(0,0,0,0.35));
     transition: transform 0.3s;
 }
 
 .button-item img:hover {
-    transform: scale(1.1);
+    transform: translateZ(30px) scale(1.1);
 }
 
 .btn-noel {
@@ -162,6 +179,12 @@ body {
     text-align: center;
     width: 80%;
     max-width: 300px;
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-noel:hover {
+    transform: translateY(-3px) translateZ(8px) rotateX(-2deg);
 }
 
 .btn-noel:active {
@@ -184,6 +207,23 @@ h1 {
     padding: 40px 20px;
     position: relative;
     z-index: 100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button-item,
+    .button-item img,
+    .btn-noel {
+        transition: none;
+    }
+
+    .button-item,
+    .button-item:nth-child(even),
+    .button-item:hover,
+    .button-item img,
+    .button-item img:hover,
+    .btn-noel:hover {
+        transform: none;
+    }
 }
 
 @media (max-width: 768px) {
