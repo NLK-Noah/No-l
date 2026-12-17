@@ -424,6 +424,128 @@
       margin: 14px 0 20px;
     }
     .friend-game-choice { font-size: 0.88rem; }
+    .duel-character-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .duel-character-card {
+      min-height: 112px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(0,0,0,0.28));
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+    .duel-character-card span {
+      display: block;
+      font-size: 3rem;
+      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.5));
+    }
+    .duel-character-card strong {
+      display: block;
+      margin-top: 5px;
+      color: var(--duel-color);
+      font-size: 0.82rem;
+    }
+    .duel-character-card.selected {
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 18px rgba(255,215,0,0.6);
+      transform: scale(1.02);
+    }
+    .duel-health-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .duel-health { text-align: left; font-size: 0.72rem; }
+    .duel-health.right { text-align: right; }
+    .duel-health div {
+      height: 12px;
+      margin-top: 4px;
+      overflow: hidden;
+      border: 2px solid white;
+      border-radius: 999px;
+      background: #4c1010;
+    }
+    .duel-health i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #ff3b3b, #ffd700);
+      transition: width 180ms ease;
+    }
+    .duel-health.right i { margin-left: auto; }
+    .duel-arena {
+      position: relative;
+      height: 190px;
+      overflow: hidden;
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      background:
+        linear-gradient(180deg, rgba(79,145,205,0.75) 0 52%, transparent 52%),
+        linear-gradient(180deg, transparent 52%, #eaf6f1 52%);
+      box-shadow: inset 0 -18px 30px rgba(120,170,180,0.35);
+    }
+    .duel-snow {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, white 1.5px, transparent 2px);
+      background-size: 34px 34px;
+      opacity: 0.18;
+    }
+    .duel-fighter {
+      position: absolute;
+      bottom: 18px;
+      width: 76px;
+      height: 108px;
+      transform: translateX(-50%);
+      transition: left 130ms ease, transform 100ms ease;
+      text-align: center;
+    }
+    .duel-fighter-avatar {
+      display: block;
+      font-size: 4.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 8px 5px rgba(0,0,0,0.28));
+    }
+    .duel-fighter-name {
+      display: block;
+      overflow: hidden;
+      max-width: 90px;
+      margin: 0 auto 2px;
+      color: white;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-shadow: 0 2px 3px #000;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .duel-fighter.is-punch { transform: translateX(-50%) translateX(10px) scaleX(1.08); }
+    .duel-fighter.is-kick { transform: translateX(-50%) rotate(-8deg) scale(1.05); }
+    .duel-fighter.is-block { filter: brightness(1.35) drop-shadow(0 0 8px var(--duel-color)); }
+    .duel-controls {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .duel-controls button {
+      min-height: 52px;
+      border: 2px solid rgba(255,255,255,0.72);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.12);
+      color: white;
+      font-size: 1.15rem;
+      touch-action: manipulation;
+    }
+    .duel-controls .duel-punch { background: rgba(211,47,47,0.75); }
+    .duel-controls .duel-kick { background: rgba(230,145,20,0.75); }
+    .duel-controls .duel-block { background: rgba(40,100,180,0.75); }
+    .duel-landscape-warning { display: none; }
     .friend-join-form {
       padding-top: 16px;
       border-top: 1px solid rgba(255, 215, 0, 0.35);
@@ -614,6 +736,34 @@
       background: rgba(180, 30, 30, 0.4);
       border-color: #ff6b6b;
       color: #ffd6d6;
+    }
+
+    @media (orientation: portrait) and (max-width: 800px) {
+      .duel-landscape-warning {
+        display: block;
+        margin: 6px 0 10px;
+        padding: 8px;
+        border: 1px solid rgba(255,215,0,0.55);
+        border-radius: 12px;
+        color: var(--gold);
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 600px) {
+      body { padding: 6px 8px 25px; }
+      .phone-card {
+        max-width: 820px;
+        margin-top: 0;
+        padding: 10px 14px 18px;
+        border-width: 3px;
+      }
+      .page-title, .player-chip, .player-game-tabs { display: none; }
+      .duel-arena { height: 150px; }
+      .duel-fighter { bottom: 8px; }
+      .duel-fighter-avatar { font-size: 3.2rem; }
+      .duel-controls button { min-height: 44px; }
+      .duel-landscape-warning { display: none; }
     }
 
     @media (max-width: 380px) {

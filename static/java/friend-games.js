@@ -23,6 +23,12 @@ import {
 const SESSION_COLLECTION = "party_sessions";
 const MAX_PLAYERS = 8;
 const MAX_NORTH_POLE_DAYS = 3;
+const DUEL_CHARACTERS = [
+  { id: "santa", name: "Père Noël", emoji: "🎅", color: "#e33b3b" },
+  { id: "elf", name: "Lutin", emoji: "🧝", color: "#4caf50" },
+  { id: "penguin", name: "Pingouin", emoji: "🐧", color: "#8fc6ff" },
+  { id: "snowqueen", name: "Reine des Neiges", emoji: "👸", color: "#aabfff" }
+];
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -224,8 +230,9 @@ export function mountFriendGames({ db, container, user, isActive }) {
       const data = sessionSnapshot.data();
       if (data.status !== "waiting") throw new Error("Cette partie a déjà commencé ou est terminée.");
       const ids = Array.isArray(data.playerIds) ? data.playerIds : [];
-      if (!playerSnapshot.exists() && ids.length >= MAX_PLAYERS) {
-        throw new Error(`Le salon est complet (${MAX_PLAYERS} joueurs maximum).`);
+      const maximum = data.gameType === "duel" ? 2 : MAX_PLAYERS;
+      if (!playerSnapshot.exists() && ids.length >= maximum) {
+        throw new Error(`Le salon est complet (${maximum} joueurs maximum).`);
       }
       if (!playerSnapshot.exists()) {
         transaction.update(ref, { playerIds: [...ids, user.id] });
@@ -249,7 +256,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
       if (!snapshot.exists()) throw new Error("Le salon n’existe plus.");
       const current = snapshot.data();
       const playerIds = Array.isArray(current.playerIds) ? current.playerIds : [];
-      const minimum = current.gameType === "enquete" ? 5 : current.gameType === "imposteur" ? 3 : 2;
+      const minimum = current.gameType === "enquete" ? 5 : current.gameType === "imposteur" ? 3 : current.gameType === "duel" ? 2 : 2;
       if (current.status !== "waiting") throw new Error("Cette partie a déjà commencé.");
       if (playerIds.length < minimum) {
         throw new Error(`Il faut au moins ${minimum} joueurs pour lancer cette partie.`);
@@ -288,6 +295,22 @@ export function mountFriendGames({ db, container, user, isActive }) {
           clueGiverId,
           startedAt: Date.now(),
           deadlineAt: Date.now() + 60_000
+        });
+      } else if (current.gameType === "duel") {
+        playerIds.forEach(playerId => {
+          transaction.set(secretRef(activeCode, playerId), {
+            roundNumber: nextRound,
+            characterId: "",
+            ready: false
+          });
+        });
+        transaction.set(roundRef(activeCode), {
+          phase: "select",
+          roundNumber: nextRound,
+          fighter1: { playerId: playerIds[0], health: 100, x: 23, action: "idle" },
+          fighter2: { playerId: playerIds[1], health: 100, x: 77, action: "idle" },
+          startedAt: Date.now(),
+          winnerId: ""
         });
       } else {
         const roleIds = shuffled(playerIds);
@@ -834,6 +857,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="enquete">❄️ Créer l’Enquête au Pôle Nord</button>
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="imposteur">🕵️ Créer une partie d’Imposteur</button>
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="mot_secret">💬 Créer une partie de Mot secret</button>
+        <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="duel">🥊 Créer un duel Noël 1 contre 1</button>
       </div>
       <details class="friend-rules">
         <summary>📜 Règles de L’Enquête au Pôle Nord</summary>
@@ -870,8 +894,8 @@ export function mountFriendGames({ db, container, user, isActive }) {
 
   function renderWaitingRoom() {
     const isHost = session.hostId === user.id;
-    const gameName = session.gameType === "imposteur" ? "Imposteur" : session.gameType === "enquete" ? "L’Enquête au Pôle Nord" : "Mot secret";
-    const minPlayers = session.gameType === "enquete" ? 5 : session.gameType === "imposteur" ? 3 : 2;
+    const gameName = session.gameType === "imposteur" ? "Imposteur" : session.gameType === "enquete" ? "L’Enquête au Pôle Nord" : session.gameType === "duel" ? "Duel Noël" : "Mot secret";
+    const minPlayers = session.gameType === "enquete" ? 5 : session.gameType === "imposteur" ? 3 : session.gameType === "duel" ? 2 : 2;
     return `
       <div class="friend-room-heading">
         <div class="mode-badge">${session.gameType === "imposteur" ? "🕵️" : "💬"} ${gameName}</div>
@@ -972,6 +996,176 @@ export function mountFriendGames({ db, container, user, isActive }) {
       </div>
       ${session.hostId === user.id ? `<button type="button" class="btn-gold" data-friend-action="next-secret-round">🔄 Lancer le tour suivant</button>` : ""}
       <button type="button" class="friend-text-button" data-friend-action="exit">Quitter la partie</button>
+    `;
+  }
+
+  async function submitDuelCharacter(characterId) {
+    if (!round || !session || round.phase !== "select") return;
+    await runTransaction(db, async transaction => {
+      const roundSnapshot = await transaction.get(roundRef(activeCode));
+      transaction.set(secretRef(activeCode, user.id), {
+        roundNumber: round.roundNumber,
+        characterId,
+        ready: true
+      }, { merge: true });
+      if (roundSnapshot.exists()) {
+        const state = roundSnapshot.data();
+        const characterKey = state.fighter1?.playerId === user.id ? "fighter1Character" : "fighter2Character";
+        transaction.update(roundRef(activeCode), { [characterKey]: characterId });
+      }
+    });
+    const privateSnapshot = await getDocs(collection(db, SESSION_COLLECTION, activeCode, "private"));
+    const readyPlayers = privateSnapshot.docs
+      .map(item => item.data())
+      .filter(item => item.roundNumber === round.roundNumber && item.ready);
+    if (readyPlayers.length === 2) {
+      await updateDoc(roundRef(activeCode), { phase: "fight" });
+    }
+  }
+
+  async function submitDuelAction(action) {
+    if (!round || round.phase !== "fight") return;
+    await runTransaction(db, async transaction => {
+      const [roundSnapshot, moveSnapshot] = await Promise.all([
+        transaction.get(roundRef(activeCode)),
+        transaction.get(doc(db, SESSION_COLLECTION, activeCode, "moves", user.id))
+      ]);
+      if (!roundSnapshot.exists()) return;
+      const state = roundSnapshot.data();
+      if (state.phase !== "fight") return;
+      if (moveSnapshot.exists() && (moveSnapshot.data().cooldownUntil || 0) > Date.now()) return;
+
+      const side = state.fighter1.playerId === user.id ? "fighter1" : "fighter2";
+      const opponentSide = side === "fighter1" ? "fighter2" : "fighter1";
+      const fighter = { ...state[side] };
+      const opponent = { ...state[opponentSide] };
+      const now = Date.now();
+      let cooldown = 260;
+
+      if (action === "left") {
+        fighter.x = Math.max(12, fighter.x - 5);
+        fighter.action = "move";
+      } else if (action === "right") {
+        fighter.x = Math.min(88, fighter.x + 5);
+        fighter.action = "move";
+      } else if (action === "block") {
+        fighter.action = "block";
+        cooldown = 500;
+        fighter.blockUntil = now + 700;
+      } else if (action === "punch" || action === "kick") {
+        const range = action === "punch" ? 22 : 28;
+        const damage = action === "punch" ? 9 : 14;
+        if (Math.abs(fighter.x - opponent.x) <= range) {
+          const blocked = (opponent.blockUntil || 0) > now;
+          opponent.health = Math.max(0, opponent.health - (blocked ? Math.ceil(damage / 2) : damage));
+        }
+        fighter.action = action;
+        cooldown = action === "punch" ? 420 : 650;
+      }
+
+      const finished = opponent.health <= 0;
+      transaction.set(doc(db, SESSION_COLLECTION, activeCode, "moves", user.id), {
+        action,
+        at: now,
+        cooldownUntil: now + cooldown
+      });
+      transaction.update(roundRef(activeCode), {
+        [side]: fighter,
+        [opponentSide]: opponent,
+        phase: finished ? "finished" : "fight",
+        winnerId: finished ? user.id : "",
+        lastActionAt: now
+      });
+    });
+  }
+
+  async function rematchDuel() {
+    if (!session || session.hostId !== user.id) return;
+    await runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(roundRef(activeCode));
+      if (!snapshot.exists()) return;
+      const state = snapshot.data();
+      transaction.update(roundRef(activeCode), {
+        phase: "fight",
+        fighter1: { ...state.fighter1, health: 100, x: 23, action: "idle" },
+        fighter2: { ...state.fighter2, health: 100, x: 77, action: "idle" },
+        winnerId: ""
+      });
+    });
+  }
+
+  function renderDuelGame() {
+    if (!round || !ownSecret) return `<div class="points-toast">⏳ Préparation du duel...</div>`;
+    if (round.roundNumber !== ownSecret.roundNumber) return `<div class="points-toast">⏳ Préparation du duel...</div>`;
+
+    if (round.phase === "select") {
+      const selectedId = ownSecret.characterId || "";
+      return `
+        <div class="mode-badge">🥊 Duel Noël • Sélection</div>
+        <p class="mission-note">Choisis ton champion. La manche commence dès que les deux joueurs sont prêts.</p>
+        <div class="duel-character-grid">
+          ${DUEL_CHARACTERS.map(character => `
+            <button type="button" class="duel-character-card ${selectedId === character.id ? "selected" : ""}" data-friend-action="duel-character" data-character="${character.id}" style="--duel-color:${character.color}">
+              <span>${character.emoji}</span>
+              <strong>${character.name}</strong>
+            </button>
+          `).join("")}
+        </div>
+        ${ownSecret.ready ? `<div class="points-toast">✅ Champion prêt — en attente de l’autre joueur</div>` : ""}
+      `;
+    }
+
+    const fighter1 = round.fighter1 || {};
+    const fighter2 = round.fighter2 || {};
+    const ownSide = fighter1.playerId === user.id ? "fighter1" : "fighter2";
+    const opponentSide = ownSide === "fighter1" ? "fighter2" : "fighter1";
+    const ownFighter = round[ownSide];
+    const opponentFighter = round[opponentSide];
+    const ownMember = members.find(member => member.id === user.id);
+    const opponentMember = members.find(member => member.id === opponentFighter.playerId);
+    const ownCharacter = DUEL_CHARACTERS.find(character => character.id === ownSecret.characterId) || DUEL_CHARACTERS[0];
+    const opponentCharacterId = ownSide === "fighter1" ? round.fighter2Character : round.fighter1Character;
+    const opponentCharacter = DUEL_CHARACTERS.find(character => character.id === opponentCharacterId) || DUEL_CHARACTERS[1];
+
+    const fighterMarkup = (fighter, character, side) => `
+      <div class="duel-fighter ${fighter.action !== "idle" ? `is-${escapeHtml(fighter.action)}` : ""}" style="left:${fighter.x}%; --duel-color:${character.color}">
+        <span class="duel-fighter-name">${side === "own" ? escapeHtml(ownMember?.username || "Toi") : escapeHtml(opponentMember?.username || "Adversaire")}</span>
+        <span class="duel-fighter-avatar">${character.emoji}</span>
+      </div>
+    `;
+
+    return `
+      <div class="duel-landscape-warning">↻ Tourne ton téléphone en paysage pour mieux jouer</div>
+      <div class="mode-badge">🥊 Duel Noël • Premier KO</div>
+      <div class="duel-health-row">
+        <div class="duel-health">
+          <span>${escapeHtml(ownMember?.username || "Toi")}</span>
+          <div><i style="width:${ownFighter.health}%"></i></div>
+        </div>
+        <strong>VS</strong>
+        <div class="duel-health right">
+          <span>${escapeHtml(opponentMember?.username || "Adversaire")}</span>
+          <div><i style="width:${opponentFighter.health}%"></i></div>
+        </div>
+      </div>
+      <div class="duel-arena">
+        <div class="duel-snow"></div>
+        ${fighterMarkup(ownFighter, ownCharacter, "own")}
+        ${fighterMarkup(opponentFighter, opponentCharacter, "opponent")}
+      </div>
+      ${round.phase === "finished" ? `
+        <div class="points-toast">${round.winnerId === user.id ? "🎉 Victoire ! Tu as remporté le duel !" : "❄️ Défaite... Ton adversaire remporte la manche !"}</div>
+        ${session.hostId === user.id ? `<button type="button" class="btn-gold" data-friend-action="duel-rematch">🔄 Rejouer</button>` : ""}
+      ` : `
+        <div class="duel-controls">
+          <button type="button" data-friend-action="duel-action" data-duel-action="left">◀</button>
+          <button type="button" data-friend-action="duel-action" data-duel-action="right">▶</button>
+          <button type="button" class="duel-block" data-friend-action="duel-action" data-duel-action="block">🛡️</button>
+          <button type="button" class="duel-punch" data-friend-action="duel-action" data-duel-action="punch">👊</button>
+          <button type="button" class="duel-kick" data-friend-action="duel-action" data-duel-action="kick">🦵</button>
+        </div>
+      `}
+      <button type="button" class="friend-text-button" data-friend-action="exit">Quitter le duel</button>
     `;
   }
 
@@ -1092,6 +1286,8 @@ export function mountFriendGames({ db, container, user, isActive }) {
       container.innerHTML = `${status}${renderImposteurGame()}`;
     } else if (session.gameType === "enquete") {
       container.innerHTML = `${status}${renderNorthPoleGame()}`;
+    } else if (session.gameType === "duel") {
+      container.innerHTML = `${status}${renderDuelGame()}`;
     } else {
       container.innerHTML = `${status}${renderSecretWordGame()}`;
     }
@@ -1141,6 +1337,12 @@ export function mountFriendGames({ db, container, user, isActive }) {
         await validateGuess(guess);
       } else if (action === "next-secret-round") {
         await nextSecretRound();
+      } else if (action === "duel-character") {
+        await submitDuelCharacter(button.dataset.character);
+      } else if (action === "duel-action") {
+        await submitDuelAction(button.dataset.duelAction);
+      } else if (action === "duel-rematch") {
+        await rematchDuel();
       }
     } catch (error) {
       notifyError(error);
