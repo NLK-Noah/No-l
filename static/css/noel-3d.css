@@ -18,6 +18,20 @@ body {
     position: relative;
 }
 
+:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+html.user-reduced-motion *,
+html.user-reduced-motion *::before,
+html.user-reduced-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+}
+
 /* Guirlandes - Kept as they are festive and not "ice" */
 .guirlande {
     position: fixed;
@@ -243,5 +257,28 @@ h1 {
     }
     .scene-element {
         width: 80px !important;
+    }
+}
+
+@media (pointer: coarse) {
+    .btn-noel,
+    .btn-gold,
+    .friend-game-choice,
+    .friend-vote-button,
+    .player-game-tab,
+    .tab-btn,
+    .friend-retry-button,
+    .friend-text-button,
+    .gameboy-exit,
+    .gameboy-action-button,
+    .gameboy-dpad-up,
+    .gameboy-dpad-down,
+    .gameboy-dpad-left,
+    .gameboy-dpad-right,
+    .kart-track-card,
+    .duel-character-card,
+    .power4-column-button,
+    .game-audio-panel summary {
+        min-height: 44px;
     }
 }

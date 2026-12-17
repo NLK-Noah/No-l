@@ -1,8 +1,4 @@
 (() => {
-  const menuPages = new Set(["", "index.html", "menu.html", "jeux.html"]);
-  const currentPage = window.location.pathname.split("/").pop();
-  if (!menuPages.has(currentPage)) return;
-
   const trackKey = "festinMenuMusicTrack";
   const volumeKey = "festinMenuMusicVolume";
   const tracks = [
@@ -31,15 +27,19 @@
   let musicSource = null;
   let musicGain = null;
   let musicPlaying = false;
-  let panel;
+  let statusMessage = "";
   const mp3 = new Audio();
   mp3.loop = true;
   mp3.preload = "none";
 
   function updatePanel(message) {
-    if (!panel) return;
-    panel.querySelector("[data-menu-music-toggle]").textContent = musicPlaying ? "⏸ Pause" : "▶ Musique";
-    panel.querySelector("[data-menu-music-title]").textContent = message || tracks[trackIndex].title;
+    statusMessage = message || "";
+    window.dispatchEvent(new CustomEvent("menu-music-state", {
+      detail: {
+        playing: musicPlaying,
+        title: statusMessage || tracks[trackIndex].title
+      }
+    }));
   }
 
   function stopMusic() {
@@ -118,51 +118,39 @@
     }
   }
 
-  function initPanel() {
-    panel = document.createElement("aside");
-    panel.className = "menu-music-panel";
-    panel.setAttribute("aria-label", "Musique des menus");
-    panel.innerHTML = `
-      <button type="button" data-menu-music-toggle aria-label="Lancer ou arrêter la musique">▶ Musique</button>
-      <span data-menu-music-title></span>
-      <button type="button" data-menu-music-next aria-label="Piste suivante">⏭</button>
-      <input type="range" min="0" max="1" step="0.05" value="${volume}" data-menu-music-volume aria-label="Volume de la musique">
-    `;
-    document.body.appendChild(panel);
-    const style = document.createElement("style");
-    style.textContent = `
-      .menu-music-panel { position:fixed; left:12px; bottom:12px; z-index:9998; display:flex; align-items:center; gap:8px; max-width:calc(100vw - 24px); padding:7px 10px; border:1px solid rgba(255,215,0,.7); border-radius:999px; background:rgba(0,0,0,.78); color:#fff; font:600 12px Arial,sans-serif; backdrop-filter:blur(8px); }
-      .menu-music-panel button { border:0; border-radius:999px; padding:5px 8px; background:transparent; color:inherit; font:inherit; cursor:pointer; white-space:nowrap; }
-      .menu-music-panel button:hover { background:rgba(255,255,255,.16); }
-      .menu-music-panel span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-      .menu-music-panel input { width:76px; accent-color:#ffd700; }
-      @media(max-width:480px) { .menu-music-panel { left:8px; bottom:8px; gap:4px; padding:5px 7px; font-size:11px; } .menu-music-panel input { width:54px; } }
-    `;
-    document.head.appendChild(style);
-    panel.querySelector("[data-menu-music-toggle]").addEventListener("click", () => {
-      if (musicPlaying) {
-        stopMusic();
-        updatePanel();
-      } else {
-        void playTrack();
-      }
-    });
-    panel.querySelector("[data-menu-music-next]").addEventListener("click", () => {
-      trackIndex = (trackIndex + 1) % tracks.length;
-      localStorage.setItem(trackKey, String(trackIndex));
-      if (musicPlaying) void playTrack();
-      else updatePanel();
-    });
-    panel.querySelector("[data-menu-music-volume]").addEventListener("input", event => {
-      volume = Math.max(0, Math.min(1, Number(event.target.value)));
-      localStorage.setItem(volumeKey, String(volume));
-      mp3.volume = volume;
-      if (musicGain) musicGain.gain.value = volume;
-    });
-    updatePanel();
+  function toggle() {
+    if (musicPlaying) {
+      stopMusic();
+      updatePanel();
+      return Promise.resolve();
+    }
+    return playTrack();
   }
 
+  function nextTrack() {
+    trackIndex = (trackIndex + 1) % tracks.length;
+    localStorage.setItem(trackKey, String(trackIndex));
+    if (musicPlaying) return playTrack();
+    updatePanel();
+    return Promise.resolve();
+  }
+
+  function setVolume(value) {
+    const nextVolume = Number(value);
+    if (!Number.isFinite(nextVolume)) return;
+    volume = Math.max(0, Math.min(1, nextVolume));
+    localStorage.setItem(volumeKey, String(volume));
+    mp3.volume = volume;
+    if (musicGain) musicGain.gain.value = volume;
+  }
+
+  window.menuMusic = Object.freeze({
+    toggle,
+    nextTrack,
+    setVolume,
+    isPlaying: () => musicPlaying,
+    getVolume: () => volume,
+    getTrackTitle: () => statusMessage || tracks[trackIndex].title
+  });
   window.addEventListener("pagehide", stopMusic);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPanel, { once: true });
-  else initPanel();
 })();

@@ -726,6 +726,33 @@
       object-fit: cover;
     }
     .friend-roster-item small { margin-left: auto; color: var(--gold); }
+    .friend-offline { line-height: 1.5; }
+    .friend-retry-button {
+      min-height: 44px;
+      margin-left: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      background: rgba(255,215,0,0.16);
+      color: var(--gold);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .friend-scoreboard {
+      display: grid;
+      gap: 7px;
+      margin: 12px 0;
+      padding: 12px;
+      border: 1px solid rgba(255,215,0,0.4);
+      border-radius: 14px;
+      background: rgba(0,0,0,0.22);
+      text-align: left;
+    }
+    .friend-scoreboard > strong { color: var(--gold); }
+    .friend-scoreboard > div { display: flex; justify-content: space-between; gap: 10px; }
+    .friend-scoreboard b, .friend-series-score { color: var(--gold); }
+    .friend-series-score { margin: 8px 0; font-size: 0.82rem; font-weight: 800; }
     .power4-game {
       max-width: 470px;
       margin: 0 auto;

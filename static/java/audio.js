@@ -1,10 +1,15 @@
 (() => {
   const mutedKey = "festinGameSoundMuted";
   const volumeKey = "festinGameSoundVolume";
+  const reducedMotionKey = "festinReducedMotion";
   const defaultVolume = 0.45;
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   let context = null;
   let muted = localStorage.getItem(mutedKey) === "true";
+  const savedMotionPreference = localStorage.getItem(reducedMotionKey);
+  let reducedMotion = savedMotionPreference === null
+    ? Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+    : savedMotionPreference === "true";
   let volume = Number(localStorage.getItem(volumeKey));
   if (!Number.isFinite(volume)) volume = defaultVolume;
   volume = Math.min(1, Math.max(0, volume));
@@ -13,6 +18,7 @@
   let ambienceNodes = [];
   let ambienceIndex = 0;
   let panel = null;
+  document.documentElement.classList.toggle("user-reduced-motion", reducedMotion);
 
   function getContext() {
     if (!AudioContextClass) return null;
@@ -117,7 +123,13 @@
   function setMuted(value) {
     muted = Boolean(value);
     localStorage.setItem(mutedKey, String(muted));
-    if (panel) panel.querySelector("[data-audio-toggle]").textContent = muted ? "🔇" : "🔊";
+    if (panel) {
+      const toggle = panel.querySelector("[data-audio-toggle]");
+      if (toggle) {
+        toggle.textContent = muted ? "🔇" : "🔊";
+        toggle.setAttribute("aria-label", muted ? "Activer les effets sonores" : "Couper les effets sonores");
+      }
+    }
     if (muted) stopAmbience();
     else {
       play("tap");
@@ -134,25 +146,70 @@
     if (ambience) startAmbience();
   }
 
+  function setReducedMotion(value) {
+    reducedMotion = Boolean(value);
+    localStorage.setItem(reducedMotionKey, String(reducedMotion));
+    document.documentElement.classList.toggle("user-reduced-motion", reducedMotion);
+    const toggle = panel?.querySelector("[data-reduced-motion]");
+    if (toggle) toggle.checked = reducedMotion;
+  }
+
   function initPanel() {
-    const isGamePage = document.querySelector("#gameStage, #tvStage, .login-container, #drawPad, #soloSlalomCanvas, #calendarGrid, #podiumStage, .board-card");
-    if (!isGamePage || document.querySelector(".game-audio-panel")) return;
-    panel = document.createElement("aside");
+    if (document.querySelector(".game-audio-panel")) return;
+    const menuMusic = window.menuMusic;
+    panel = document.createElement("details");
     panel.className = "game-audio-panel";
     panel.innerHTML = `
-      <button type="button" data-audio-toggle aria-label="${muted ? "Activer" : "Couper"} le son">${muted ? "🔇" : "🔊"}</button>
-      <label><span>Son</span><input type="range" min="0" max="1" step="0.05" value="${volume}" data-audio-volume aria-label="Volume des jeux"></label>
+      <summary>⚙️ Réglages</summary>
+      <div class="game-audio-settings">
+        <div class="settings-control-row">
+          <button type="button" data-audio-toggle aria-label="${muted ? "Activer" : "Couper"} les effets sonores">${muted ? "🔇" : "🔊"}</button>
+          <label><span>Effets sonores</span><input type="range" min="0" max="1" step="0.05" value="${volume}" data-audio-volume aria-label="Volume des effets sonores"></label>
+        </div>
+        <label class="motion-setting"><input type="checkbox" data-reduced-motion ${reducedMotion ? "checked" : ""}> Réduire les animations</label>
+        ${menuMusic ? `
+          <div class="settings-music">
+            <div class="settings-music-heading">
+              <button type="button" data-menu-music-toggle>${menuMusic.isPlaying() ? "⏸ Pause" : "▶ Musique"}</button>
+              <button type="button" data-menu-music-next aria-label="Piste musicale suivante">⏭</button>
+            </div>
+            <span data-menu-music-title>${menuMusic.getTrackTitle()}</span>
+            <label><span>Musique</span><input type="range" min="0" max="1" step="0.05" value="${menuMusic.getVolume()}" data-menu-music-volume aria-label="Volume de la musique"></label>
+          </div>
+        ` : ""}
+      </div>
     `;
     document.body.appendChild(panel);
     panel.querySelector("[data-audio-toggle]").addEventListener("click", () => setMuted(!muted));
     panel.querySelector("[data-audio-volume]").addEventListener("input", event => setVolume(event.target.value));
+    panel.querySelector("[data-reduced-motion]").addEventListener("change", event => setReducedMotion(event.target.checked));
+    if (menuMusic) {
+      panel.querySelector("[data-menu-music-toggle]").addEventListener("click", () => { void menuMusic.toggle(); });
+      panel.querySelector("[data-menu-music-next]").addEventListener("click", () => { void menuMusic.nextTrack(); });
+      panel.querySelector("[data-menu-music-volume]").addEventListener("input", event => menuMusic.setVolume(event.target.value));
+      window.addEventListener("menu-music-state", event => {
+        const title = panel.querySelector("[data-menu-music-title]");
+        const toggle = panel.querySelector("[data-menu-music-toggle]");
+        if (title) title.textContent = event.detail.title;
+        if (toggle) toggle.textContent = event.detail.playing ? "⏸ Pause" : "▶ Musique";
+      });
+    }
     const style = document.createElement("style");
     style.textContent = `
-      .game-audio-panel { position:fixed; right:12px; bottom:12px; z-index:30001; display:flex; align-items:center; gap:9px; padding:7px 10px; border:1px solid rgba(255,215,0,.7); border-radius:999px; background:rgba(0,0,0,.72); color:#fff; font:600 12px Arial,sans-serif; backdrop-filter:blur(8px); }
-      .game-audio-panel button { border:0; background:transparent; color:inherit; font-size:18px; cursor:pointer; padding:1px 3px; }
-      .game-audio-panel label { display:flex; align-items:center; gap:6px; }
-      .game-audio-panel input { width:82px; accent-color:#ffd700; }
-      @media(max-width:480px) { .game-audio-panel { right:8px; bottom:8px; padding:6px 8px; } .game-audio-panel input { width:64px; } }
+      .game-audio-panel { position:fixed; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:30001; color:#fff; font:600 12px Arial,sans-serif; }
+      .game-audio-panel summary { display:flex; align-items:center; justify-content:center; min-height:44px; padding:7px 13px; border:1px solid rgba(255,215,0,.78); border-radius:999px; background:rgba(0,0,0,.8); cursor:pointer; list-style:none; backdrop-filter:blur(8px); }
+      .game-audio-panel summary::-webkit-details-marker { display:none; }
+      .game-audio-panel[open] { width:min(320px,calc(100vw - 24px)); }
+      .game-audio-settings { display:grid; gap:12px; margin-top:8px; padding:13px; border:1px solid rgba(255,215,0,.72); border-radius:18px; background:rgba(0,0,0,.88); box-shadow:0 12px 30px rgba(0,0,0,.45); backdrop-filter:blur(10px); }
+      .settings-control-row, .settings-music-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .game-audio-settings button { min-width:44px; min-height:44px; border:1px solid rgba(255,255,255,.3); border-radius:12px; background:rgba(255,255,255,.1); color:inherit; font:inherit; cursor:pointer; }
+      .game-audio-settings label { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+      .game-audio-settings input[type="range"] { width:110px; height:44px; accent-color:#ffd700; }
+      .game-audio-settings input[type="checkbox"] { width:20px; height:20px; accent-color:#ffd700; }
+      .motion-setting { justify-content:flex-start !important; min-height:44px; }
+      .settings-music { display:grid; gap:8px; padding-top:10px; border-top:1px solid rgba(255,215,0,.35); }
+      .settings-music > span { overflow:hidden; color:#ffd700; text-overflow:ellipsis; white-space:nowrap; }
+      @media(max-width:480px) { .game-audio-panel { right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); } .game-audio-panel[open] { width:min(320px,calc(100vw - 16px)); } .game-audio-settings { padding:11px; } }
     `;
     document.head.appendChild(style);
   }
@@ -244,7 +301,7 @@
     rankingObserver.observe(rankingTarget, { childList: true, subtree: true, characterData: true });
   }
 
-  const api = Object.freeze({ play, setAmbience, setMuted, setVolume, isMuted: () => muted });
+  const api = Object.freeze({ play, setAmbience, setMuted, setVolume, isMuted: () => muted, isReducedMotion: () => reducedMotion });
   window.gameSound = api;
   window.playSound = play;
 

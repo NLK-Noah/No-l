@@ -68,6 +68,14 @@ const KART_TRACKS = [
   { id: "enchanted-forest", name: "Forêt givrée", description: "Virages serrés sous les grands sapins" },
   { id: "christmas-village", name: "Village de Noël", description: "Course sinueuse entre les chalets" }
 ];
+const FRIEND_GAME_RULES = [
+  { id: "enquete", name: "Enquête au Pôle Nord", players: "5 à 8", description: "Chaque nuit, le Saboteur choisit une cible; la Voyante enquête et, à partir de 7 joueurs, le Gardien peut protéger quelqu’un. Le jour, les survivants discutent puis votent. Le rôle des joueurs éliminés est révélé; une égalité ne fait éliminer personne. Les Lutins gagnent s’ils éliminent le Saboteur. Le Saboteur gagne dès qu’il est au moins aussi nombreux que les autres survivants, ou s’il survit au 3e vote avant minuit." },
+  { id: "imposteur", name: "Imposteur", players: "3 à 8", description: "Tout le monde sauf l’Imposteur reçoit le même mot. Donnez chacun un indice puis votez pour le démasquer." },
+  { id: "mot_secret", name: "Mot secret", players: "2 à 8", description: "Un joueur fait deviner un mot sans prononcer les mots interdits. Les autres proposent leurs réponses avant la fin du chrono." },
+  { id: "duel", name: "Duel Noël", players: "exactement 2", description: "Choisissez un champion, puis déplacez-vous, bloquez et attaquez jusqu’au K.-O." },
+  { id: "kart", name: "Grinch Kart 3D", players: "2 à 8", description: "Choisissez un pilote et un circuit; utilisez les commandes tactiles pour terminer les trois tours." },
+  { id: "puissance4", name: "Puissance 4", players: "exactement 2", description: "À tour de rôle, alignez quatre jetons horizontalement, verticalement ou en diagonale." }
+];
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -102,6 +110,27 @@ function normalizeAnswer(value) {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
+}
+
+function renderFriendRules(gameType = "") {
+  const rules = gameType
+    ? FRIEND_GAME_RULES.filter(game => game.id === gameType)
+    : FRIEND_GAME_RULES;
+  const title = gameType
+    ? `Règles de ${rules[0]?.name || "ce jeu"}`
+    : "Règles et nombre de joueurs";
+  return `
+    <details class="friend-rules">
+      <summary>📜 ${escapeHtml(title)}</summary>
+      <div>
+        ${rules.map(game => `<p><strong>${escapeHtml(game.name)} (${escapeHtml(game.players)} joueurs) :</strong> ${escapeHtml(game.description)}</p>`).join("")}
+      </div>
+    </details>
+  `;
+}
+
+function getMatchWins(member, gameType) {
+  return Math.max(0, Number(member?.matchWins?.[gameType]) || 0);
 }
 
 function hasPowerFour(board, row, column, playerId) {
@@ -150,6 +179,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
   let lastNorthPoleNight = 0;
   let errorMessage = "";
   let busy = false;
+  let reconnecting = false;
   let hasRendered = false;
   let subscriptions = [];
   let countdownInterval = null;
@@ -170,6 +200,22 @@ export function mountFriendGames({ db, container, user, isActive }) {
   const guessesCollection = code => collection(db, SESSION_COLLECTION, code, "guesses");
   const roundRef = code => doc(db, SESSION_COLLECTION, code, "game", "current");
   const sessionRef = code => doc(db, SESSION_COLLECTION, code);
+
+  async function recordMatchWin(transaction, gameType, playerId) {
+    const ref = memberRef(activeCode, playerId);
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists()) throw new Error("Le joueur gagnant n’existe plus dans ce salon.");
+    const savedWins = snapshot.data().matchWins;
+    const matchWins = savedWins && typeof savedWins === "object" && !Array.isArray(savedWins)
+      ? savedWins
+      : {};
+    transaction.update(ref, {
+      matchWins: {
+        ...matchWins,
+        [gameType]: (Number(matchWins[gameType]) || 0) + 1
+      }
+    });
+  }
 
   function stopListening() {
     subscriptions.forEach(unsubscribe => unsubscribe());
@@ -206,13 +252,28 @@ export function mountFriendGames({ db, container, user, isActive }) {
   }
 
   function notifyError(error) {
+    reconnecting = false;
     errorMessage = error?.message || "Une erreur est survenue. Réessaie.";
     render();
+  }
+
+  function connectionNotice() {
+    if (!navigator.onLine) {
+      return `<div class="points-toast friend-offline" role="status">📡 Connexion perdue. Ton salon est conservé sur cet appareil et reprendra dès le retour du réseau.</div>`;
+    }
+    if (reconnecting) {
+      return `<div class="points-toast friend-offline" role="status">🔄 Reconnexion au salon en cours…</div>`;
+    }
+    if (errorMessage && activeCode) {
+      return `<div class="points-toast friend-error" role="alert">${escapeHtml(errorMessage)} <button type="button" class="friend-retry-button" data-friend-action="retry-session">Réessayer</button></div>`;
+    }
+    return errorMessage ? `<div class="points-toast friend-error" role="alert">${escapeHtml(errorMessage)}</div>` : "";
   }
 
   function listenToSession(code) {
     stopListening();
     activeCode = code;
+    reconnecting = true;
     session = null;
     members = [];
     ownSecret = null;
@@ -227,6 +288,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
     subscriptions.push(onSnapshot(sessionRef(code), snapshot => {
       if (!snapshot.exists()) {
         errorMessage = "Cette session n’existe plus.";
+        reconnecting = false;
         stopListening();
         activeCode = "";
         localStorage.removeItem("friendGameSessionCode");
@@ -234,6 +296,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
         return;
       }
       session = { id: snapshot.id, ...snapshot.data() };
+      reconnecting = false;
       startCountdown();
       render();
     }, notifyError));
@@ -288,6 +351,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
             username: user.name,
             avatar: user.avatar,
             points: 0,
+            matchWins: {},
             alive: true,
             joinedOrder: Date.now()
           });
@@ -322,6 +386,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
           username: user.name,
           avatar: user.avatar,
           points: 0,
+          matchWins: {},
           alive: true,
           joinedOrder: Date.now()
         });
@@ -1049,11 +1114,13 @@ export function mountFriendGames({ db, container, user, isActive }) {
     roleCardVisible = false;
     lastNorthPoleNight = 0;
     errorMessage = "";
+    reconnecting = false;
     localStorage.removeItem("friendGameSessionCode");
   }
 
   function renderLobby() {
     container.innerHTML = `
+      ${!navigator.onLine || errorMessage ? connectionNotice() : ""}
       <div class="mode-badge">🎲 Jeux entre amis</div>
       <p class="mission-note">Crée un salon privé ou rejoins tes amis avec leur code. De 2 à ${MAX_PLAYERS} joueurs.</p>
       <div class="friend-game-options">
@@ -1064,14 +1131,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="kart">🏎️ Créer une course 3D Grinch Kart</button>
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="puissance4">🔴🟡 Créer une partie de Puissance 4</button>
       </div>
-      <details class="friend-rules">
-        <summary>📜 Règles de L’Enquête au Pôle Nord</summary>
-        <div>
-          <p>De 5 à ${MAX_PLAYERS} joueurs. Un Saboteur élimine un joueur chaque nuit. La Voyante enquête secrètement sur une personne; à partir de 7 joueurs, un Gardien peut en protéger une.</p>
-          <p>Le jour, les joueurs encore en vie discutent et votent pour éliminer un suspect. Le rôle de la personne éliminée est révélé. Une égalité ne fait éliminer personne.</p>
-          <p>Les Lutins gagnent s’ils éliminent le Saboteur. Le Saboteur gagne dès qu’il est aussi nombreux que les autres joueurs vivants, ou s’il survit au 3e vote avant minuit. Les cartes et actions secrètes sont consultables sur chaque téléphone.</p>
-        </div>
-      </details>
+      ${renderFriendRules()}
       <form id="friendJoinForm" class="friend-join-form">
         <label for="friendJoinCode">Ou rejoindre avec un code</label>
         <input id="friendJoinCode" class="party-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Code à 6 chiffres" required>
@@ -1092,6 +1152,20 @@ export function mountFriendGames({ db, container, user, isActive }) {
               ${session.status === "playing" && session.gameType !== "enquete" ? `<small>⭐ ${member.points || 0}</small>` : ""}
             ${member.id === session.hostId ? "<small>Hôte</small>" : ""}
           </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function renderFriendScoreboard() {
+    const scoreboard = members.slice().sort((a, b) =>
+      (Number(b.points) || 0) - (Number(a.points) || 0)
+    );
+    return `
+      <div class="friend-scoreboard">
+        <strong>⭐ Points du salon</strong>
+        ${scoreboard.map((member, index) => `
+          <div><span>${index + 1}. ${escapeHtml(member.username || "Joueur")}</span><b>${Number(member.points) || 0}</b></div>
         `).join("")}
       </div>
     `;
@@ -1133,8 +1207,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
           `).join("")}
         </div>
       ` : ""}
-      ${session.gameType === "puissance4" ? `<p class="mission-note">Deux joueurs, chacun son tour : aligne quatre jetons horizontalement, verticalement ou en diagonale.</p>` : ""}
-      ${session.gameType === "enquete" ? `<details class="friend-rules"><summary>📜 Lire les règles</summary><div><p>La nuit, le Saboteur choisit une cible, la Voyante enquête et le Gardien protège (à partir de 7 joueurs).</p><p>Le jour, les survivants discutent puis votent. Le rôle de la personne éliminée est révélé; en cas d’égalité, personne ne sort.</p><p>Les Lutins gagnent en éliminant le Saboteur. Le Saboteur gagne dès qu’il est au moins aussi nombreux que les autres survivants ou s’il survit au 3e vote avant minuit.</p></div></details>` : ""}
+      ${renderFriendRules(session.gameType)}
       ${renderMembers()}
       ${session.gameType === "enquete" ? `<button type="button" class="friend-tv-button" data-friend-action="display-tv">📺 Afficher sur le Grand Écran</button>` : ""}
       ${isHost ? `<button type="button" class="btn-gold" data-friend-action="start" ${!hasEnoughPlayers || busy || !allKartCharactersChosen ? "disabled" : ""}>🚀 ${session.gameType === "kart" ? "Donner le départ" : "Lancer la partie"}</button>` : `<p class="mission-note">⏳ En attente du lancement par l’hôte…</p>`}
@@ -1247,6 +1320,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
           </div>
         `).join("") : `<p class="mission-note">Les réponses apparaîtront ici.</p>`}
       </div>
+      ${renderFriendScoreboard()}
       ${session.hostId === user.id ? `<button type="button" class="btn-gold" data-friend-action="next-secret-round">🔄 Lancer le tour suivant</button>` : ""}
       <button type="button" class="friend-text-button" data-friend-action="exit">Quitter la partie</button>
     `;
@@ -1338,6 +1412,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
       }
 
       const finished = opponent.health <= 0;
+      if (finished) await recordMatchWin(transaction, "duel", user.id);
       transaction.set(doc(db, SESSION_COLLECTION, activeCode, "moves", user.id), {
         action,
         at: now,
@@ -1373,12 +1448,16 @@ export function mountFriendGames({ db, container, user, isActive }) {
   function renderDuelGame() {
     if (!round || !ownSecret) return `<div class="points-toast">⏳ Préparation du duel...</div>`;
     if (round.roundNumber !== ownSecret.roundNumber) return `<div class="points-toast">⏳ Préparation du duel...</div>`;
+    const player1Member = members.find(member => member.id === round.fighter1?.playerId);
+    const player2Member = members.find(member => member.id === round.fighter2?.playerId);
+    const seriesScore = `${getMatchWins(player1Member, "duel")} – ${getMatchWins(player2Member, "duel")}`;
 
     if (round.phase === "select") {
       const selectedId = ownSecret.characterId || "";
       return `
         <div class="mode-badge">🥊 Duel Noël • Sélection</div>
         <p class="mission-note">Choisis ton champion. La manche commence dès que les deux joueurs sont prêts.</p>
+        <p class="friend-series-score">Victoires en série : ${escapeHtml(seriesScore)}</p>
         ${friendSceneMarkup("Arène de combat 3D de Noël")}
         <div class="duel-character-grid">
           ${DUEL_CHARACTERS.map(character => `
@@ -1424,7 +1503,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
                 </div>
               </div>
               ${friendSceneMarkup("Arène de combat 3D de Noël")}
-              ${round.phase === "finished" ? `<div class="points-toast">${round.winnerId === user.id ? "🎉 Victoire ! Tu as remporté le duel !" : "❄️ Défaite... Ton adversaire remporte la manche !"}</div>` : ""}
+              ${round.phase === "finished" ? `<div class="points-toast">${round.winnerId === user.id ? "🎉 Victoire ! Tu as remporté le duel !" : "❄️ Défaite... Ton adversaire remporte la manche !"}</div><p class="friend-series-score">Victoires en série : ${escapeHtml(seriesScore)} • PV restants : ${ownFighter.health}–${opponentFighter.health}</p>` : ""}
             </div>
           </div>
           ${round.phase === "finished" ? `
@@ -1481,6 +1560,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
       const won = hasPowerFour(board, row, column, user.id);
       const isDraw = !won && board.every(cell => cell !== null);
       const nextPlayerId = state.player1Id === user.id ? state.player2Id : state.player1Id;
+      if (won) await recordMatchWin(transaction, "puissance4", user.id);
       transaction.update(roundRef(activeCode), {
         board,
         phase: won || isDraw ? "finished" : "playing",
@@ -1570,7 +1650,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
           ].map(player => `
             <div class="power4-player ${round.phase === "playing" && round.currentPlayerId === player.id ? "is-current" : ""} ${round.phase === "finished" && round.winnerId === player.id ? "is-winner" : ""}">
               <span class="power4-token power4-token-${player.color}" aria-hidden="true"></span>
-              <span class="power4-player-copy"><strong>${escapeHtml(player.member?.username || "Joueur")}</strong><small>${player.label}${player.id === user.id ? " • toi" : ""}</small></span>
+              <span class="power4-player-copy"><strong>${escapeHtml(player.member?.username || "Joueur")}</strong><small>${player.label}${player.id === user.id ? " • toi" : ""} • ${getMatchWins(player.member, "puissance4")} victoire(s)</small></span>
             </div>
           `).join("")}
         </div>
@@ -1599,6 +1679,13 @@ export function mountFriendGames({ db, container, user, isActive }) {
     }));
   }
 
+  function kartSeriesScoreMarkup() {
+    const scores = members.map(member =>
+      `${escapeHtml(member.username || "Pilote")} : ${getMatchWins(member, "kart")}`
+    ).join(" • ");
+    return `<p class="friend-series-score kart-series-score">Victoires en série : ${scores}</p>`;
+  }
+
   function renderKartGame() {
     const winnerName = members.find(member => member.id === round.winnerId)?.username || "Un pilote";
     const kartKey = gameboyKey("kart", round.roundNumber || round.startedAt || session.trackId);
@@ -1618,6 +1705,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
               </div>
               <div class="kart-viewport" id="grinchKartViewport" aria-label="Circuit 3D enneigé"></div>
               ${round.phase === "finished" ? `<div class="points-toast kart-winner">🏆 ${escapeHtml(winnerName)} remporte la course !</div>` : ""}
+              ${round.phase === "finished" ? kartSeriesScoreMarkup() : ""}
             </div>
           </div>
           ${round.phase === "finished" && session.hostId === user.id ? `
@@ -1665,6 +1753,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
     await runTransaction(db, async transaction => {
       const snapshot = await transaction.get(roundRef(activeCode));
       if (!snapshot.exists() || snapshot.data().phase !== "race") return;
+      await recordMatchWin(transaction, "kart", user.id);
       transaction.update(roundRef(activeCode), { phase: "finished", winnerId: user.id, finishedAt: Date.now() });
     });
   }
@@ -1705,6 +1794,11 @@ export function mountFriendGames({ db, container, user, isActive }) {
           "afterbegin",
           `<div class="points-toast kart-winner">🏆 ${escapeHtml(members.find(member => member.id === round.winnerId)?.username || "Un pilote")} remporte la course !</div>`
         );
+      }
+      if (round.phase === "finished") {
+        const score = container.querySelector(".kart-series-score");
+        if (score) score.outerHTML = kartSeriesScoreMarkup();
+        else container.querySelector(".kart-winner")?.insertAdjacentHTML("afterend", kartSeriesScoreMarkup());
       }
     }
     const controls = container.querySelector(".kart-controls");
@@ -1853,7 +1947,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
   function renderSession() {
     if (!session) {
       destroyFriend3DRenderer();
-      container.innerHTML = `<div class="mode-badge">🎲 Connexion au salon ${escapeHtml(activeCode)}...</div>`;
+      container.innerHTML = `${connectionNotice()}<div class="mode-badge">🎲 Connexion au salon ${escapeHtml(activeCode)}...</div>`;
       return;
     }
     if (session.status === "closed") {
@@ -1866,7 +1960,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
       container.innerHTML = `<div class="mode-badge">🎲 Session terminée</div><p class="mission-note">L’hôte a terminé cette partie.</p><button class="btn-gold" data-friend-action="exit">Retour aux salons</button>`;
       return;
     }
-    const status = errorMessage ? `<div class="points-toast friend-error">${escapeHtml(errorMessage)}</div>` : "";
+    const status = connectionNotice();
     if (session.gameType === "kart") {
       destroyFriend3DRenderer();
       renderKartSession(status);
@@ -2041,6 +2135,10 @@ export function mountFriendGames({ db, container, user, isActive }) {
         await createSession(button.dataset.game);
       } else if (action === "start") {
         await startSession();
+      } else if (action === "retry-session") {
+        const code = activeCode || localStorage.getItem("friendGameSessionCode") || "";
+        if (!/^\d{6}$/.test(code)) throw new Error("Aucun salon à reprendre n’a été trouvé.");
+        listenToSession(code);
       } else if (action === "toggle-role-card") {
         roleCardVisible = !roleCardVisible;
       } else if (action === "display-tv") {
@@ -2150,6 +2248,16 @@ export function mountFriendGames({ db, container, user, isActive }) {
       busy = false;
       render();
     }
+  });
+
+  window.addEventListener("offline", () => {
+    reconnecting = false;
+    render();
+  });
+  window.addEventListener("online", () => {
+    const savedCode = activeCode || localStorage.getItem("friendGameSessionCode") || "";
+    if (isActive() && /^\d{6}$/.test(savedCode)) listenToSession(savedCode);
+    else render();
   });
 
   return function renderFriendGames() {
