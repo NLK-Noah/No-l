@@ -1,6 +1,6 @@
 importScripts('./firebase-messaging-sw.js');
 
-const CACHE_NAME = 'festin-hiver-v10';
+const CACHE_NAME = 'festin-hiver-v17';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -25,7 +25,14 @@ const STATIC_ASSETS = [
   './static/java/firebase-init.js',
   './static/java/party-wall-common.js',
   './static/java/party-games-data.js',
-  './static/java/friend-games.js'
+  './static/java/friend-games.js',
+  './static/java/grinch-kart-3d.js',
+  './static/java/game-world-3d.js',
+  './static/java/solo-games-3d.js',
+  './static/java/friend-games-3d.js',
+  './static/java/audio.js',
+  './static/java/menu-music.js',
+  './static/java/noel-ui.js'
 ];
 
 // Installation & mise en cache sécurisée

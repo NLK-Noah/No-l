@@ -23,11 +23,26 @@ import {
 const SESSION_COLLECTION = "party_sessions";
 const MAX_PLAYERS = 8;
 const MAX_NORTH_POLE_DAYS = 3;
+const DUEL_MIN_X = 25;
+const DUEL_MAX_X = 75;
 const DUEL_CHARACTERS = [
   { id: "santa", name: "Père Noël", emoji: "🎅", color: "#e33b3b" },
   { id: "elf", name: "Lutin", emoji: "🧝", color: "#4caf50" },
   { id: "penguin", name: "Pingouin", emoji: "🐧", color: "#8fc6ff" },
   { id: "snowqueen", name: "Reine des Neiges", emoji: "👸", color: "#aabfff" }
+];
+const KART_CHARACTERS = [
+  { id: "grinch", name: "Grinch", emoji: "👹", color: "#72c832" },
+  { id: "santa", name: "Père Noël", emoji: "🎅", color: "#e33b3b" },
+  { id: "rudolph", name: "Rudolphe", emoji: "🦌", color: "#a85d36" },
+  { id: "snowman", name: "Bonhomme de neige", emoji: "⛄", color: "#b9e8ff" },
+  { id: "elf", name: "Lutin", emoji: "🧝", color: "#4caf50" },
+  { id: "penguin", name: "Pingouin", emoji: "🐧", color: "#8fc6ff" }
+];
+const KART_TRACKS = [
+  { id: "north-pole", name: "Pôle Nord", description: "Banquise, sapins et cadeaux turbo" },
+  { id: "enchanted-forest", name: "Forêt givrée", description: "Virages serrés sous les grands sapins" },
+  { id: "christmas-village", name: "Village de Noël", description: "Course sinueuse entre les chalets" }
 ];
 
 function escapeHtml(value) {
@@ -93,6 +108,16 @@ export function mountFriendGames({ db, container, user, isActive }) {
   let hasRendered = false;
   let subscriptions = [];
   let countdownInterval = null;
+  let kartRenderer = null;
+  let kartRendererLoading = false;
+  let kartRemounting = false;
+  let kartMountCode = "";
+  let kartAmbientTrack = "";
+  let friend3DRenderer = null;
+  let friend3DRendererLoading = false;
+  let friend3DMountCode = "";
+  let friend3DGeneration = 0;
+  let dismissedGameboyKey = "";
 
   const memberRef = (code, userId) => doc(db, SESSION_COLLECTION, code, "players", userId);
   const secretRef = (code, userId) => doc(db, SESSION_COLLECTION, code, "private", userId);
@@ -104,6 +129,17 @@ export function mountFriendGames({ db, container, user, isActive }) {
   function stopListening() {
     subscriptions.forEach(unsubscribe => unsubscribe());
     subscriptions = [];
+    destroyFriend3DRenderer();
+    friend3DRendererLoading = false;
+    if (kartRenderer) {
+      kartRenderer.destroy();
+      kartRenderer = null;
+    }
+    kartRendererLoading = false;
+    kartRemounting = false;
+    kartMountCode = "";
+    if (kartAmbientTrack) window.gameSound?.setAmbience("");
+    kartAmbientTrack = "";
     if (countdownInterval) {
       clearInterval(countdownInterval);
       countdownInterval = null;
@@ -197,6 +233,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
             hostId: user.id,
             hostName: user.name,
             gameType,
+            ...(gameType === "kart" ? { trackId: KART_TRACKS[0].id } : {}),
             status: "waiting",
             playerIds: [user.id],
             roundNumber: 0,
@@ -256,14 +293,40 @@ export function mountFriendGames({ db, container, user, isActive }) {
       if (!snapshot.exists()) throw new Error("Le salon n’existe plus.");
       const current = snapshot.data();
       const playerIds = Array.isArray(current.playerIds) ? current.playerIds : [];
-      const minimum = current.gameType === "enquete" ? 5 : current.gameType === "imposteur" ? 3 : current.gameType === "duel" ? 2 : 2;
+      const minimum = current.gameType === "enquete" ? 5 : current.gameType === "imposteur" ? 3 : 2;
       if (current.status !== "waiting") throw new Error("Cette partie a déjà commencé.");
       if (playerIds.length < minimum) {
         throw new Error(`Il faut au moins ${minimum} joueurs pour lancer cette partie.`);
       }
 
       const nextRound = (current.roundNumber || 0) + 1;
-      if (current.gameType === "imposteur") {
+      if (current.gameType === "kart") {
+        if (playerIds.length > MAX_PLAYERS) throw new Error(`Le circuit accepte ${MAX_PLAYERS} pilotes maximum.`);
+        const characterSnapshots = await Promise.all(playerIds.map(playerId =>
+          transaction.get(secretRef(activeCode, playerId))
+        ));
+        if (characterSnapshots.some(snapshot => !snapshot.exists() || !snapshot.data().characterId)) {
+          throw new Error("Chaque pilote doit choisir son personnage avant le départ.");
+        }
+        playerIds.forEach((playerId, index) => {
+          transaction.set(doc(db, SESSION_COLLECTION, activeCode, "moves", playerId), {
+            characterId: characterSnapshots[index].data().characterId,
+            progress: 0,
+            lane: index % 2 === 0 ? -1.2 : 1.2,
+            speed: 0,
+            finishedAt: 0,
+            updatedAt: Date.now()
+          });
+        });
+        transaction.set(roundRef(activeCode), {
+          phase: "race",
+          roundNumber: nextRound,
+          trackId: current.trackId || KART_TRACKS[0].id,
+          laps: 3,
+          startedAt: Date.now(),
+          winnerId: ""
+        });
+      } else if (current.gameType === "imposteur") {
         const secretWord = randomItem(IMPOSTEUR_WORDS);
         const impostorId = randomItem(playerIds);
         playerIds.forEach(playerId => {
@@ -307,8 +370,8 @@ export function mountFriendGames({ db, container, user, isActive }) {
         transaction.set(roundRef(activeCode), {
           phase: "select",
           roundNumber: nextRound,
-          fighter1: { playerId: playerIds[0], health: 100, x: 23, action: "idle" },
-          fighter2: { playerId: playerIds[1], health: 100, x: 77, action: "idle" },
+          fighter1: { playerId: playerIds[0], health: 100, x: 30, action: "idle" },
+          fighter2: { playerId: playerIds[1], health: 100, x: 70, action: "idle" },
           startedAt: Date.now(),
           winnerId: ""
         });
@@ -339,6 +402,64 @@ export function mountFriendGames({ db, container, user, isActive }) {
       }
       transaction.update(ref, { status: "playing", roundNumber: nextRound });
     });
+  }
+
+  async function chooseKartCharacter(characterId) {
+    if (!KART_CHARACTERS.some(character => character.id === characterId)) {
+      throw new Error("Ce personnage n’existe pas.");
+    }
+    await Promise.all([
+      setDoc(secretRef(activeCode, user.id), { characterId }, { merge: true }),
+      updateDoc(memberRef(activeCode, user.id), { characterChosen: true, selectedCharacter: characterId })
+    ]);
+  }
+
+  async function chooseKartTrack(trackId) {
+    if (session?.hostId !== user.id) throw new Error("Seul l’hôte peut choisir le circuit.");
+    if (!KART_TRACKS.some(track => track.id === trackId)) throw new Error("Ce circuit n’existe pas.");
+    await updateDoc(sessionRef(activeCode), { trackId });
+  }
+
+  async function rematchKart() {
+    if (session?.hostId !== user.id) throw new Error("Seul l’hôte peut relancer la course.");
+    kartRemounting = true;
+    try {
+      await runTransaction(db, async transaction => {
+        const currentRoundRef = roundRef(activeCode);
+        const roundSnapshot = await transaction.get(currentRoundRef);
+        if (!roundSnapshot.exists() || roundSnapshot.data().phase !== "finished") {
+          throw new Error("La course n’est pas encore terminée.");
+        }
+        const playerIds = Array.isArray(session.playerIds) ? session.playerIds : [];
+        const playerRefs = playerIds.map(playerId => doc(db, SESSION_COLLECTION, activeCode, "moves", playerId));
+        const playerSnapshots = await Promise.all(playerRefs.map(ref => transaction.get(ref)));
+        const nextRound = (roundSnapshot.data().roundNumber || 0) + 1;
+        playerRefs.forEach((ref, index) => {
+          const currentMove = playerSnapshots[index].data() || {};
+          transaction.set(ref, {
+            ...currentMove,
+            progress: 0,
+            lane: index % 2 === 0 ? -1.2 : 1.2,
+            speed: 0,
+            finishedAt: 0,
+            updatedAt: Date.now()
+          });
+        });
+        transaction.update(currentRoundRef, {
+          phase: "race",
+          roundNumber: nextRound,
+          trackId: session.trackId || KART_TRACKS[0].id,
+          startedAt: Date.now(),
+          winnerId: ""
+        });
+      });
+      if (kartRenderer) kartRenderer.destroy();
+      kartRenderer = null;
+      kartMountCode = "";
+      errorMessage = "";
+    } finally {
+      kartRemounting = false;
+    }
   }
 
   async function nextImposteurRound() {
@@ -858,6 +979,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="imposteur">🕵️ Créer une partie d’Imposteur</button>
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="mot_secret">💬 Créer une partie de Mot secret</button>
         <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="duel">🥊 Créer un duel Noël 1 contre 1</button>
+        <button type="button" class="btn-gold friend-game-choice" data-friend-action="create" data-game="kart">🏎️ Créer une course 3D Grinch Kart</button>
       </div>
       <details class="friend-rules">
         <summary>📜 Règles de L’Enquête au Pôle Nord</summary>
@@ -894,21 +1016,58 @@ export function mountFriendGames({ db, container, user, isActive }) {
 
   function renderWaitingRoom() {
     const isHost = session.hostId === user.id;
-    const gameName = session.gameType === "imposteur" ? "Imposteur" : session.gameType === "enquete" ? "L’Enquête au Pôle Nord" : session.gameType === "duel" ? "Duel Noël" : "Mot secret";
+    const gameName = session.gameType === "imposteur" ? "Imposteur" : session.gameType === "enquete" ? "L’Enquête au Pôle Nord" : session.gameType === "duel" ? "Duel Noël" : session.gameType === "kart" ? "Grinch Kart 3D" : "Mot secret";
     const minPlayers = session.gameType === "enquete" ? 5 : session.gameType === "imposteur" ? 3 : session.gameType === "duel" ? 2 : 2;
+    const selectedKart = ownSecret?.characterId || "";
+    const allKartCharactersChosen = session.gameType !== "kart" || members.every(member => member.characterChosen === true);
     return `
       <div class="friend-room-heading">
-        <div class="mode-badge">${session.gameType === "imposteur" ? "🕵️" : "💬"} ${gameName}</div>
+        <div class="mode-badge">${session.gameType === "imposteur" ? "🕵️" : session.gameType === "kart" ? "🏎️" : "💬"} ${gameName}</div>
         <p class="mission-note">Partage ce code avec les joueurs que tu veux inviter.</p>
         <button type="button" class="friend-room-code" data-friend-action="copy-code" aria-label="Copier le code ${escapeHtml(activeCode)}">${escapeHtml(activeCode)} <span>📋</span></button>
-        <small>${members.length}/${MAX_PLAYERS} joueurs • minimum ${minPlayers}</small>
+        <small>${members.length}/${session.gameType === "duel" ? 2 : MAX_PLAYERS} joueurs • minimum ${minPlayers}</small>
       </div>
+      ${session.gameType === "kart" ? `
+        <p class="mission-note">Choisis ton pilote et un circuit complet de 3 tours !</p>
+        <div class="kart-character-grid">
+          ${KART_CHARACTERS.map(character => `
+            <button type="button" class="kart-character-card ${selectedKart === character.id ? "selected" : ""}" data-friend-action="kart-character" data-character="${character.id}" style="--kart-color:${character.color}">
+              <span>${character.emoji}</span><strong>${character.name}</strong>
+            </button>
+          `).join("")}
+        </div>
+        <p class="mission-note">${isHost ? "Choisis le circuit :" : `Circuit choisi : ${escapeHtml(KART_TRACKS.find(track => track.id === session.trackId)?.name || KART_TRACKS[0].name)}`}</p>
+        <div class="kart-track-grid">
+          ${KART_TRACKS.map(track => isHost ? `
+            <button type="button" class="kart-track-card ${session.trackId === track.id ? "selected" : ""}" data-friend-action="kart-track" data-track="${track.id}">
+              <strong>${track.name}</strong><small>${track.description}</small>
+            </button>
+          ` : `
+            <div class="kart-track-card ${session.trackId === track.id ? "selected" : ""}">
+              <strong>${track.name}</strong><small>${track.description}</small>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
       ${session.gameType === "enquete" ? `<details class="friend-rules"><summary>📜 Lire les règles</summary><div><p>La nuit, le Saboteur choisit une cible, la Voyante enquête et le Gardien protège (à partir de 7 joueurs).</p><p>Le jour, les survivants discutent puis votent. Le rôle de la personne éliminée est révélé; en cas d’égalité, personne ne sort.</p><p>Les Lutins gagnent en éliminant le Saboteur. Le Saboteur gagne dès qu’il est au moins aussi nombreux que les autres survivants ou s’il survit au 3e vote avant minuit.</p></div></details>` : ""}
       ${renderMembers()}
       ${session.gameType === "enquete" ? `<button type="button" class="friend-tv-button" data-friend-action="display-tv">📺 Afficher sur le Grand Écran</button>` : ""}
-      ${isHost ? `<button type="button" class="btn-gold" data-friend-action="start" ${members.length < minPlayers || busy ? "disabled" : ""}>🚀 Lancer la partie</button>` : `<p class="mission-note">⏳ En attente du lancement par l’hôte…</p>`}
+      ${isHost ? `<button type="button" class="btn-gold" data-friend-action="start" ${members.length < minPlayers || busy || !allKartCharactersChosen ? "disabled" : ""}>🚀 ${session.gameType === "kart" ? "Donner le départ" : "Lancer la partie"}</button>` : `<p class="mission-note">⏳ En attente du lancement par l’hôte…</p>`}
+      ${session.gameType === "kart" && !allKartCharactersChosen ? `<p class="mission-note">⏳ Chaque pilote doit choisir son personnage pour démarrer.</p>` : ""}
       <button type="button" class="friend-text-button" data-friend-action="exit">Quitter le salon</button>
     `;
+  }
+
+  function friendSceneMarkup(label) {
+    return `<div data-friend-3d role="img" aria-label="${escapeHtml(label)}" style="position:relative;width:100%;height:clamp(220px,38vw,340px);min-height:220px;margin:12px 0 18px;overflow:hidden;border:1px solid rgba(200,225,255,.3);border-radius:18px;background:linear-gradient(180deg,#07172d,#b7dff5);box-shadow:0 12px 32px rgba(0,0,0,.28);touch-action:none"></div>`;
+  }
+
+  function gameboyKey(gameType, roundNumber) {
+    return `${activeCode}:${gameType}:${roundNumber}`;
+  }
+
+  function gameboyFullscreenClass(key, active) {
+    return active && dismissedGameboyKey !== key ? "gameboy-fullscreen" : "";
   }
 
   function renderImposteurGame() {
@@ -951,6 +1110,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
 
     return `
       <div class="mode-badge">🕵️ Imposteur • Manche ${round.roundNumber}</div>
+      ${friendSceneMarkup("Scène 3D d’enquête avec les joueurs du salon")}
       <div class="friend-private-card">${escapeHtml(roleLabel)}</div>
       <p class="mission-note">${round.phase === "clues" ? "Chacun donne un indice. L’imposteur doit se fondre dans le groupe." : round.phase === "vote" ? "Qui n’a pas reçu le mot ?" : "Voici la révélation de la manche."}</p>
       ${phaseHtml}
@@ -983,6 +1143,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
 
     return `
       <div class="mode-badge">💬 Mot secret • Manche ${round.roundNumber}</div>
+      ${friendSceneMarkup("Scène 3D de jeu de devinettes avec les joueurs du salon")}
       <div class="points-toast">⏱️ Temps restant : <strong id="friendTimer">${timeLeft}</strong> s</div>
       ${prompt}
       <div class="friend-guesses">
@@ -1025,7 +1186,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
 
   async function submitDuelAction(action) {
     if (!round || round.phase !== "fight") return;
-    await runTransaction(db, async transaction => {
+    const landedHit = await runTransaction(db, async transaction => {
       const [roundSnapshot, moveSnapshot] = await Promise.all([
         transaction.get(roundRef(activeCode)),
         transaction.get(doc(db, SESSION_COLLECTION, activeCode, "moves", user.id))
@@ -1041,23 +1202,44 @@ export function mountFriendGames({ db, container, user, isActive }) {
       const opponent = { ...state[opponentSide] };
       const now = Date.now();
       let cooldown = 260;
+      let landed = false;
+      const minimumSeparation = 9;
+      const currentX = Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, Number(fighter.x) || (side === "fighter1" ? 30 : 70)));
+      const opponentX = Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, Number(opponent.x) || (side === "fighter1" ? 70 : 30)));
+      fighter.x = currentX;
+      opponent.x = opponentX;
 
       if (action === "left") {
-        fighter.x = Math.max(12, fighter.x - 5);
+        const nextX = currentX - 5;
+        fighter.x = side === "fighter1"
+          ? Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, Math.min(nextX, opponentX - minimumSeparation)))
+          : Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, Math.max(nextX, opponentX + minimumSeparation)));
         fighter.action = "move";
       } else if (action === "right") {
-        fighter.x = Math.min(88, fighter.x + 5);
+        const nextX = currentX + 5;
+        fighter.x = side === "fighter2"
+          ? Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, Math.max(nextX, opponentX + minimumSeparation)))
+          : Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, Math.min(nextX, opponentX - minimumSeparation)));
         fighter.action = "move";
       } else if (action === "block") {
         fighter.action = "block";
         cooldown = 500;
         fighter.blockUntil = now + 700;
       } else if (action === "punch" || action === "kick") {
-        const range = action === "punch" ? 22 : 28;
+        const range = action === "punch" ? 13 : 16;
         const damage = action === "punch" ? 9 : 14;
-        if (Math.abs(fighter.x - opponent.x) <= range) {
+        const attackDirection = side === "fighter1" ? 1 : -1;
+        const distance = opponentX - currentX;
+        if (distance * attackDirection > 0 && Math.abs(distance) <= range) {
+          landed = true;
           const blocked = (opponent.blockUntil || 0) > now;
           opponent.health = Math.max(0, opponent.health - (blocked ? Math.ceil(damage / 2) : damage));
+          const knockback = blocked ? 2 : action === "kick" ? 6 : 4;
+          opponent.x = Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, opponentX + attackDirection * knockback));
+          opponent.x = side === "fighter1"
+            ? Math.max(opponent.x, currentX + minimumSeparation)
+            : Math.min(opponent.x, currentX - minimumSeparation);
+          opponent.x = Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, opponent.x));
         }
         fighter.action = action;
         cooldown = action === "punch" ? 420 : 650;
@@ -1076,7 +1258,9 @@ export function mountFriendGames({ db, container, user, isActive }) {
         winnerId: finished ? user.id : "",
         lastActionAt: now
       });
+      return landed;
     });
+    if (landedHit) window.gameSound?.play("hit");
   }
 
   async function rematchDuel() {
@@ -1087,8 +1271,8 @@ export function mountFriendGames({ db, container, user, isActive }) {
       const state = snapshot.data();
       transaction.update(roundRef(activeCode), {
         phase: "fight",
-        fighter1: { ...state.fighter1, health: 100, x: 23, action: "idle" },
-        fighter2: { ...state.fighter2, health: 100, x: 77, action: "idle" },
+        fighter1: { ...state.fighter1, health: 100, x: 30, action: "idle" },
+        fighter2: { ...state.fighter2, health: 100, x: 70, action: "idle" },
         winnerId: ""
       });
     });
@@ -1103,6 +1287,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
       return `
         <div class="mode-badge">🥊 Duel Noël • Sélection</div>
         <p class="mission-note">Choisis ton champion. La manche commence dès que les deux joueurs sont prêts.</p>
+        ${friendSceneMarkup("Arène de combat 3D de Noël")}
         <div class="duel-character-grid">
           ${DUEL_CHARACTERS.map(character => `
             <button type="button" class="duel-character-card ${selectedId === character.id ? "selected" : ""}" data-friend-action="duel-character" data-character="${character.id}" style="--duel-color:${character.color}">
@@ -1123,50 +1308,214 @@ export function mountFriendGames({ db, container, user, isActive }) {
     const opponentFighter = round[opponentSide];
     const ownMember = members.find(member => member.id === user.id);
     const opponentMember = members.find(member => member.id === opponentFighter.playerId);
-    const ownCharacter = DUEL_CHARACTERS.find(character => character.id === ownSecret.characterId) || DUEL_CHARACTERS[0];
-    const opponentCharacterId = ownSide === "fighter1" ? round.fighter2Character : round.fighter1Character;
-    const opponentCharacter = DUEL_CHARACTERS.find(character => character.id === opponentCharacterId) || DUEL_CHARACTERS[1];
 
-    const fighterMarkup = (fighter, character, side) => `
-      <div class="duel-fighter ${fighter.action !== "idle" ? `is-${escapeHtml(fighter.action)}` : ""}" style="left:${fighter.x}%; --duel-color:${character.color}">
-        <span class="duel-fighter-name">${side === "own" ? escapeHtml(ownMember?.username || "Toi") : escapeHtml(opponentMember?.username || "Adversaire")}</span>
-        <span class="duel-fighter-avatar">${character.emoji}</span>
-      </div>
-    `;
-
+    const duelKey = gameboyKey("duel", round.roundNumber);
+    const duelActive = round.phase === "fight" || round.phase === "finished";
     return `
-      <div class="duel-landscape-warning">↻ Tourne ton téléphone en paysage pour mieux jouer</div>
-      <div class="mode-badge">🥊 Duel Noël • Premier KO</div>
-      <div class="duel-health-row">
-        <div class="duel-health">
-          <span>${escapeHtml(ownMember?.username || "Toi")}</span>
-          <div><i style="width:${ownFighter.health}%"></i></div>
-        </div>
-        <strong>VS</strong>
-        <div class="duel-health right">
-          <span>${escapeHtml(opponentMember?.username || "Adversaire")}</span>
-          <div><i style="width:${opponentFighter.health}%"></i></div>
+      <div class="gameboy-shell gameboy-duel ${gameboyFullscreenClass(duelKey, duelActive)} ${round.phase === "finished" ? "gameboy-finished" : ""}" data-gameboy-shell data-gameboy-key="${escapeHtml(duelKey)}">
+        <div class="gameboy-device">
+          <button type="button" class="gameboy-exit" data-gameboy-exit aria-label="Quitter le plein écran">✕ EXIT</button>
+          <div class="gameboy-brand">NOËL BOY <span>DUEL</span></div>
+          <div class="gameboy-screen-frame">
+            <div class="gameboy-screen-window">
+              <div class="gameboy-screen-label">DUEL • PREMIER KO</div>
+              <div class="duel-landscape-warning">↻ Tourne ton téléphone en paysage pour mieux jouer</div>
+              <div class="duel-health-row">
+                <div class="duel-health">
+                  <span>${escapeHtml(ownMember?.username || "Toi")}</span>
+                  <div><i style="width:${ownFighter.health}%"></i></div>
+                </div>
+                <strong>VS</strong>
+                <div class="duel-health right">
+                  <span>${escapeHtml(opponentMember?.username || "Adversaire")}</span>
+                  <div><i style="width:${opponentFighter.health}%"></i></div>
+                </div>
+              </div>
+              ${friendSceneMarkup("Arène de combat 3D de Noël")}
+              ${round.phase === "finished" ? `<div class="points-toast">${round.winnerId === user.id ? "🎉 Victoire ! Tu as remporté le duel !" : "❄️ Défaite... Ton adversaire remporte la manche !"}</div>` : ""}
+            </div>
+          </div>
+          ${round.phase === "finished" ? `
+            ${session.hostId === user.id ? `<button type="button" class="btn-gold" data-friend-action="duel-rematch">🔄 Rejouer</button>` : ""}
+          ` : `
+            <div class="gameboy-controls" aria-label="Commandes du duel">
+              <div class="gameboy-dpad">
+                <button type="button" class="gameboy-dpad-up" data-friend-action="duel-action" data-duel-action="block" aria-label="Bloquer">▲</button>
+                <button type="button" class="gameboy-dpad-left" data-friend-action="duel-action" data-duel-action="left" aria-label="Aller à gauche">◀</button>
+                <span class="gameboy-dpad-center" aria-hidden="true"></span>
+                <button type="button" class="gameboy-dpad-right" data-friend-action="duel-action" data-duel-action="right" aria-label="Aller à droite">▶</button>
+                <button type="button" class="gameboy-dpad-down" data-friend-action="duel-action" data-duel-action="block" aria-label="Bloquer">▼</button>
+              </div>
+              <div class="gameboy-action-buttons">
+                <button type="button" class="gameboy-action-button" data-friend-action="duel-action" data-duel-action="kick" aria-label="Coup de pied">B</button>
+                <button type="button" class="gameboy-action-button" data-friend-action="duel-action" data-duel-action="punch" aria-label="Coup de poing">A</button>
+              </div>
+            </div>
+            <div class="gameboy-mini-controls" aria-hidden="true"><span>SELECT</span><span>START</span></div>
+          `}
+          <button type="button" class="friend-text-button" data-friend-action="exit">Quitter le duel</button>
         </div>
       </div>
-      <div class="duel-arena">
-        <div class="duel-snow"></div>
-        ${fighterMarkup(ownFighter, ownCharacter, "own")}
-        ${fighterMarkup(opponentFighter, opponentCharacter, "opponent")}
-      </div>
-      ${round.phase === "finished" ? `
-        <div class="points-toast">${round.winnerId === user.id ? "🎉 Victoire ! Tu as remporté le duel !" : "❄️ Défaite... Ton adversaire remporte la manche !"}</div>
-        ${session.hostId === user.id ? `<button type="button" class="btn-gold" data-friend-action="duel-rematch">🔄 Rejouer</button>` : ""}
-      ` : `
-        <div class="duel-controls">
-          <button type="button" data-friend-action="duel-action" data-duel-action="left">◀</button>
-          <button type="button" data-friend-action="duel-action" data-duel-action="right">▶</button>
-          <button type="button" class="duel-block" data-friend-action="duel-action" data-duel-action="block">🛡️</button>
-          <button type="button" class="duel-punch" data-friend-action="duel-action" data-duel-action="punch">👊</button>
-          <button type="button" class="duel-kick" data-friend-action="duel-action" data-duel-action="kick">🦵</button>
-        </div>
-      `}
-      <button type="button" class="friend-text-button" data-friend-action="exit">Quitter le duel</button>
     `;
+  }
+
+  function kartPlayers() {
+    return moves.map(move => ({
+      id: move.id,
+      name: members.find(member => member.id === move.id)?.username || "Pilote",
+      characterId: move.characterId || "grinch",
+      progress: move.progress || 0,
+      lane: move.lane || 0
+    }));
+  }
+
+  function renderKartGame() {
+    const winnerName = members.find(member => member.id === round.winnerId)?.username || "Un pilote";
+    const kartKey = gameboyKey("kart", round.roundNumber || round.startedAt || session.trackId);
+    const kartActive = round.phase === "race" || round.phase === "finished";
+    return `
+      <div class="gameboy-shell gameboy-kart ${gameboyFullscreenClass(kartKey, kartActive)} ${round.phase === "finished" ? "gameboy-finished" : ""}" data-gameboy-shell data-gameboy-key="${escapeHtml(kartKey)}">
+        <div class="gameboy-device grinch-kart-game">
+          <button type="button" class="gameboy-exit" data-gameboy-exit aria-label="Quitter le plein écran">✕ EXIT</button>
+          <div class="gameboy-brand">NOËL BOY <span>KART</span></div>
+          <div class="gameboy-screen-frame">
+            <div class="gameboy-screen-window">
+              <div class="gameboy-screen-label">GRINCH KART • 3D</div>
+              <div class="points-toast friend-error" data-kart-error ${errorMessage ? "" : "hidden"}>${escapeHtml(errorMessage)}</div>
+              <div class="kart-hud">
+                <strong data-kart-hud>Prépare-toi sur la ligne de départ...</strong>
+                <div class="kart-standings" data-kart-standings></div>
+              </div>
+              <div class="kart-viewport" id="grinchKartViewport" aria-label="Circuit 3D enneigé"></div>
+              ${round.phase === "finished" ? `<div class="points-toast kart-winner">🏆 ${escapeHtml(winnerName)} remporte la course !</div>` : ""}
+            </div>
+          </div>
+          ${round.phase === "finished" && session.hostId === user.id ? `
+            <p class="mission-note">Choisis le prochain circuit :</p>
+            <div class="kart-track-grid">
+              ${KART_TRACKS.map(track => `
+                <button type="button" class="kart-track-card ${session.trackId === track.id ? "selected" : ""}" data-friend-action="kart-track" data-track="${track.id}">
+                  <strong>${track.name}</strong><small>${track.description}</small>
+                </button>
+              `).join("")}
+            </div>
+            <button type="button" class="btn-gold" data-friend-action="kart-rematch">🏁 Rejouer sur ce circuit</button>
+          ` : ""}
+          <div class="gameboy-controls kart-controls" aria-label="Commandes de conduite">
+            <div class="gameboy-dpad">
+              <button type="button" class="gameboy-dpad-up kart-accelerate" data-kart-input="accelerate" aria-label="Accélérer">▲</button>
+              <button type="button" class="gameboy-dpad-left" data-kart-input="left" aria-label="Tourner à gauche">◀</button>
+              <span class="gameboy-dpad-center" aria-hidden="true"></span>
+              <button type="button" class="gameboy-dpad-right" data-kart-input="right" aria-label="Tourner à droite">▶</button>
+              <button type="button" class="gameboy-dpad-down" data-kart-input="brake" aria-label="Freiner">▼</button>
+            </div>
+            <div class="gameboy-action-buttons">
+              <button type="button" class="gameboy-action-button kart-boost" data-kart-input="boost" aria-label="Activer le turbo">A</button>
+              <button type="button" class="gameboy-action-button" data-kart-input="brake" aria-label="Freiner">B</button>
+            </div>
+          </div>
+          <div class="gameboy-mini-controls" aria-hidden="true"><span>SELECT</span><span>START</span></div>
+          <p class="mission-note kart-help">Clavier : flèches ou WASD · Espace : turbo cadeau</p>
+          <button type="button" class="friend-text-button" data-friend-action="exit">Quitter la course</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function saveKartProgress(state) {
+    if (!activeCode || !session || session.gameType !== "kart" || round?.phase !== "race") return;
+    await updateDoc(doc(db, SESSION_COLLECTION, activeCode, "moves", user.id), {
+      progress: state.progress,
+      lane: state.lane,
+      speed: state.speed,
+      updatedAt: Date.now(),
+      ...(state.finished ? { finishedAt: Date.now() } : {})
+    });
+    if (!state.finished) return;
+    await runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(roundRef(activeCode));
+      if (!snapshot.exists() || snapshot.data().phase !== "race") return;
+      transaction.update(roundRef(activeCode), { phase: "finished", winnerId: user.id, finishedAt: Date.now() });
+    });
+  }
+
+  async function renderKartSession(status) {
+    if (kartRemounting) return;
+    if (session.status === "waiting") {
+      if (kartAmbientTrack) window.gameSound?.setAmbience("");
+      kartAmbientTrack = "";
+      if (kartRenderer) kartRenderer.destroy();
+      kartRenderer = null;
+      kartMountCode = "";
+      container.innerHTML = `${status}${renderWaitingRoom()}`;
+      return;
+    }
+
+    if (!round || !["race", "finished"].includes(round.phase)) {
+      container.innerHTML = `${status}<div class="mode-badge">🏎️ Préparation du circuit...</div>`;
+      return;
+    }
+    const activeTrack = round.trackId || session.trackId || KART_TRACKS[0].id;
+    const nextAmbience = round.phase === "race" ? activeTrack : "";
+    if (kartAmbientTrack !== nextAmbience) {
+      kartAmbientTrack = nextAmbience;
+      window.gameSound?.setAmbience(nextAmbience);
+    }
+
+    const hasViewport = container.querySelector("#grinchKartViewport");
+    if (kartMountCode !== activeCode || !hasViewport) {
+      if (kartRenderer) kartRenderer.destroy();
+      kartRenderer = null;
+      kartMountCode = activeCode;
+      container.innerHTML = `${status}${renderKartGame()}`;
+    } else {
+      const winner = container.querySelector(".kart-winner");
+      if (round.phase === "finished" && !winner) {
+        container.querySelector(".grinch-kart-game")?.insertAdjacentHTML(
+          "afterbegin",
+          `<div class="points-toast kart-winner">🏆 ${escapeHtml(members.find(member => member.id === round.winnerId)?.username || "Un pilote")} remporte la course !</div>`
+        );
+      }
+    }
+    const controls = container.querySelector(".kart-controls");
+    const help = container.querySelector(".kart-help");
+    if (controls) controls.hidden = round.phase === "finished";
+    if (help) help.hidden = round.phase === "finished";
+
+    if (kartRenderer) {
+      const errorNotice = container.querySelector("[data-kart-error]");
+      if (errorNotice) {
+        errorNotice.textContent = errorMessage;
+        errorNotice.hidden = !errorMessage;
+      }
+      kartRenderer.update(kartPlayers());
+      kartRenderer.setFinished(round.phase === "finished");
+      return;
+    }
+    if (kartRendererLoading) return;
+
+    kartRendererLoading = true;
+    const mountCode = activeCode;
+    try {
+      const { mountGrinchKart } = await import("./grinch-kart-3d.js");
+      if (activeCode !== mountCode || !isActive() || !container.querySelector("#grinchKartViewport")) return;
+      kartRenderer = await mountGrinchKart(container.querySelector("#grinchKartViewport"), {
+        players: kartPlayers(),
+        localPlayerId: user.id,
+        laps: round.laps || 3,
+        trackId: activeTrack,
+        onProgress: state => saveKartProgress(state).catch(notifyError)
+      });
+      if (round.phase === "finished") kartRenderer.setFinished(true);
+    } catch (error) {
+      if (activeCode === mountCode) {
+        const viewport = container.querySelector("#grinchKartViewport");
+        if (viewport) viewport.innerHTML = `<p class="points-toast friend-error">Le circuit 3D ne peut pas se charger : ${escapeHtml(error.message || "vérifie ta connexion.")}</p>`;
+      }
+      notifyError(error);
+    } finally {
+      kartRendererLoading = false;
+    }
   }
 
   function renderNorthPoleGame() {
@@ -1251,6 +1600,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
 
     return `
       <div class="mode-badge">❄️ L’Enquête au Pôle Nord • ${aliveMembers.length} survivants</div>
+      ${friendSceneMarkup("Village enneigé en 3D avec les joueurs encore en jeu")}
       <div class="friend-role-card ${roleCardVisible ? "is-revealed" : ""}">
         ${roleCardVisible
           ? `<span class="friend-role-emoji">${ownSecret.role === "saboteur" ? "🦹" : ownSecret.role === "voyante" ? "🔮" : ownSecret.role === "gardien" ? "🛡️" : "🧝"}</span><strong>${escapeHtml(roleName)}</strong><small>${escapeHtml(NORTH_POLE_ROLE_DESCRIPTIONS[ownSecret.role] || "")}</small>`
@@ -1272,32 +1622,180 @@ export function mountFriendGames({ db, container, user, isActive }) {
 
   function renderSession() {
     if (!session) {
+      destroyFriend3DRenderer();
       container.innerHTML = `<div class="mode-badge">🎲 Connexion au salon ${escapeHtml(activeCode)}...</div>`;
       return;
     }
     if (session.status === "closed") {
+      destroyFriend3DRenderer();
+      if (kartRenderer) kartRenderer.destroy();
+      kartRenderer = null;
+      kartMountCode = "";
+      if (kartAmbientTrack) window.gameSound?.setAmbience("");
+      kartAmbientTrack = "";
       container.innerHTML = `<div class="mode-badge">🎲 Session terminée</div><p class="mission-note">L’hôte a terminé cette partie.</p><button class="btn-gold" data-friend-action="exit">Retour aux salons</button>`;
       return;
     }
     const status = errorMessage ? `<div class="points-toast friend-error">${escapeHtml(errorMessage)}</div>` : "";
-    if (session.status === "waiting") {
+    if (session.gameType === "kart") {
+      destroyFriend3DRenderer();
+      renderKartSession(status);
+    } else if (session.status === "waiting") {
+      destroyFriend3DRenderer();
       container.innerHTML = `${status}${renderWaitingRoom()}`;
     } else if (session.gameType === "imposteur") {
       container.innerHTML = `${status}${renderImposteurGame()}`;
+      syncFriend3DScene();
     } else if (session.gameType === "enquete") {
       container.innerHTML = `${status}${renderNorthPoleGame()}`;
+      syncFriend3DScene();
     } else if (session.gameType === "duel") {
       container.innerHTML = `${status}${renderDuelGame()}`;
+      syncFriend3DScene();
     } else {
       container.innerHTML = `${status}${renderSecretWordGame()}`;
+      syncFriend3DScene();
+    }
+  }
+
+  function destroyFriend3DRenderer() {
+    friend3DGeneration++;
+    friend3DRendererLoading = false;
+    if (friend3DRenderer) {
+      friend3DRenderer.destroy();
+      friend3DRenderer = null;
+    }
+    friend3DMountCode = "";
+  }
+
+  function friend3DState() {
+    const publicMembers = members.map(member => ({
+      id: member.id,
+      name: member.username || "Joueur",
+      alive: member.alive !== false
+    }));
+    const currentMoves = moves.filter(move => move.roundNumber === round?.roundNumber);
+    if (session.gameType === "enquete") {
+      return {
+        gameType: session.gameType,
+        phase: round?.phase || "night",
+        roundNumber: round?.nightNumber || round?.dayNumber || 0,
+        members: publicMembers,
+        actionCount: moves.filter(move =>
+          move.nightNumber === round?.nightNumber && move.nightAction &&
+          publicMembers.some(member => member.id === move.id && member.alive)
+        ).length,
+        expectedActions: round?.expectedActions || 0,
+        voteCount: moves.filter(move =>
+          move.voteDay === round?.dayNumber && move.voteTargetId &&
+          publicMembers.some(member => member.id === move.id && member.alive)
+        ).length,
+        revealedRoles: round?.phase === "finished" ? round.revealRoles || [] : [],
+        eliminatedId: round?.lastNightResult?.eliminatedId || round?.lastDayResult?.eliminatedId || "",
+        eliminatedRole: round?.lastNightResult?.eliminatedRole || round?.lastDayResult?.eliminatedRole || "",
+        ownPlayerId: user.id,
+        ownRole: roleCardVisible ? ownSecret?.role || "" : ""
+      };
+    }
+    if (session.gameType === "imposteur") {
+      return {
+        gameType: session.gameType,
+        phase: round?.phase || "clues",
+        roundNumber: round?.roundNumber || 0,
+        ownPlayerId: user.id,
+        members: publicMembers,
+        clueCount: currentMoves.filter(move => String(move.clue || "").trim()).length,
+        voteCount: round?.phase === "reveal"
+          ? Object.values(round.reveal?.voteCounts || {}).reduce((sum, count) => sum + count, 0)
+          : 0,
+        reveal: round?.phase === "reveal" ? round.reveal || {} : null,
+        revealedRoles: round?.phase === "reveal" ? round.reveal?.roles || [] : []
+      };
+    }
+    if (session.gameType === "mot_secret") {
+      return {
+        gameType: session.gameType,
+        phase: round?.phase || "guessing",
+        roundNumber: round?.roundNumber || 0,
+        ownPlayerId: user.id,
+        members: publicMembers,
+        clueGiverId: round?.clueGiverId || "",
+        deadlineAt: round?.deadlineAt || 0,
+        winnerId: round?.winnerId || "",
+        winnerName: round?.winnerName || "",
+        guesses: guesses.filter(guess => guess.roundNumber === round?.roundNumber)
+          .map(guess => ({ userId: guess.userId, username: guess.username, guess: guess.guess }))
+      };
+    }
+    return {
+      gameType: session.gameType,
+      phase: round?.phase || "select",
+      roundNumber: round?.roundNumber || 0,
+      ownPlayerId: user.id,
+      members: publicMembers,
+      fighter1: round?.fighter1 || null,
+      fighter2: round?.fighter2 || null,
+      fighter1Character: round?.fighter1Character || "",
+      fighter2Character: round?.fighter2Character || "",
+      fighter1ActionAt: moves.find(move => move.id === round?.fighter1?.playerId)?.at || 0,
+      fighter2ActionAt: moves.find(move => move.id === round?.fighter2?.playerId)?.at || 0,
+      winnerId: round?.winnerId || ""
+    };
+  }
+
+  async function syncFriend3DScene() {
+    const viewport = container.querySelector("[data-friend-3d]");
+    if (!viewport) {
+      destroyFriend3DRenderer();
+      return;
+    }
+    if (!friend3DRenderer && !friend3DRendererLoading) {
+      friend3DRendererLoading = true;
+      const mountCode = activeCode;
+      const gameType = session?.gameType;
+      const generation = friend3DGeneration;
+      try {
+        const { mountFriendGameScene } = await import("./friend-games-3d.js");
+        if (generation !== friend3DGeneration || activeCode !== mountCode || session?.gameType !== gameType || !isActive()) return;
+        const currentViewport = container.querySelector("[data-friend-3d]");
+        if (!currentViewport) return;
+        friend3DRenderer = mountFriendGameScene(currentViewport, friend3DState());
+        friend3DMountCode = mountCode;
+      } catch (error) {
+        if (generation === friend3DGeneration) {
+          const currentViewport = container.querySelector("[data-friend-3d]");
+          if (currentViewport) {
+            currentViewport.innerHTML = `<p role="status" style="padding:1rem;color:#fff;text-align:center">La scène 3D ne peut pas se charger. Vérifie ta connexion puis actualise la page.</p>`;
+          }
+          console.error("Impossible de charger la scène 3D du jeu entre amis.", error);
+        }
+      } finally {
+        if (generation === friend3DGeneration) friend3DRendererLoading = false;
+      }
+      return;
+    }
+    if (friend3DRenderer) {
+      if (friend3DMountCode !== activeCode) {
+        destroyFriend3DRenderer();
+        return syncFriend3DScene();
+      }
+      friend3DRenderer.update(friend3DState(), viewport);
     }
   }
 
   function render() {
-    if (!isActive()) return;
+    if (!isActive()) {
+      destroyFriend3DRenderer();
+      document.body.classList.remove("gameboy-open");
+      return;
+    }
     hasRendered = true;
-    if (!activeCode) renderLobby();
+    if (!activeCode) {
+      destroyFriend3DRenderer();
+      renderLobby();
+    }
     else renderSession();
+    document.body.classList.toggle("gameboy-open", Boolean(container.querySelector(".gameboy-fullscreen")));
   }
 
   async function dispatch(action, button) {
@@ -1342,7 +1840,15 @@ export function mountFriendGames({ db, container, user, isActive }) {
       } else if (action === "duel-action") {
         await submitDuelAction(button.dataset.duelAction);
       } else if (action === "duel-rematch") {
+        dismissedGameboyKey = "";
         await rematchDuel();
+      } else if (action === "kart-character") {
+        await chooseKartCharacter(button.dataset.character);
+      } else if (action === "kart-track") {
+        await chooseKartTrack(button.dataset.track);
+      } else if (action === "kart-rematch") {
+        dismissedGameboyKey = "";
+        await rematchKart();
       }
     } catch (error) {
       notifyError(error);
@@ -1353,7 +1859,18 @@ export function mountFriendGames({ db, container, user, isActive }) {
   }
 
   container.addEventListener("click", event => {
-    const button = event.target.closest("[data-friend-action]");
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const gameboyExit = target.closest("[data-gameboy-exit]");
+    if (gameboyExit) {
+      event.preventDefault();
+      const shell = gameboyExit.closest("[data-gameboy-shell]");
+      dismissedGameboyKey = shell?.dataset.gameboyKey || "";
+      shell?.classList.remove("gameboy-fullscreen");
+      document.body.classList.remove("gameboy-open");
+      return;
+    }
+    const button = target.closest("[data-friend-action]");
     if (!button) return;
     event.preventDefault();
     dispatch(button.dataset.friendAction, button);

@@ -546,6 +546,89 @@
     .duel-controls .duel-kick { background: rgba(230,145,20,0.75); }
     .duel-controls .duel-block { background: rgba(40,100,180,0.75); }
     .duel-landscape-warning { display: none; }
+    .kart-character-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .kart-character-card {
+      min-height: 92px;
+      border: 2px solid rgba(255,255,255,0.45);
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(0,0,0,0.28));
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+    .kart-character-card span { display: block; font-size: 2.4rem; }
+    .kart-character-card strong { display: block; margin-top: 3px; color: var(--kart-color); font-size: 0.7rem; }
+    .kart-character-card.selected { border-color: var(--gold); box-shadow: 0 0 16px rgba(255,215,0,0.55); }
+    .kart-track-grid { display: grid; gap: 7px; margin: 10px 0 14px; text-align: left; }
+    .kart-track-card {
+      display: block;
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 12px;
+      background: rgba(0,0,0,0.35);
+      color: white;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .kart-track-card strong, .kart-track-card small { display: block; }
+    .kart-track-card strong { color: var(--gold); font-size: 0.8rem; }
+    .kart-track-card small { margin-top: 3px; opacity: 0.78; font-size: 0.68rem; }
+    .kart-track-card.selected { border-color: var(--gold); background: rgba(255,215,0,0.14); box-shadow: 0 0 12px rgba(255,215,0,0.24); }
+    .grinch-kart-game { width: 100%; }
+    .kart-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+      text-align: left;
+      font-size: 0.8rem;
+    }
+    .kart-hud > strong { color: var(--gold); }
+    .kart-standings { display: grid; gap: 2px; text-align: right; font-size: 0.65rem; }
+    .kart-viewport {
+      position: relative;
+      width: 100%;
+      height: clamp(240px, 48vh, 430px);
+      overflow: hidden;
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      background: #9bd5f1;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      touch-action: none;
+    }
+    .kart-viewport canvas { display: block; width: 100%; height: 100%; }
+    .kart-controls {
+      display: grid;
+      grid-template-columns: 0.8fr 0.7fr 1.35fr 0.8fr 0.9fr;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .kart-controls button {
+      min-height: 48px;
+      padding: 5px;
+      border: 2px solid rgba(255,255,255,0.7);
+      border-radius: 13px;
+      background: rgba(255,255,255,0.13);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 800;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .kart-controls .kart-accelerate { background: linear-gradient(135deg, #d43b32, #8b1010); font-size: 0.8rem; }
+    .kart-controls .kart-boost { background: linear-gradient(135deg, #2484d5, #17418b); font-size: 0.78rem; }
+    .kart-help { margin-top: 8px; margin-bottom: 4px; font-size: 0.7rem; }
+    .kart-winner { margin: 8px 0; border-color: var(--gold); color: var(--gold); font-weight: 800; }
+    .kart-controls[hidden], .kart-help[hidden], [data-kart-error][hidden] { display: none; }
     .friend-join-form {
       padding-top: 16px;
       border-top: 1px solid rgba(255, 215, 0, 0.35);
@@ -764,6 +847,8 @@
       .duel-fighter-avatar { font-size: 3.2rem; }
       .duel-controls button { min-height: 44px; }
       .duel-landscape-warning { display: none; }
+      .kart-viewport { height: min(52vh, 300px); }
+      .kart-controls button { min-height: 40px; }
     }
 
     @media (max-width: 380px) {
@@ -1041,6 +1126,7 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     .solo-slalom-canvas {
+      position: relative;
       display: block;
       width: 100%;
       height: 390px;
@@ -1048,6 +1134,24 @@
       border-radius: 18px;
       background: #b8e4fa;
       touch-action: none;
+    }
+    .solo-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .solo-3d-viewport { position: relative; overflow: hidden; }
+    .solo-slalom-canvas { outline: none; }
+    .solo-slalom-canvas:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    .solo-memory-viewport {
+      width: 100%;
+      height: clamp(250px, 62vw, 350px);
+      margin: 12px 0;
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      background: linear-gradient(#9fd9f5, #eaf8ff);
+      touch-action: manipulation;
     }
     .solo-game-controls {
       display: grid;
@@ -1110,22 +1214,27 @@
       font-size: 1.25rem;
     }
     .hidden-scene {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 5px;
-      padding: 8px;
+      position: relative;
+      display: block;
+      height: clamp(310px, 82vw, 440px);
       margin: 12px 0;
       overflow: hidden;
       border: 3px solid #d6f1ff;
       border-radius: 18px;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(255,255,255,0.65) 0 2px, transparent 3px),
-        radial-gradient(circle at 75% 65%, rgba(255,255,255,0.5) 0 2px, transparent 3px),
-        linear-gradient(145deg, #15583d, #0d3027);
-      background-size: 38px 38px, 53px 53px, auto;
+      background: #15583d;
+      touch-action: manipulation;
+    }
+    .hidden-scene-tiles {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      padding: 8px;
     }
     .hidden-scene-tile {
-      aspect-ratio: 1;
+      aspect-ratio: auto;
       min-width: 0;
       padding: 0;
       border: 1px solid rgba(255,255,255,0.42);
@@ -1185,8 +1294,10 @@
       transform: translateX(var(--parcel-x, -120px)) translateY(-50%);
       touch-action: none;
       user-select: none;
+      opacity: 1;
     }
     .delivery-package.selected { filter: brightness(1.35); box-shadow: 0 0 20px #ffd700; }
+    .delivery-package:focus-visible { opacity: 1; outline: 3px solid var(--gold); outline-offset: 2px; }
     .delivery-package[data-kind="fragile"] { background: linear-gradient(145deg, #5cb9e8, #176895); }
     .delivery-package[data-kind="trap"] { background: linear-gradient(145deg, #55545c, #232229); }
     .delivery-package-icon { display: block; font-size: 2rem; }
@@ -1209,6 +1320,233 @@
     }
     .delivery-zone span { display: block; margin-bottom: 4px; font-size: 1.35rem; }
     .delivery-zone.ready { border-color: #64ff88; background: rgba(24,150,70,0.28); }
+
+    .gameboy-shell { width: 100%; }
+    .gameboy-exit { display: none; }
+    body.gameboy-open { overflow: hidden; }
+    body.gameboy-open .phone-card { z-index: 30000; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .gameboy-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 128px;
+      padding: 15px 4px 4px;
+    }
+    .gameboy-fullscreen {
+      position: fixed;
+      z-index: 30000;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      background: radial-gradient(ellipse at center, #281b31 0%, #08070a 75%);
+    }
+    .gameboy-fullscreen .gameboy-device {
+      position: relative;
+      width: min(440px, 100%);
+      max-height: calc(100dvh - 24px);
+      overflow: auto;
+      padding: 22px 18px 24px;
+      border: 5px solid #392047;
+      border-radius: 34px 34px 46px 46px;
+      background: linear-gradient(145deg, #963fc1, #672590 52%, #481968);
+      box-shadow: 0 22px 60px rgba(0,0,0,.85), inset 0 2px 4px rgba(255,255,255,.32);
+      color: #fff;
+    }
+    .gameboy-fullscreen .gameboy-brand {
+      margin: 0 54px 10px 4px;
+      color: #f5eaff;
+      font: italic 900 1.05rem 'Poppins', sans-serif;
+      letter-spacing: .12em;
+      text-shadow: 0 2px 2px #321142;
+    }
+    .gameboy-fullscreen .gameboy-brand span { color: #ffd44f; font-size: .68rem; }
+    .gameboy-fullscreen .gameboy-exit {
+      position: absolute;
+      z-index: 5;
+      top: 13px;
+      right: 13px;
+      display: block;
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 999px;
+      background: #211b2a;
+      color: white;
+      font: 800 .72rem 'Poppins', sans-serif;
+      cursor: pointer;
+    }
+    .gameboy-fullscreen .gameboy-screen-frame {
+      padding: 12px 12px 18px;
+      border: 2px solid #39343e;
+      border-radius: 22px 22px 34px 22px;
+      background: #151419;
+      box-shadow: inset 0 2px 9px rgba(0,0,0,.9), 0 5px 8px rgba(0,0,0,.38);
+    }
+    .gameboy-fullscreen .gameboy-screen-window {
+      position: relative;
+      height: min(55dvh, 510px);
+      min-height: 260px;
+      overflow: hidden;
+      border: 7px solid #302d34;
+      border-radius: 7px;
+      background: #cbe884;
+      box-shadow: inset 0 0 0 2px rgba(0,0,0,.55);
+      isolation: isolate;
+    }
+    .gameboy-fullscreen .gameboy-screen-label {
+      position: absolute;
+      z-index: 3;
+      top: 7px;
+      left: 8px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: rgba(9,19,15,.72);
+      color: #e7f6bd;
+      font: 800 .64rem 'Poppins', sans-serif;
+      letter-spacing: .06em;
+      pointer-events: none;
+    }
+    .gameboy-fullscreen .gameboy-screen-window [data-friend-3d] {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+    }
+    .gameboy-fullscreen .gameboy-screen-window [data-friend-3d] canvas,
+    .gameboy-fullscreen .gameboy-screen-window .kart-viewport,
+    .gameboy-fullscreen .gameboy-screen-window .solo-slalom-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+    }
+    .gameboy-fullscreen .gameboy-screen-window .kart-hud,
+    .gameboy-fullscreen .gameboy-screen-window .duel-health-row,
+    .gameboy-fullscreen .gameboy-screen-window .solo-game-hud {
+      position: absolute;
+      z-index: 2;
+      top: 36px;
+      left: 8px;
+      right: 8px;
+      margin: 0;
+      padding: 6px 8px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 8px;
+      background: rgba(9,17,25,.72);
+      color: white;
+      font-size: .7rem;
+    }
+    .gameboy-fullscreen .gameboy-screen-window .solo-game-hud { grid-template-columns: repeat(3, 1fr); }
+    .gameboy-fullscreen .gameboy-screen-window .solo-game-stat { padding: 4px; font-size: .62rem; }
+    .gameboy-fullscreen .gameboy-screen-window .solo-game-stat strong { font-size: .85rem; }
+    .gameboy-fullscreen .gameboy-screen-window .duel-health-row { grid-template-columns: 1fr auto 1fr; }
+    .gameboy-fullscreen .gameboy-screen-window .kart-viewport { height: 100%; }
+    .gameboy-fullscreen .gameboy-screen-window .kart-hud { display: block; text-align: left; }
+    .gameboy-fullscreen .gameboy-screen-window .kart-standings { display: none; }
+    .gameboy-fullscreen .gameboy-screen-window .duel-landscape-warning { display: none; }
+    .gameboy-fullscreen .gameboy-screen-window .solo-game-message,
+    .gameboy-fullscreen .gameboy-screen-window #soloGameMessage {
+      position: absolute;
+      z-index: 2;
+      right: 8px;
+      bottom: 6px;
+      left: 8px;
+      margin: 0;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: rgba(9,17,25,.72);
+      color: white;
+      font-size: .66rem;
+    }
+    .gameboy-fullscreen .gameboy-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 128px;
+      padding: 15px 4px 4px;
+    }
+    .gameboy-dpad {
+      display: grid;
+      grid-template: 38px 38px 38px / 38px 38px 38px;
+      place-items: center;
+      filter: drop-shadow(0 5px 3px rgba(0,0,0,.38));
+    }
+    .gameboy-dpad button, .gameboy-dpad-center {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid #535158;
+      background: linear-gradient(145deg, #33323a, #17171c);
+      color: #e6e3ec;
+      font-size: 1rem;
+      font-weight: 900;
+      touch-action: none;
+      user-select: none;
+    }
+    .gameboy-dpad-up { grid-area: 1 / 2; border-radius: 8px 8px 2px 2px; }
+    .gameboy-dpad-left { grid-area: 2 / 1; border-radius: 8px 2px 2px 8px; }
+    .gameboy-dpad-center { grid-area: 2 / 2; border-radius: 50%; }
+    .gameboy-dpad-right { grid-area: 2 / 3; border-radius: 2px 8px 8px 2px; }
+    .gameboy-dpad-down { grid-area: 3 / 2; border-radius: 2px 2px 8px 8px; }
+    .gameboy-dpad button:active { background: #111; transform: scale(.94); }
+    .gameboy-dpad .kart-accelerate { background: linear-gradient(145deg, #33323a, #17171c); font-size: 1rem; }
+    .gameboy-action-buttons { display: flex; align-items: center; gap: 14px; transform: rotate(-18deg); }
+    .gameboy-action-button {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border: 2px solid #382344;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #df477d, #8b164c);
+      color: #fff;
+      font: 900 1.05rem 'Poppins', sans-serif;
+      box-shadow: inset 0 3px 3px rgba(255,255,255,.24), 0 5px 4px rgba(0,0,0,.4);
+      touch-action: none;
+    }
+    .gameboy-action-button:active { transform: translateY(3px); box-shadow: inset 0 2px 3px rgba(0,0,0,.3); }
+    .gameboy-action-buttons .kart-boost { background: linear-gradient(145deg, #df477d, #8b164c); font-size: 1.05rem; }
+    .gameboy-mini-controls { display: flex; justify-content: center; gap: 16px; margin: 2px 0 12px; }
+    .gameboy-mini-controls span {
+      padding: 3px 13px;
+      border: 1px solid #362140;
+      border-radius: 999px;
+      background: #30243a;
+      color: #e0cfe9;
+      font: 800 .55rem 'Poppins', sans-serif;
+      letter-spacing: .08em;
+    }
+    .gameboy-fullscreen .gameboy-device .btn-gold,
+    .gameboy-fullscreen .gameboy-device .kart-winner,
+    .gameboy-fullscreen .gameboy-device .kart-track-grid,
+    .gameboy-fullscreen .gameboy-device .mission-note {
+      max-width: 100%;
+    }
+    .gameboy-fullscreen .gameboy-device .friend-text-button[data-friend-action="exit"] {
+      display: block;
+      margin: 10px auto 0;
+    }
+    .gameboy-fullscreen .solo-game-intro { display: none; }
+    .gameboy-finished .gameboy-controls { display: none; }
+    .gameboy-slalom .gameboy-controls { justify-content: space-around; }
+    .gameboy-slalom .gameboy-start-button { width: 100%; margin-top: 6px; }
+    @media (max-width: 520px) {
+      .gameboy-fullscreen { padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); }
+      .gameboy-fullscreen .gameboy-device { width: min(390px, 100%); padding: 18px 14px 20px; }
+      .gameboy-fullscreen .gameboy-screen-window { height: min(53dvh, 440px); min-height: 240px; }
+      .gameboy-fullscreen .gameboy-controls { min-height: 118px; gap: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -1405,6 +1743,10 @@
     let soloGameAnimationFrame = 0;
     let soloGameState = null;
     let soloResizeHandler = null;
+    let soloKeyHandler = null;
+    let solo3DScene = null;
+    let solo3DModulePromise = null;
+    let solo3DGeneration = 0;
     let soloSubmode = "slalom";
     let memoryGameState = null;
     let memoryGameTimeouts = [];
@@ -2279,6 +2621,26 @@
       soloGameTimeouts.push(timer);
     }
 
+    function mountSolo3D(kind, host, options) {
+      const generation = solo3DGeneration;
+      solo3DModulePromise ||= import("./static/java/solo-games-3d.js");
+      solo3DModulePromise.then(({ createSoloGame3D }) => {
+        if (generation !== solo3DGeneration || !host?.isConnected || activePlayerTab !== "solo") return;
+        const scene = createSoloGame3D(kind, host, options);
+        if (generation !== solo3DGeneration || !host.isConnected) {
+          scene.dispose();
+          return;
+        }
+        solo3DScene = scene;
+        options.onReady?.(scene);
+      }).catch(error => {
+        if (generation === solo3DGeneration) {
+          console.warn(`La scène 3D ${kind} n’a pas pu être démarrée :`, error);
+          host?.classList.add("solo-3d-unavailable");
+        }
+      });
+    }
+
     function renderSoloStage() {
       stopSoloGame();
       gameStage.innerHTML = `
@@ -2400,24 +2762,44 @@
 
     function renderSoloSlalomStage(soloContent) {
       soloContent.innerHTML = `
-        <div class="mode-badge">🛷 La Descente • Slalom 3D</div>
-        <p class="solo-game-intro">Plonge dans une descente de Noël en perspective, avec un lutin sur son traîneau. Change de voie pour éviter cadeaux et bonshommes de neige. Tape sur les flèches ou glisse sur la piste !</p>
-        <div class="solo-game-hud" aria-live="polite">
-          <div class="solo-game-stat">Score<strong id="soloScore">0</strong></div>
-          <div class="solo-game-stat">Combo<strong id="soloCombo">x0</strong></div>
-          <div class="solo-game-stat">Record<strong id="soloBest">0</strong></div>
+        <div class="gameboy-shell gameboy-slalom" id="soloSlalomGameboy" data-gameboy-shell data-gameboy-key="solo-slalom">
+          <div class="gameboy-device">
+            <button type="button" class="gameboy-exit" id="soloGameboyExit" data-gameboy-exit aria-label="Quitter le plein écran">✕ EXIT</button>
+            <div class="gameboy-brand">NOËL BOY <span>SLALOM</span></div>
+            <p class="solo-game-intro">🛷 La Descente • Slalom 3D — change de voie pour éviter cadeaux et bonshommes de neige.</p>
+            <div class="gameboy-screen-frame">
+              <div class="gameboy-screen-window">
+                <div class="gameboy-screen-label">DESCENTE • NIVEAU 1</div>
+                <div class="solo-game-hud" aria-live="polite">
+                  <div class="solo-game-stat">Score<strong id="soloScore">0</strong></div>
+                  <div class="solo-game-stat">Combo<strong id="soloCombo">x0</strong></div>
+                  <div class="solo-game-stat">Record<strong id="soloBest">0</strong></div>
+                </div>
+                <div class="solo-slalom-canvas solo-3d-viewport" id="soloSlalomCanvas" role="img" aria-label="Piste de slalom 3D. Utilise les flèches ou les boutons pour changer de voie." tabindex="0"></div>
+                <p id="soloGameMessage" class="mission-note" aria-live="polite">Prêt ? Évite les obstacles et tiens le plus longtemps possible !</p>
+              </div>
+            </div>
+            <div class="gameboy-controls" aria-label="Commandes de la descente">
+              <div class="gameboy-dpad">
+                <button type="button" class="gameboy-dpad-up" disabled aria-hidden="true">▲</button>
+                <button type="button" class="gameboy-dpad-left" id="soloLeftBtn" aria-label="Aller à gauche">◀</button>
+                <span class="gameboy-dpad-center" aria-hidden="true"></span>
+                <button type="button" class="gameboy-dpad-right" id="soloRightBtn" aria-label="Aller à droite">▶</button>
+                <button type="button" class="gameboy-dpad-down" disabled aria-hidden="true">▼</button>
+              </div>
+              <div class="gameboy-action-buttons" aria-hidden="true">
+                <span class="gameboy-action-button">B</span>
+                <span class="gameboy-action-button">A</span>
+              </div>
+            </div>
+            <div class="gameboy-mini-controls" aria-hidden="true"><span>SELECT</span><span>START</span></div>
+            <button type="button" class="btn-gold gameboy-start-button" id="soloStartBtn">🎿 Commencer la descente</button>
+          </div>
         </div>
-        <canvas class="solo-slalom-canvas" id="soloSlalomCanvas" aria-label="Piste de slalom en perspective. Utilise les flèches pour changer de voie."></canvas>
-        <div class="solo-game-controls">
-          <button type="button" class="solo-control-btn" id="soloLeftBtn" aria-label="Aller à gauche">⬅️ Gauche</button>
-          <button type="button" class="solo-control-btn" id="soloRightBtn" aria-label="Aller à droite">Droite ➡️</button>
-        </div>
-        <p id="soloGameMessage" class="mission-note" aria-live="polite">Prêt ? Évite les obstacles et tiens le plus longtemps possible !</p>
-        <button type="button" class="btn-gold" id="soloStartBtn">🎿 Commencer la descente</button>
       `;
 
+      const gameboy = document.getElementById("soloSlalomGameboy");
       const canvas = document.getElementById("soloSlalomCanvas");
-      const context = canvas.getContext("2d");
       const scoreEl = document.getElementById("soloScore");
       const comboEl = document.getElementById("soloCombo");
       const bestEl = document.getElementById("soloBest");
@@ -2425,264 +2807,14 @@
       const startBtn = document.getElementById("soloStartBtn");
       const bestKey = `soloSlalomBest_${currentUserId}`;
       let bestScore = Number(localStorage.getItem(bestKey)) || 0;
-      let pointerStartX = null;
       bestEl.textContent = String(bestScore);
 
       function resizeCanvas() {
-        const ratio = window.devicePixelRatio || 1;
-        const bounds = canvas.getBoundingClientRect();
-        canvas.width = Math.round(bounds.width * ratio);
-        canvas.height = Math.round(bounds.height * ratio);
-        context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        if (!soloGameState || !soloGameState.playing) drawSoloSlalom();
+        solo3DScene?.update(soloGameState);
       }
 
       function drawSoloSlalom() {
-        if (!canvas.isConnected) return;
-        const width = canvas.clientWidth;
-        const height = canvas.clientHeight;
-        const horizon = height * 0.2;
-        const playerY = height * 0.83;
-        const state = soloGameState;
-        context.clearRect(0, 0, width, height);
-        const background = context.createLinearGradient(0, 0, 0, horizon);
-        background.addColorStop(0, "#65bce8");
-        background.addColorStop(1, "#e8f8ff");
-        context.fillStyle = background;
-        context.fillRect(0, 0, width, height * 0.48);
-        context.fillStyle = "#f4fbff";
-        context.beginPath();
-        context.moveTo(0, horizon + 16);
-        context.lineTo(width * 0.15, horizon - 16);
-        context.lineTo(width * 0.27, horizon + 5);
-        context.lineTo(width * 0.43, horizon - 33);
-        context.lineTo(width * 0.57, horizon + 6);
-        context.lineTo(width * 0.75, horizon - 25);
-        context.lineTo(width, horizon + 15);
-        context.lineTo(width, height);
-        context.lineTo(0, height);
-        context.closePath();
-        context.fill();
-
-        const roadWidthAt = depth => width * (0.16 + depth * 0.9);
-        const roadYAt = depth => horizon + Math.pow(depth, 1.32) * (playerY - horizon);
-        const laneXAt = (lane, depth) => width / 2 + (lane - 1) * roadWidthAt(depth) / 3;
-        const scroll = state ? (state.elapsed * 0.72) % 0.14 : 0;
-
-        function drawTree(x, y, size) {
-          context.fillStyle = "rgba(12,66,54,0.24)";
-          context.beginPath();
-          context.ellipse(x, y + size * 0.08, size * 0.42, size * 0.12, 0, 0, Math.PI * 2);
-          context.fill();
-          context.fillStyle = "#68422c";
-          context.fillRect(x - size * 0.07, y - size * 0.15, size * 0.14, size * 0.26);
-          for (let tier = 0; tier < 3; tier++) {
-            const tierY = y - size * (0.2 + tier * 0.22);
-            const half = size * (0.4 - tier * 0.095);
-            context.fillStyle = tier % 2 ? "#17634a" : "#0d503e";
-            context.beginPath();
-            context.moveTo(x, tierY - size * 0.48);
-            context.lineTo(x - half, tierY + size * 0.12);
-            context.lineTo(x + half, tierY + size * 0.12);
-            context.closePath();
-            context.fill();
-            context.strokeStyle = "rgba(255,255,255,0.88)";
-            context.lineWidth = Math.max(1, size * 0.035);
-            context.beginPath();
-            context.moveTo(x - half * 0.65, tierY - size * 0.04);
-            context.lineTo(x, tierY + size * 0.08);
-            context.lineTo(x + half * 0.65, tierY - size * 0.04);
-            context.stroke();
-          }
-          context.fillStyle = "#ffd84d";
-          context.beginPath();
-          context.arc(x, y - size * 0.67, Math.max(1.5, size * 0.045), 0, Math.PI * 2);
-          context.fill();
-        }
-
-        for (let index = 0; index < 8; index++) {
-          const depth = ((index / 8 + scroll) % 1) * 0.78;
-          const y = roadYAt(depth);
-          const scale = 0.22 + depth * 0.82;
-          const edge = roadWidthAt(depth) / 2;
-          drawTree(width / 2 - edge - 17 * scale, y, 42 * scale);
-          drawTree(width / 2 + edge + 17 * scale, y, 42 * scale);
-        }
-
-        const topWidth = roadWidthAt(0);
-        const bottomWidth = roadWidthAt(1);
-        const road = context.createLinearGradient(0, horizon, 0, height);
-        road.addColorStop(0, "#d4f1ff");
-        road.addColorStop(0.55, "#92d2ef");
-        road.addColorStop(1, "#c8edff");
-        context.fillStyle = road;
-        context.beginPath();
-        context.moveTo(width / 2 - topWidth / 2, horizon);
-        context.lineTo(width / 2 + topWidth / 2, horizon);
-        context.lineTo(width / 2 + bottomWidth / 2, height);
-        context.lineTo(width / 2 - bottomWidth / 2, height);
-        context.closePath();
-        context.fill();
-
-        context.strokeStyle = "rgba(255,255,255,0.78)";
-        context.lineWidth = 4;
-        for (const side of [-1, 1]) {
-          context.beginPath();
-          context.moveTo(width / 2 + side * topWidth / 2, horizon);
-          context.lineTo(width / 2 + side * bottomWidth / 2, height);
-          context.stroke();
-        }
-
-        for (let index = 0; index < 9; index++) {
-          const depth = ((index / 9 + scroll) % 1) * 0.98;
-          const y = roadYAt(depth);
-          const half = roadWidthAt(depth) / 2;
-          context.fillStyle = "rgba(255,255,255,0.36)";
-          context.fillRect(width / 2 - half, y, half * 2, Math.max(1, 1 + depth * 4));
-        }
-        for (let divider = 1; divider < 3; divider++) {
-          for (let index = 0; index < 7; index++) {
-            const depth = ((index / 7 + scroll * 1.5) % 1) * 0.96;
-            const y = roadYAt(depth);
-            const x = width / 2 + (divider - 1.5) * roadWidthAt(depth) / 3;
-            context.fillStyle = `rgba(255,255,255,${0.25 + depth * 0.45})`;
-            context.fillRect(x - 1, y, 2 + depth * 2, 2 + depth * 11);
-          }
-        }
-
-        function drawGift(x, y, scale) {
-          const size = 25 * scale;
-          context.fillStyle = "rgba(13,54,70,0.28)";
-          context.beginPath();
-          context.ellipse(x, y + size * 0.52, size * 0.7, size * 0.22, 0, 0, Math.PI * 2);
-          context.fill();
-          context.fillStyle = "#b51f2b";
-          context.beginPath();
-          context.moveTo(x - size * 0.5, y - size * 0.2);
-          context.lineTo(x, y - size * 0.43);
-          context.lineTo(x + size * 0.5, y - size * 0.2);
-          context.lineTo(x + size * 0.5, y + size * 0.38);
-          context.lineTo(x, y + size * 0.62);
-          context.lineTo(x - size * 0.5, y + size * 0.38);
-          context.closePath();
-          context.fill();
-          context.fillStyle = "#e83c44";
-          context.beginPath();
-          context.moveTo(x - size * 0.5, y - size * 0.2);
-          context.lineTo(x - size * 0.08, y - size * 0.42);
-          context.lineTo(x + size * 0.36, y - size * 0.21);
-          context.lineTo(x, y + size * 0.02);
-          context.closePath();
-          context.fill();
-          context.fillStyle = "#ffd54a";
-          context.fillRect(x - size * 0.09, y - size * 0.31, size * 0.18, size * 0.86);
-          context.fillRect(x - size * 0.5, y + size * 0.02, size, size * 0.14);
-          context.beginPath();
-          context.ellipse(x - size * 0.11, y - size * 0.44, size * 0.16, size * 0.1, -0.5, 0, Math.PI * 2);
-          context.ellipse(x + size * 0.11, y - size * 0.44, size * 0.16, size * 0.1, 0.5, 0, Math.PI * 2);
-          context.fill();
-        }
-
-        function drawSnowman(x, y, scale) {
-          const size = 21 * scale;
-          context.fillStyle = "rgba(13,54,70,0.25)";
-          context.beginPath();
-          context.ellipse(x, y + size * 0.56, size * 0.62, size * 0.19, 0, 0, Math.PI * 2);
-          context.fill();
-          context.fillStyle = "#f9fdff";
-          context.beginPath();
-          context.arc(x, y + size * 0.18, size * 0.42, 0, Math.PI * 2);
-          context.arc(x, y - size * 0.34, size * 0.29, 0, Math.PI * 2);
-          context.fill();
-          context.fillStyle = "#263b4a";
-          context.fillRect(x - size * 0.27, y - size * 0.68, size * 0.54, size * 0.1);
-          context.fillRect(x - size * 0.17, y - size * 0.91, size * 0.34, size * 0.25);
-          context.fillStyle = "#253849";
-          context.beginPath();
-          context.arc(x - size * 0.1, y - size * 0.38, Math.max(1, size * 0.035), 0, Math.PI * 2);
-          context.arc(x + size * 0.1, y - size * 0.38, Math.max(1, size * 0.035), 0, Math.PI * 2);
-          context.fill();
-          context.fillStyle = "#ff8b38";
-          context.beginPath();
-          context.moveTo(x, y - size * 0.3);
-          context.lineTo(x + size * 0.22, y - size * 0.24);
-          context.lineTo(x, y - size * 0.2);
-          context.fill();
-          context.fillStyle = "#b52835";
-          context.fillRect(x - size * 0.35, y - size * 0.04, size * 0.7, size * 0.12);
-        }
-
-        if (state) {
-          for (const obstacle of [...state.obstacles].sort((a, b) => a.z - b.z)) {
-            const y = roadYAt(obstacle.z);
-            const x = laneXAt(obstacle.lane, obstacle.z);
-            const scale = 0.24 + obstacle.z * 1.05;
-            if (obstacle.kind === "gift") drawGift(x, y, scale);
-            else drawSnowman(x, y, scale);
-          }
-
-          const playerLane = state.visualLane;
-          const playerX = laneXAt(playerLane, 0.98);
-          const sledScale = Math.min(width / 340, 1.25);
-          context.save();
-          context.translate(playerX, playerY);
-          context.scale(sledScale, sledScale);
-          context.fillStyle = "rgba(19,54,68,0.28)";
-          context.beginPath();
-          context.ellipse(0, 21, 29, 8, 0, 0, Math.PI * 2);
-          context.fill();
-          context.strokeStyle = "#d33c31";
-          context.lineWidth = 4;
-          context.lineCap = "round";
-          context.beginPath();
-          context.moveTo(-26, 19);
-          context.quadraticCurveTo(-3, 29, 26, 16);
-          context.moveTo(-22, 14);
-          context.quadraticCurveTo(0, 23, 22, 12);
-          context.stroke();
-          context.fillStyle = "#a71e2a";
-          context.beginPath();
-          context.moveTo(-19, 9);
-          context.lineTo(13, 6);
-          context.lineTo(23, 13);
-          context.lineTo(-14, 17);
-          context.closePath();
-          context.fill();
-          context.fillStyle = "#28734b";
-          context.beginPath();
-          context.ellipse(-1, -2, 13, 18, -0.12, 0, Math.PI * 2);
-          context.fill();
-          context.fillStyle = "#f2c99f";
-          context.beginPath();
-          context.arc(0, -23, 10, 0, Math.PI * 2);
-          context.fill();
-          context.fillStyle = "#b72231";
-          context.beginPath();
-          context.moveTo(-12, -27);
-          context.lineTo(0, -45);
-          context.lineTo(12, -27);
-          context.closePath();
-          context.fill();
-          context.fillStyle = "#fff";
-          context.beginPath();
-          context.arc(0, -44, 3.5, 0, Math.PI * 2);
-          context.arc(0, -27, 11, Math.PI, 0);
-          context.fill();
-          context.fillStyle = "#29343a";
-          context.beginPath();
-          context.arc(-3.5, -23, 1.2, 0, Math.PI * 2);
-          context.arc(3.5, -23, 1.2, 0, Math.PI * 2);
-          context.fill();
-          context.restore();
-
-          if (state.combo >= 3) {
-            context.fillStyle = "#a62b20";
-            context.textAlign = "center";
-            context.font = `bold ${Math.max(14, Math.min(20, width * 0.045))}px sans-serif`;
-            context.fillText(state.combo >= 8 ? `🔥 COMBO x${state.combo} !` : `✨ COMBO x${state.combo}`, width / 2, 30);
-          }
-        }
-
+        if (canvas.isConnected) solo3DScene?.update(soloGameState);
       }
 
       function moveLane(direction) {
@@ -2763,6 +2895,8 @@
       }
 
       function startSoloGame() {
+        gameboy.classList.add("gameboy-fullscreen");
+        document.body.classList.add("gameboy-open");
         cancelAnimationFrame(soloGameAnimationFrame);
         soloGameState = {
           playing: true,
@@ -2784,18 +2918,30 @@
         soloGameAnimationFrame = requestAnimationFrame(tick);
       }
 
-      canvas.addEventListener("pointerdown", event => {
-        pointerStartX = event.clientX;
-      });
-      canvas.addEventListener("pointerup", event => {
-        if (pointerStartX === null) return;
-        const distance = event.clientX - pointerStartX;
-        if (Math.abs(distance) > 24) moveLane(distance < 0 ? -1 : 1);
-        pointerStartX = null;
-      });
       document.getElementById("soloLeftBtn").addEventListener("click", () => moveLane(-1));
       document.getElementById("soloRightBtn").addEventListener("click", () => moveLane(1));
+      document.getElementById("soloGameboyExit").addEventListener("click", () => {
+        gameboy.classList.remove("gameboy-fullscreen");
+        document.body.classList.remove("gameboy-open");
+      });
       startBtn.addEventListener("click", startSoloGame);
+      mountSolo3D("slalom", canvas, {
+        onInteract: action => {
+          if (action.type === "swipe") moveLane(action.direction);
+        },
+        onReady: scene => scene.update(soloGameState)
+      });
+      soloKeyHandler = event => {
+        if (activePlayerTab !== "solo" || soloSubmode !== "slalom") return;
+        if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+          event.preventDefault();
+          moveLane(-1);
+        } else if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+          event.preventDefault();
+          moveLane(1);
+        }
+      };
+      document.addEventListener("keydown", soloKeyHandler);
       soloResizeHandler = resizeCanvas;
       window.addEventListener("resize", resizeCanvas);
       resizeCanvas();
@@ -2812,12 +2958,14 @@
           <div class="solo-game-stat">Record<strong id="hiddenBest">0</strong></div>
           <div class="solo-game-stat">Vies<strong id="hiddenLives">❤️❤️❤️</strong></div>
         </div>
-        <div class="hidden-scene" id="hiddenScene" role="group" aria-label="Scène de Noël à explorer"></div>
+        <div class="hidden-scene" id="hiddenScene" role="group" aria-label="Scène de Noël à explorer">
+          <div class="hidden-scene-tiles" id="hiddenSceneTiles"></div>
+        </div>
         <p id="hiddenMessage" class="mission-note" aria-live="polite">Cherche un lutin, un cadeau ou une décoration avant la fin du chrono.</p>
         <button type="button" class="btn-gold" id="hiddenStartBtn">🔎 Commencer la recherche</button>
       `;
 
-      const scene = document.getElementById("hiddenScene");
+      const tilesEl = document.getElementById("hiddenSceneTiles");
       const targetEl = document.getElementById("hiddenTarget");
       const scoreEl = document.getElementById("hiddenScore");
       const comboEl = document.getElementById("hiddenCombo");
@@ -2839,6 +2987,7 @@
       ];
       let bestScore = Number(localStorage.getItem(bestKey)) || 0;
       let state = null;
+      let currentBoard = [];
       bestEl.textContent = String(bestScore);
 
       function updateHud() {
@@ -2857,10 +3006,11 @@
           const swapIndex = Math.floor(Math.random() * (index + 1));
           [board[index], board[swapIndex]] = [board[swapIndex], board[index]];
         }
-        scene.innerHTML = board.map((item, index) =>
+        currentBoard = board;
+        tilesEl.innerHTML = board.map((item, index) =>
           `<button type="button" class="hidden-scene-tile" data-hidden-object="${item.id}" aria-label="Case ${index + 1} : ${item.name}">${item.emoji}</button>`
         ).join("");
-        scene.querySelectorAll(".hidden-scene-tile").forEach(tile => {
+        tilesEl.querySelectorAll(".hidden-scene-tile").forEach((tile, index) => {
           tile.addEventListener("click", () => {
             if (!state || !state.playing) return;
             if (tile.dataset.hiddenObject === state.target.id) {
@@ -2934,7 +3084,7 @@
         soloGameAnimationFrame = requestAnimationFrame(tick);
       }
 
-      scene.innerHTML = Array.from({ length: 25 }, () => {
+      tilesEl.innerHTML = Array.from({ length: 25 }, () => {
         const item = objects[Math.floor(Math.random() * objects.length)];
         return `<div class="hidden-scene-tile" aria-hidden="true">${item.emoji}</div>`;
       }).join("");
@@ -3058,6 +3208,7 @@
         state.speed = Math.min(175 + state.score * 5, 460);
         state.phase = "moving";
         state.lastFrame = performance.now();
+        packageEl.setAttribute("aria-label", `Colis ${state.parcel.label} à trier`);
         packageEl.dataset.kind = state.parcel.kind;
         packageEl.innerHTML = `<span class="delivery-package-icon">${state.parcel.emoji}</span>${state.parcel.label}`;
         packageEl.style.setProperty("--parcel-x", `${state.x}px`);
@@ -3151,6 +3302,7 @@
           <div class="solo-game-stat">Score<strong id="memoryScore">0</strong></div>
           <div class="solo-game-stat">Record<strong id="memoryBest">0</strong></div>
         </div>
+        <div class="solo-3d-viewport solo-memory-viewport" id="memoryScene" role="group" aria-label="Quatre objets musicaux en 3D"></div>
         <div class="memory-pad-grid" role="group" aria-label="Reproduis la séquence musicale">
           <button type="button" class="memory-pad pad-gift" data-memory-pad="0" aria-label="Cadeau, note Do">🎁<span>Cadeau</span></button>
           <button type="button" class="memory-pad pad-bell" data-memory-pad="1" aria-label="Cloche, note Mi">🔔<span>Cloche</span></button>
@@ -3213,8 +3365,12 @@
       function flashPad(state, index) {
         const pad = pads[index];
         pad.classList.add("flash");
+        solo3DScene?.flashPad(index, true);
         playFrequency(frequencies[index]);
-        scheduleMemory(state, () => pad.classList.remove("flash"), 190);
+        scheduleMemory(state, () => {
+          pad.classList.remove("flash");
+          solo3DScene?.flashPad(index, false);
+        }, 190);
       }
 
       function playSequence(state) {
@@ -3320,12 +3476,30 @@
       pads.forEach((pad, index) => {
         pad.addEventListener("click", () => handlePadPress(index));
       });
+      mountSolo3D("memory", document.getElementById("memoryScene"), {
+        onInteract: action => {
+          if (action.type === "pad") handlePadPress(action.index);
+        }
+      });
+      soloKeyHandler = event => {
+        if (activePlayerTab !== "solo" || soloSubmode !== "memory") return;
+        const index = Number(event.key) - 1;
+        if (index >= 0 && index < pads.length) {
+          event.preventDefault();
+          handlePadPress(index);
+        }
+      };
+      document.addEventListener("keydown", soloKeyHandler);
       startBtn.addEventListener("click", startMemoryGame);
     }
 
     function stopSoloGame() {
+      solo3DGeneration += 1;
+      document.body.classList.remove("gameboy-open");
       if (soloGameAnimationFrame) cancelAnimationFrame(soloGameAnimationFrame);
       soloGameAnimationFrame = 0;
+      if (solo3DScene) solo3DScene.dispose();
+      solo3DScene = null;
       soloGameState = null;
       for (const timer of soloGameTimeouts) window.clearTimeout(timer);
       soloGameTimeouts = [];
@@ -3338,6 +3512,8 @@
       memoryAudioContext = null;
       if (soloResizeHandler) window.removeEventListener("resize", soloResizeHandler);
       soloResizeHandler = null;
+      if (soloKeyHandler) document.removeEventListener("keydown", soloKeyHandler);
+      soloKeyHandler = null;
     }
 
     document.querySelectorAll(".player-game-tab").forEach(button => {
@@ -3387,6 +3563,7 @@
     });
   </script>
 
+  <script src="static/java/audio.js"></script>
   <script src="static/java/snow.js"></script>
   <script src="static/java/theme.js"></script>
   <script src="static/java/transitions.js"></script>
