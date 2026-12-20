@@ -2351,8 +2351,12 @@
             <button type="button" class="color-dot" data-col="#1b7a3a" style="background: #1b7a3a;"></button>
             <button type="button" class="color-dot" data-col="#f59e0b" style="background: #f59e0b;"></button>
             <button type="button" class="color-dot" data-col="#ffffff" style="background: #ffffff;"></button>
+            <button type="button" class="tool-mini-btn size-btn" data-size="4">• Fin</button>
+            <button type="button" class="tool-mini-btn size-btn active" data-size="8">● Moyen</button>
+            <button type="button" class="tool-mini-btn size-btn" data-size="16">⬤ Épais</button>
             <button type="button" id="undoStrokeBtn" class="tool-mini-btn">↩️ Annuler</button>
             <button type="button" id="clearPadBtn" class="tool-mini-btn">🗑️ Effacer</button>
+            <button type="button" id="fullscreenPadBtn" class="tool-mini-btn">🔍 Plein écran</button>
           </div>
           <canvas id="drawPad" class="pictionary-pad" width="640" height="480"></canvas>
         `;
@@ -2360,8 +2364,33 @@
         const pad = document.getElementById("drawPad");
         const ctx = pad.getContext("2d");
         let activeColor = "#111111";
+        let activeSize = 8;
         let isDrawing = false;
         let activeStroke = null;
+
+        document.querySelectorAll(".size-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeSize = parseInt(btn.dataset.size, 10) || 8;
+          });
+        });
+
+        const fsBtn = document.getElementById("fullscreenPadBtn");
+        if (fsBtn) {
+          fsBtn.addEventListener("click", () => {
+            const isFs = pad.style.position === "fixed";
+            if (!isFs) {
+              pad.style.cssText = "position:fixed;inset:56px 8px 8px 8px;width:calc(100vw - 16px);height:calc(100vh - 64px);z-index:9998;border-radius:16px;";
+              fsBtn.textContent = "✖️ Quitter";
+              fsBtn.style.cssText = "position:fixed;top:10px;right:10px;z-index:9999;";
+            } else {
+              pad.style.cssText = "";
+              fsBtn.textContent = "🔍 Plein écran";
+              fsBtn.style.cssText = "";
+            }
+          });
+        }
 
         function redrawLocalPad() {
           ctx.fillStyle = "#ffffff";
@@ -2371,7 +2400,7 @@
           for (const st of pictionaryStrokes) {
             if (!st.pts || st.pts.length < 2) continue;
             ctx.strokeStyle = st.color;
-            ctx.lineWidth = st.color === "#ffffff" ? 22 : 7;
+            ctx.lineWidth = st.size || (st.color === "#ffffff" ? 22 : 7);
             ctx.beginPath();
             ctx.moveTo(st.pts[0][0] * pad.width, st.pts[0][1] * pad.height);
             for (let i = 1; i < st.pts.length; i++) {
