@@ -1886,7 +1886,8 @@
       { id: "slalom", name: "🛷 La Descente", storageKey: "soloSlalomBest" },
       { id: "memory", name: "🧠 Mémoire Éclair", storageKey: "soloMemoryBest" },
       { id: "hidden-elf", name: "🧝 Lutin caché", storageKey: "soloHiddenElfBest" },
-      { id: "delivery", name: "🎁 Livraison Express", storageKey: "soloDeliveryBest" }
+      { id: "delivery", name: "🎁 Livraison Express", storageKey: "soloDeliveryBest" },
+      { id: "piano", name: "🎹 Piano Noël", storageKey: "piano_best" }
     ];
 
     async function saveSoloRecord(gameId, score) {
@@ -3039,6 +3040,46 @@
         bella: {
           title: "🎭 Bella Ciao",
           notes: [329.6,440.0,493.9,523.3,440.0,329.6,440.0,493.9,523.3,440.0,329.6,440.0,493.9,523.3,493.9,440.0,523.3,493.9,440.0,659.3,659.3,659.3]
+        },
+        alliwant: {
+          title: "💖 All I Want for Christmas",
+          notes: [392.0,493.9,587.3,659.3,622.3,587.3,493.9,392.0,440.0,493.9,523.3,493.9,440.0,392.0]
+        },
+        lastxmas: {
+          title: "💔 Last Christmas",
+          notes: [659.3,659.3,587.3,440.0,659.3,659.3,587.3,440.0,493.9,523.3,587.3,523.3,493.9,440.0]
+        },
+        letitsnow: {
+          title: "❄️ Let It Snow!",
+          notes: [261.6,261.6,523.3,523.3,493.9,440.0,392.0,349.2,329.6,293.7,261.6,261.6,293.7,329.6]
+        },
+        frosty: {
+          title: "⛄ Frosty the Snowman",
+          notes: [392.0,329.6,349.2,392.0,523.3,493.9,523.3,587.3,523.3,493.9,440.0,392.0]
+        },
+        hymne: {
+          title: "🎻 Hymne à la joie",
+          notes: [329.6,329.6,349.2,392.0,392.0,349.2,329.6,293.7,261.6,261.6,293.7,329.6,329.6,293.7,293.7]
+        },
+        clair: {
+          title: "🌙 Au clair de la lune",
+          notes: [261.6,261.6,261.6,293.7,329.6,293.7,261.6,329.6,293.7,293.7,261.6]
+        },
+        mario: {
+          title: "🍄 Super Mario",
+          notes: [659.3,659.3,659.3,523.3,659.3,784.0,392.0,523.3,392.0,329.6,440.0,493.9,466.2,440.0]
+        },
+        tetris: {
+          title: "🧱 Tetris",
+          notes: [659.3,493.9,523.3,587.3,523.3,493.9,440.0,440.0,523.3,659.3,587.3,523.3,493.9]
+        },
+        harry: {
+          title: "⚡ Harry Potter",
+          notes: [493.9,659.3,784.0,740.0,659.3,987.8,880.0,740.0,659.3,784.0,740.0,622.3,698.5,493.9]
+        },
+        starwars: {
+          title: "⚔️ Star Wars",
+          notes: [392.0,392.0,392.0,523.3,784.0,698.5,659.3,587.3,1046.5,784.0,698.5,659.3,587.3,1046.5,784.0]
         }
       };
 
@@ -3135,6 +3176,7 @@
           const best = Math.max(score, parseInt(localStorage.getItem("piano_best") || "0", 10));
           localStorage.setItem("piano_best", String(best));
           bestEl.textContent = best;
+          saveSoloRecord("piano", best).catch(() => {});
           return;
         }
         tiles = tiles.filter(t => t.y < canvas.height + 20);
