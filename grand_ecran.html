@@ -180,7 +180,7 @@
       box-shadow: 0 0 14px rgba(255, 215, 0, 0.55);
     }
 
-    /* ================= ÉCRANS MODAUX (PIN & DÉMARRER) ================= */
+    /* ================= ÉCRAN DE DÉMARRAGE ================= */
     .gate-overlay {
       position: fixed;
       inset: 0;
@@ -215,31 +215,6 @@
       margin: 0 0 22px 0;
       line-height: 1.5;
     }
-    .pin-input {
-      width: 100%;
-      padding: 14px 18px;
-      border-radius: 18px;
-      border: 3px solid var(--gold);
-      background: white;
-      color: #222;
-      font-size: 1.15rem;
-      font-weight: 700;
-      text-align: center;
-      letter-spacing: 2px;
-      outline: none;
-      margin-bottom: 14px;
-      font-family: inherit;
-    }
-    .pin-error {
-      color: #ffb4b4;
-      background: rgba(200, 20, 20, 0.4);
-      border: 1px solid #ff5252;
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.88rem;
-      margin-bottom: 14px;
-      display: none;
-    }
     .btn-primary-gold {
       width: 100%;
       background: linear-gradient(135deg, #ffd700, #ff9900);
@@ -260,15 +235,6 @@
       text-decoration: none;
       font-size: 0.9rem;
     }
-    @keyframes shakeBox {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-10px); }
-      40% { transform: translateX(10px); }
-      60% { transform: translateX(-8px); }
-      80% { transform: translateX(8px); }
-    }
-    .shake { animation: shakeBox 0.35s ease; }
-
     /* ================= SCÈNE PRINCIPALE MUR PHOTO ================= */
     .tv-stage {
       position: fixed;
@@ -319,13 +285,10 @@
       align-items: center;
       justify-content: center;
     }
-    .photo-frame-tv img {
-      max-width: 86vw;
-      max-height: 63vh;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      display: block;
+    .photo-symbol {
+      padding: clamp(48px, 12vw, 140px);
+      font-size: clamp(5rem, 20vw, 14rem);
+      line-height: 1;
       animation: kenBurns 10s ease-in-out forwards;
     }
     @keyframes kenBurns {
@@ -706,10 +669,94 @@
       border: 3px solid var(--gold);
       object-fit: cover;
     }
+    .holiday-tv-panel {
+      width: min(100%, 1120px);
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 64px);
+      border: 3px solid var(--gold);
+      border-radius: 32px;
+      background: rgba(0, 0, 0, 0.7);
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5);
+    }
+    .holiday-tv-title {
+      margin: 0 0 24px;
+      color: var(--gold);
+      font: clamp(1.7rem, 4vw, 3rem) 'Chango', cursive;
+    }
+    .holiday-tv-name {
+      margin: 16px 0;
+      font: clamp(2.4rem, 9vw, 6.5rem) 'Chango', cursive;
+      overflow-wrap: anywhere;
+    }
+    .holiday-tv-answer {
+      color: #8cffae;
+      font: clamp(1.8rem, 6vw, 4.2rem) 'Chango', cursive;
+      overflow-wrap: anywhere;
+    }
+    .holiday-tv-profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .holiday-tv-avatar {
+      width: clamp(100px, 17vw, 176px);
+      aspect-ratio: 1;
+      border: 5px solid var(--gold);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      object-fit: cover;
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.38);
+    }
+    .gift-opening-reveal {
+      animation: secretSantaReveal 850ms cubic-bezier(0.18, 0.82, 0.26, 1.15) both;
+      text-shadow: 0 0 28px rgba(140, 255, 174, 0.55);
+    }
+    @keyframes secretSantaReveal {
+      0% { opacity: 0; transform: translateY(28px) scale(0.55) rotate(-5deg); filter: blur(9px); }
+      65% { opacity: 1; transform: translateY(-5px) scale(1.08) rotate(2deg); filter: blur(0); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    }
+    .holiday-tv-track {
+      margin: 16px auto;
+      padding: 18px;
+      max-width: 760px;
+      border-radius: 22px;
+      background: rgba(255, 215, 0, 0.12);
+      border: 1px solid rgba(255, 215, 0, 0.55);
+      font-size: clamp(1.4rem, 4vw, 2.8rem);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+    .holiday-tv-queue {
+      display: grid;
+      gap: 8px;
+      max-width: 760px;
+      margin: 20px auto;
+      text-align: left;
+    }
+    .holiday-tv-queue-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .holiday-tv-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .holiday-tv-note { opacity: 0.85; }
     @media (prefers-reduced-motion: reduce) {
       .film-emoji-card,
       .award-bar-fill,
-      .tv-winner-banner { animation: none; transition: none; }
+      .tv-winner-banner,
+      .gift-opening-reveal { animation: none; transition: none; }
     }
   </style>
 </head>
@@ -725,12 +772,11 @@
   <div class="tv-controls" id="tvControls" style="display: none;">
     <button type="button" id="toggleMuteBtn" class="tv-ctrl-btn">🔊 Son activé</button>
     <button type="button" id="fullscreenBtn" class="tv-ctrl-btn">⛶ Plein écran</button>
-    <button type="button" id="lockScreenBtn" class="tv-ctrl-btn">🔒 Verrouiller</button>
     <a href="classement.html" class="tv-ctrl-btn">🏆 Classement</a>
     <a href="menu.html" class="tv-ctrl-btn">🏠 Menu</a>
   </div>
 
-  <!-- Barre de sélection des jeux / modes pour l'animateur -->
+  <!-- Barre de sélection publique des jeux / modes -->
   <nav class="host-dock" id="hostDock" style="display: none;">
     <button type="button" class="dock-btn active" data-mode="photos">📸 Mur Photo</button>
     <button type="button" class="dock-btn" data-mode="quiz">🏆 Quiz Live</button>
@@ -740,36 +786,20 @@
     <button type="button" class="dock-btn" data-mode="film_emoji">🎬 Devine le film</button>
     <button type="button" class="dock-btn" data-mode="awards">🗳️ Awards Flash</button>
     <button type="button" class="dock-btn" data-mode="north_pole">❄️ Enquête au Pôle Nord</button>
+    <button type="button" class="dock-btn" data-mode="gift_opening">🎁 Ouverture des cadeaux</button>
+    <button type="button" class="dock-btn" data-mode="jukebox">🎵 Jukebox</button>
   </nav>
 
-  <!-- 1. PROTECTION PIN -->
-  <div class="gate-overlay" id="pinGateOverlay">
-    <div class="gate-card" id="pinCard">
-      <div class="gate-icon">🔒</div>
-      <h1 class="gate-title">Mode Soirée Protégé</h1>
-      <p class="gate-desc">Entre le code secret pour ouvrir le Grand Écran de la soirée de Noël.</p>
-      <form id="pinForm">
-        <input type="password" id="pinInput" class="pin-input" placeholder="Mot de passe de la soirée 🔒" autocomplete="off" autofocus>
-        <div id="pinError" class="pin-error">Mot de passe incorrect ! Indice : pense à l'esprit de la fête 🎄</div>
-        <button type="submit" class="btn-primary-gold">Déverrouiller ✨</button>
-      </form>
-      <a href="menu.html" class="gate-back-link">← Retour au menu</a>
-    </div>
-  </div>
-
-  <!-- 2. BOUTON INITIAL DÉMARRER LE MODE SOIRÉE -->
-  <div class="gate-overlay" id="startPartyOverlay" style="display: none;">
+  <!-- Le bouton sert uniquement à démarrer l’audio, pas à protéger la page. -->
+  <div class="gate-overlay" id="startPartyOverlay" style="display: flex;">
     <div class="gate-card">
       <div class="gate-icon">📺🎄🎉</div>
       <h1 class="gate-title">Grand Écran Prêt !</h1>
       <p class="gate-desc">
-        Clique sur le bouton ci-dessous pour autoriser les sons automatiques et lancer le Mur Photo &amp; les Jeux Live.
+        Cette page est publique et n’est pas protégée par un compte admin. Clique pour autoriser les sons et lancer les modes soirée. Les images envoyées par les invités ne s’affichent pas sur cet écran.
       </p>
       <button type="button" id="startPartyBtn" class="btn-primary-gold">🎉 Démarrer le mode soirée</button>
-      <div style="display: flex; justify-content: center; gap: 18px; margin-top: 16px;">
-        <button type="button" id="relockFromStartBtn" class="gate-back-link" style="background: none; border: none; cursor: pointer; font-family: inherit; margin-top: 0;">🔒 Verrouiller</button>
-        <a href="menu.html" class="gate-back-link" style="margin-top: 0;">← Retour au menu</a>
-      </div>
+      <a href="menu.html" class="gate-back-link">← Retour au menu</a>
     </div>
   </div>
 
@@ -792,13 +822,13 @@
     <div class="ambient-backdrop" id="ambientBackdrop"></div>
     <div class="empty-wall-state" id="emptyWallState" style="display: none;">
       <div style="font-size: 4rem;">📸🎄✨</div>
-      <h2>En attente de la première photo !</h2>
-      <p>Les invités peuvent envoyer leurs photos depuis <strong>« Envoyer une photo »</strong> sur leur téléphone.</p>
+      <h2>En attente d’un partage photo !</h2>
+      <p>Les invités peuvent envoyer leurs photos depuis <strong>« Envoyer une photo »</strong>. Les images elles-mêmes ne sont pas affichées sur le Grand Écran.</p>
     </div>
 
     <div class="photo-showcase" id="photoShowcase" style="display: none;">
       <div class="photo-frame-tv">
-        <img id="activePhotoImg" src="" alt="Photo de la soirée">
+        <img id="activePhotoImg" src="" alt="Photo de la soirée" style="width: 100%; height: 100%; object-fit: contain; border-radius: 18px; display: block;">
         <div id="spotlightTag" class="spotlight-tag">🆕 EN DIRECT !</div>
       </div>
       <div class="author-bar">
@@ -822,8 +852,10 @@
       collection,
       doc,
       getDoc,
+      getDocs,
       setDoc,
       updateDoc,
+      runTransaction,
       query,
       orderBy,
       onSnapshot
@@ -836,6 +868,7 @@
       PARTY_ROUNDS_COLLECTION,
       PARTY_REACTIONS_COLLECTION,
       DEFAULT_AVATAR,
+      getUserId,
       escapeHtml,
       awardPartyPoints
     } from "./static/java/party-wall-common.js";
@@ -848,18 +881,11 @@
       AWARDS_CATEGORIES
     } from "./static/java/party-games-data.js";
 
-    const PIN_CODE = "noel";
-    const PIN_SESSION_KEY = "partyWallPinUnlocked_v2";
     const TRANSITION_DURATION_MS = 5000;
     const NEW_PHOTO_SPOTLIGHT_MS = 8000;
     const SLIDESHOW_INTERVAL_MS = 10000;
 
     // DOM
-    const pinGateOverlay = document.getElementById("pinGateOverlay");
-    const pinCard = document.getElementById("pinCard");
-    const pinForm = document.getElementById("pinForm");
-    const pinInput = document.getElementById("pinInput");
-    const pinError = document.getElementById("pinError");
     const startPartyOverlay = document.getElementById("startPartyOverlay");
     const startPartyBtn = document.getElementById("startPartyBtn");
 
@@ -898,6 +924,16 @@
     let activeMode = "photos";
     let partyState = { mode: "photos" };
     let connectedPlayers = [];
+    let giftOpeningRoundId = "";
+    let giftOpeningPairs = [];
+    let giftOpeningLoading = false;
+    let giftOpeningLoadError = false;
+    const giftOpeningAvatarCache = new Map();
+    const giftOpeningAvatarLookups = new Map();
+    const giftRevealSoundKeys = new Set();
+    let giftRevealAnimationKey = "";
+    const giftRevealAnimatedKeys = new Set();
+    let partyStateSnapshotReceived = false;
 
     // État Mur Photo
     const photosPool = [];
@@ -920,53 +956,7 @@
       stopBlindTestAudio();
     }
 
-    // ================= 1. PIN & DÉMARRAGE =================
-    function showStartOverlay() {
-      pinGateOverlay.style.display = "none";
-      startPartyOverlay.style.display = "flex";
-    }
-    function lockPartyScreen() {
-      sessionStorage.removeItem(PIN_SESSION_KEY);
-      clearRoundListeners();
-      clearSlideshowTimer();
-      partyStarted = false;
-      startPartyOverlay.style.display = "none";
-      tvStage.style.display = "none";
-      gameTvStage.classList.remove("active");
-      liveBadge.style.display = "none";
-      tvControls.style.display = "none";
-      hostDock.style.display = "none";
-      pinInput.value = "";
-      pinError.style.display = "none";
-      pinGateOverlay.style.display = "flex";
-      pinInput.focus();
-    }
-    document.getElementById("lockScreenBtn")?.addEventListener("click", lockPartyScreen);
-    document.getElementById("relockFromStartBtn")?.addEventListener("click", lockPartyScreen);
-
-    if (sessionStorage.getItem(PIN_SESSION_KEY) === "true") {
-      showStartOverlay();
-    }
-    pinForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const normalized = pinInput.value
-        .trim()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase();
-      if (normalized === PIN_CODE) {
-        sessionStorage.setItem(PIN_SESSION_KEY, "true");
-        pinError.style.display = "none";
-        showStartOverlay();
-      } else {
-        pinError.style.display = "block";
-        pinCard.classList.remove("shake");
-        void pinCard.offsetWidth;
-        pinCard.classList.add("shake");
-        pinInput.value = "";
-        pinInput.focus();
-      }
-    });
+    // ================= 1. DÉMARRAGE AUDIO =================
 
     // ================= 2. AUDIO WEB AUDIO API =================
     function ensureAudioContext() {
@@ -1041,7 +1031,11 @@
       track.notes.forEach(([freq, dur]) => {
         const timerId = setTimeout(() => {
           if (!isMuted && audioCtx) {
-            playTone(freq, audioCtx.currentTime, dur * 0.95, "triangle", 0.18);
+            const t = audioCtx.currentTime;
+            const d = dur * 0.95;
+            playTone(freq, t, d, "triangle", 0.18);
+            playTone(freq * 2, t, d * 0.8, "sine", 0.05);
+            playTone(freq * 0.5, t, d, "sine", 0.08);
           }
         }, offsetMs);
         blindTestTimers.push(timerId);
@@ -1139,6 +1133,17 @@
       }
     }
 
+    function photoPresentationForTv(docSnap) {
+      const data = docSnap.data();
+      return {
+        id: docSnap.id,
+        username: typeof data.username === "string" ? data.username : "Invité",
+        avatar: typeof data.avatar === "string" ? data.avatar : DEFAULT_AVATAR,
+        photoUrl: typeof data.photoUrl === "string" ? data.photoUrl : (typeof data.imageUrl === "string" ? data.imageUrl : ""),
+        caption: typeof data.caption === "string" ? data.caption : ""
+      };
+    }
+
     function renderPhotoOnStage(photo, isSpotlight = false) {
       emptyWallState.style.display = "none";
       photoShowcase.style.display = "flex";
@@ -1147,9 +1152,8 @@
       void photoShowcase.offsetWidth;
       photoShowcase.style.animation = "fadeSlideIn 0.85s ease";
       activePhotoImg.style.animation = "kenBurns 10s ease-in-out forwards";
-
-      activePhotoImg.src = photo.photoUrl;
-      ambientBackdrop.style.backgroundImage = `url("${photo.photoUrl}")`;
+      activePhotoImg.src = photo.photoUrl || "";
+      ambientBackdrop.style.backgroundImage = photo.photoUrl ? `url("${photo.photoUrl}")` : "none";
       activeAuthorAvatar.src = photo.avatar || DEFAULT_AVATAR;
       activeAuthorName.textContent = photo.username || "Invité";
 
@@ -1249,7 +1253,7 @@
           snapshot.forEach(docSnap => {
             if (!seenPhotoIds.has(docSnap.id)) {
               seenPhotoIds.add(docSnap.id);
-              photosPool.push({ id: docSnap.id, ...docSnap.data() });
+              photosPool.push(photoPresentationForTv(docSnap));
             }
           });
           initialSnapshotHandled = true;
@@ -1261,7 +1265,7 @@
         snapshot.docChanges().forEach(ch => {
           if (ch.type === "added" && !seenPhotoIds.has(ch.doc.id)) {
             seenPhotoIds.add(ch.doc.id);
-            newPhotoQueue.push({ id: ch.doc.id, ...ch.doc.data() });
+            newPhotoQueue.push(photoPresentationForTv(ch.doc));
             hasNew = true;
           }
         });
@@ -1340,11 +1344,322 @@
             mode: "north_pole",
             roundId: linkedSession.exists() ? linkedSession.data().roundId || "" : ""
           });
+        } else if (mode === "gift_opening") {
+          giftOpeningRoundId = "";
+          giftOpeningPairs = [];
+          giftOpeningLoading = false;
+          giftOpeningLoadError = false;
+          await setPartyMode({
+            mode: "gift_opening",
+            roundId: rId,
+            phase: "guess",
+            currentIndex: 0
+          });
+        } else if (mode === "jukebox") {
+          await setPartyMode({ mode: "jukebox" });
         }
       });
     });
 
     // ================= 7. RENDU TV DES MODES =================
+    function makeSeededRandom(seedText) {
+      let seed = 2166136261;
+      for (let i = 0; i < seedText.length; i += 1) {
+        seed ^= seedText.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
+      return () => {
+        seed += 0x6D2B79F5;
+        let value = seed;
+        value = Math.imul(value ^ (value >>> 15), value | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function normalizeGiftParticipant(name) {
+      return String(name || "").trim().toLocaleUpperCase("fr-FR");
+    }
+
+    function selectGiftOpeningAvatar(username, players, photos, fallback) {
+      const participantKey = normalizeGiftParticipant(username);
+      const player = players.find(item =>
+        normalizeGiftParticipant(item.username || item.name) === participantKey && typeof item.avatar === "string" && item.avatar.trim()
+      );
+      if (player) return player.avatar;
+      const photo = [...photos].reverse().find(item =>
+        normalizeGiftParticipant(item.username) === participantKey && typeof item.avatar === "string" && item.avatar.trim()
+      );
+      return photo?.avatar || fallback;
+    }
+
+    function findKnownGiftOpeningAvatar(username) {
+      return selectGiftOpeningAvatar(username, connectedPlayers, photosPool, "");
+    }
+
+    async function resolveGiftOpeningAvatar(username) {
+      const participantKey = normalizeGiftParticipant(username);
+      const knownAvatar = findKnownGiftOpeningAvatar(username);
+      if (knownAvatar) {
+        giftOpeningAvatarCache.set(participantKey, knownAvatar);
+        return knownAvatar;
+      }
+      if (giftOpeningAvatarCache.has(participantKey)) return giftOpeningAvatarCache.get(participantKey);
+      if (giftOpeningAvatarLookups.has(participantKey)) return giftOpeningAvatarLookups.get(participantKey);
+
+      const lookup = (async () => {
+        let avatar = DEFAULT_AVATAR;
+        try {
+          const profile = await getDoc(doc(db, "users", getUserId(username)));
+          const profileAvatar = profile.exists() ? profile.data().avatar : "";
+          if (typeof profileAvatar === "string" && profileAvatar.trim()) avatar = profileAvatar;
+        } catch (error) {
+          console.warn("Impossible de charger l’avatar Secret Santa :", error);
+        }
+        avatar = findKnownGiftOpeningAvatar(username) || avatar || DEFAULT_AVATAR;
+        giftOpeningAvatarCache.set(participantKey, avatar);
+        return avatar;
+      })();
+      giftOpeningAvatarLookups.set(participantKey, lookup);
+      try {
+        return await lookup;
+      } finally {
+        giftOpeningAvatarLookups.delete(participantKey);
+      }
+    }
+
+    function setGiftOpeningAvatar(image, avatar) {
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = DEFAULT_AVATAR;
+      };
+      image.src = avatar || DEFAULT_AVATAR;
+    }
+
+    function isNewGiftReveal(state, previousState, hasPreviousState) {
+      return hasPreviousState
+        && state.mode === "gift_opening"
+        && state.phase === "reveal"
+        && (previousState.mode !== "gift_opening"
+          || previousState.phase !== "reveal"
+          || previousState.roundId !== state.roundId
+          || previousState.currentIndex !== state.currentIndex);
+    }
+
+    function playSecretSantaRevealSound() {
+      ensureAudioContext();
+      if (!audioCtx || isMuted) return;
+      const now = audioCtx.currentTime;
+      [[659.25, 0, 0.18], [783.99, 0.12, 0.2], [1046.5, 0.25, 0.3], [1318.51, 0.4, 0.45]]
+        .forEach(([frequency, delay, duration]) => {
+          playTone(frequency, now + delay, duration, "sine", 0.13);
+        });
+    }
+
+    async function loadGiftOpeningPairs(roundId) {
+      giftOpeningRoundId = roundId;
+      giftOpeningPairs = [];
+      giftOpeningLoading = true;
+      giftOpeningLoadError = false;
+      try {
+        const snapshot = await getDocs(collection(db, "results"));
+        const pairs = snapshot.docs
+          .map(resultDoc => {
+            const result = resultDoc.data();
+            return {
+              giver: String(result.player || "").trim(),
+              recipient: String(result.picked || "").trim()
+            };
+          })
+          .filter(pair => pair.giver && pair.recipient);
+        pairs.sort((a, b) => {
+          const aKey = `${a.recipient}\u0000${a.giver}`;
+          const bKey = `${b.recipient}\u0000${b.giver}`;
+          return aKey < bKey ? -1 : aKey > bKey ? 1 : 0;
+        });
+        const random = makeSeededRandom(roundId);
+        for (let i = pairs.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(random() * (i + 1));
+          [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+        }
+        giftOpeningPairs = pairs;
+      } catch (error) {
+        giftOpeningLoadError = true;
+        console.error("Erreur de chargement des cadeaux :", error);
+      } finally {
+        giftOpeningLoading = false;
+        if (activeMode === "gift_opening" && String(partyState.roundId || "") === roundId) {
+          renderGiftOpeningTv(partyState);
+        }
+      }
+    }
+
+    function showHolidayTvError(message) {
+      const panel = gameTvPanel.querySelector(".holiday-tv-panel");
+      if (!panel) return;
+      const notice = document.createElement("p");
+      notice.className = "holiday-tv-note";
+      notice.textContent = message;
+      panel.appendChild(notice);
+    }
+
+    function renderGiftOpeningTv(state) {
+      clearRoundListeners();
+      liveStatusText.textContent = "OUVERTURE DES CADEAUX • À vous de deviner !";
+      const roundId = String(state.roundId || "");
+      if (giftOpeningRoundId !== roundId && !giftOpeningLoading) {
+        loadGiftOpeningPairs(roundId);
+      }
+
+      if (giftOpeningLoading) {
+        gameTvPanel.innerHTML = `<div class="holiday-tv-panel"><h2 class="holiday-tv-title">🎁 Ouverture des cadeaux</h2><p class="tv-question-big">Chargement des participants…</p></div>`;
+        return;
+      }
+      if (giftOpeningRoundId !== roundId) return;
+      if (giftOpeningPairs.length === 0) {
+        gameTvPanel.innerHTML = `<div class="holiday-tv-panel"><h2 class="holiday-tv-title">🎁 Ouverture des cadeaux</h2><p class="tv-question-big">${giftOpeningLoadError ? "Impossible de charger les tirages. Vérifiez la connexion et les autorisations Firestore." : "Aucun tirage Secret Santa n’est disponible pour le moment."}</p></div>`;
+        return;
+      }
+
+      if (state.phase === "complete") {
+        gameTvPanel.innerHTML = `
+          <div class="holiday-tv-panel">
+            <h2 class="holiday-tv-title">🎄 Tous les cadeaux sont ouverts !</h2>
+            <p class="tv-question-big">Merci d’avoir partagé ce moment ensemble ✨</p>
+            <div class="holiday-tv-actions"><button type="button" id="giftOpeningRestartBtn" class="tv-action-btn">🔀 Recommencer au hasard</button></div>
+          </div>`;
+        document.getElementById("giftOpeningRestartBtn").onclick = () => {
+          giftOpeningRoundId = "";
+          giftOpeningPairs = [];
+          giftOpeningLoadError = false;
+          const rId = `gift_opening_${Date.now()}`;
+          setPartyMode({ mode: "gift_opening", roundId: rId, phase: "guess", currentIndex: 0 });
+        };
+        return;
+      }
+
+      const index = Math.max(0, Math.min(Number(state.currentIndex) || 0, giftOpeningPairs.length - 1));
+      const pair = giftOpeningPairs[index];
+      const isRevealed = state.phase === "reveal";
+      const participantKey = normalizeGiftParticipant(pair.recipient);
+      const avatar = findKnownGiftOpeningAvatar(pair.recipient)
+        || giftOpeningAvatarCache.get(participantKey)
+        || DEFAULT_AVATAR;
+      const revealKey = `${roundId}:${index}`;
+      const animateReveal = isRevealed
+        && giftRevealAnimationKey === revealKey
+        && !giftRevealAnimatedKeys.has(revealKey);
+      gameTvPanel.innerHTML = `
+        <div class="holiday-tv-panel">
+          <h2 class="holiday-tv-title">🎁 Qui est le Secret Santa de… ?</h2>
+          <div class="holiday-tv-profile">
+            <img id="giftOpeningParticipantAvatar" class="holiday-tv-avatar" src="${escapeHtml(avatar)}" alt="Photo de ${escapeHtml(pair.recipient)}">
+            <div class="holiday-tv-name">${escapeHtml(pair.recipient)}</div>
+          </div>
+          <p class="tv-question-big">${isRevealed ? "Le Secret Santa est…" : "Faites vos pronostics dans la salle !"}</p>
+          ${isRevealed ? `<div class="holiday-tv-answer ${animateReveal ? "gift-opening-reveal" : ""}">🎅 ${escapeHtml(pair.giver)} 🎁</div>` : ""}
+          <p class="holiday-tv-note">Participant ${index + 1} sur ${giftOpeningPairs.length}</p>
+          <div class="holiday-tv-actions">
+            ${!isRevealed ? `<button type="button" id="giftOpeningRevealBtn" class="tv-action-btn">🎉 Révéler le Secret Santa</button>` : ""}
+            ${isRevealed ? `<button type="button" id="giftOpeningNextBtn" class="tv-action-btn">➡️ ${index + 1 < giftOpeningPairs.length ? "Cadeau suivant" : "Terminer"}</button>` : ""}
+          </div>
+        </div>`;
+      const participantAvatar = document.getElementById("giftOpeningParticipantAvatar");
+      if (participantAvatar) setGiftOpeningAvatar(participantAvatar, avatar);
+        if (animateReveal) giftRevealAnimatedKeys.add(revealKey);
+      resolveGiftOpeningAvatar(pair.recipient).then(resolvedAvatar => {
+        const currentIndex = Math.max(0, Number(partyState.currentIndex) || 0);
+        const currentPair = giftOpeningPairs[currentIndex];
+        if (activeMode !== "gift_opening"
+          || String(partyState.roundId || "") !== roundId
+          || normalizeGiftParticipant(currentPair?.recipient) !== participantKey) return;
+        const currentAvatar = document.getElementById("giftOpeningParticipantAvatar");
+        if (currentAvatar) setGiftOpeningAvatar(currentAvatar, resolvedAvatar);
+      });
+      const stateRef = doc(db, PARTY_STATE_COLLECTION, PARTY_STATE_DOC);
+      const revealBtn = document.getElementById("giftOpeningRevealBtn");
+      if (revealBtn) revealBtn.onclick = async () => {
+        try {
+          await updateDoc(stateRef, { phase: "reveal" });
+        } catch (error) {
+          console.error("Erreur de révélation du Secret Santa :", error);
+          showHolidayTvError("Impossible de révéler le tirage. Vérifiez la connexion et les autorisations Firestore.");
+        }
+      };
+      const nextBtn = document.getElementById("giftOpeningNextBtn");
+      if (nextBtn) nextBtn.onclick = async () => {
+        try {
+          await updateDoc(stateRef, {
+            currentIndex: index + 1,
+            phase: index + 1 < giftOpeningPairs.length ? "guess" : "complete"
+          });
+        } catch (error) {
+          console.error("Erreur de passage au cadeau suivant :", error);
+          showHolidayTvError("Impossible de passer au cadeau suivant. Vérifiez la connexion et les autorisations Firestore.");
+        }
+      };
+    }
+
+    function renderJukeboxTv() {
+      clearRoundListeners();
+      liveStatusText.textContent = "JUKEBOX COLLABORATIF • VOTEZ SUR VOS TÉLÉPHONES";
+      const jukeboxRef = doc(db, PARTY_STATE_COLLECTION, "jukebox");
+      const unsubscribe = onSnapshot(jukeboxRef, (snapshot) => {
+        const requests = snapshot.exists() && Array.isArray(snapshot.data().requests)
+          ? snapshot.data().requests.filter(request => request && !request.playedAt)
+          : [];
+        const sorted = requests.sort((a, b) =>
+          (Array.isArray(b.votes) ? b.votes.length : 0) - (Array.isArray(a.votes) ? a.votes.length : 0)
+          || Number(a.createdAt || 0) - Number(b.createdAt || 0)
+        );
+        const winner = sorted[0];
+        gameTvPanel.innerHTML = `
+          <div class="holiday-tv-panel">
+            <h2 class="holiday-tv-title">🎵 Jukebox de la soirée</h2>
+            ${winner ? `
+              <p class="tv-question-big">Le prochain titre préféré du groupe</p>
+              <div class="holiday-tv-track">${escapeHtml(winner.title)}${winner.artist ? ` — ${escapeHtml(winner.artist)}` : ""}</div>
+              <p class="holiday-tv-note">👍 ${Array.isArray(winner.votes) ? winner.votes.length : 0} vote${Array.isArray(winner.votes) && winner.votes.length === 1 ? "" : "s"} • Demandé par ${escapeHtml(winner.requestedBy || "un invité")}</p>
+              <div class="holiday-tv-actions"><button type="button" id="jukeboxPlayedBtn" class="tv-action-btn">✅ Titre lancé sur l’enceinte</button></div>
+            ` : `<p class="tv-question-big">Pas encore de demande. Ajoutez vos titres et votez depuis vos téléphones !</p>`}
+            ${sorted.length > 1 ? `<div class="holiday-tv-queue">${sorted.slice(1, 6).map((request, index) => `
+              <div class="holiday-tv-queue-item"><span>${index + 2}. ${escapeHtml(request.title)}${request.artist ? ` — ${escapeHtml(request.artist)}` : ""}</span><strong>👍 ${Array.isArray(request.votes) ? request.votes.length : 0}</strong></div>
+            `).join("")}</div>` : ""}
+            <p class="holiday-tv-note">Spotify Free : l’organisateur démarre manuellement le titre sur l’enceinte.</p>
+          </div>`;
+        const playedBtn = document.getElementById("jukeboxPlayedBtn");
+        if (playedBtn && winner) {
+          playedBtn.onclick = async () => {
+            try {
+              const marked = await runTransaction(db, async transaction => {
+                const latest = await transaction.get(jukeboxRef);
+                const latestRequests = latest.exists() && Array.isArray(latest.data().requests) ? [...latest.data().requests] : [];
+                const currentQueue = latestRequests
+                  .filter(item => item && !item.playedAt)
+                  .sort((a, b) =>
+                    (Array.isArray(b.votes) ? b.votes.length : 0) - (Array.isArray(a.votes) ? a.votes.length : 0)
+                    || Number(a.createdAt || 0) - Number(b.createdAt || 0)
+                  );
+                const request = currentQueue[0];
+                if (!request || request.id !== winner.id) return false;
+                request.playedAt = Date.now();
+                transaction.set(jukeboxRef, { requests: latestRequests, updatedAt: Date.now() });
+                return true;
+              });
+              if (!marked) showHolidayTvError("La file a changé depuis l’affichage. Vérifiez le nouveau titre gagnant avant de le marquer comme lancé.");
+            } catch (error) {
+              console.error("Erreur de mise à jour du jukebox :", error);
+              showHolidayTvError("Impossible de mettre à jour la file. Vérifiez la connexion et les autorisations Firestore.");
+            }
+          };
+        }
+      }, error => {
+        gameTvPanel.innerHTML = `<div class="holiday-tv-panel"><h2 class="holiday-tv-title">🎵 Jukebox indisponible</h2><p class="tv-question-big">Impossible de charger la file musicale. Vérifiez la connexion et les autorisations Firestore.</p></div>`;
+        console.error("Erreur d’écoute du jukebox :", error);
+      });
+      roundUnsubscribes.push(unsubscribe);
+    }
+
     function renderQuizTv(state) {
       clearRoundListeners();
       liveStatusText.textContent = "QUIZ LIVE • Téléphones actifs !";
@@ -2036,7 +2351,17 @@
     function startPartyStateListener() {
       onSnapshot(doc(db, PARTY_STATE_COLLECTION, PARTY_STATE_DOC), (snap) => {
         const state = snap.exists() ? snap.data() : { mode: "photos" };
+        const previousState = partyState;
+        if (isNewGiftReveal(state, previousState, partyStateSnapshotReceived)) {
+          const revealKey = `${state.roundId || ""}:${Number(state.currentIndex) || 0}`;
+          if (!giftRevealSoundKeys.has(revealKey)) {
+            giftRevealSoundKeys.add(revealKey);
+            giftRevealAnimationKey = revealKey;
+            playSecretSantaRevealSound();
+          }
+        }
         partyState = state;
+        partyStateSnapshotReceived = true;
         const newMode = state.mode || "photos";
         activeMode = newMode;
 
@@ -2061,9 +2386,129 @@
           else if (newMode === "film_emoji") renderFilmEmojiTv(state);
           else if (newMode === "awards") renderAwardsTv(state);
           else if (newMode === "north_pole") renderNorthPoleTv(state);
+          else if (newMode === "gift_opening") renderGiftOpeningTv(state);
+          else if (newMode === "jukebox") renderJukeboxTv();
         }
       });
     }
+    // --- Admin Live Controls (Soundboard, Announcements, Secret Santa) ---
+    let lastSoundTs = 0;
+    let lastAnnounceTs = 0;
+    let lastSsTs = 0;
+
+    function playAdminSound(type) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        if (type === "bells") {
+          [880, 1108, 1318, 1760].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.12);
+            gain.gain.setValueAtTime(0.25, now + i * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.5);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.12);
+            osc.stop(now + i * 0.12 + 0.55);
+          });
+        } else if (type === "drumroll") {
+          for (let i = 0; i < 16; i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(120 + (i % 3) * 15, now + i * 0.08);
+            gain.gain.setValueAtTime(0.2, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.07);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.08);
+          }
+        } else if (type === "hohoho") {
+          [196, 174, 146].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now + i * 0.28);
+            gain.gain.setValueAtTime(0.18, now + i * 0.28);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.28 + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.28);
+            osc.stop(now + i * 0.28 + 0.25);
+          });
+        } else if (type === "applause") {
+          const bufferSize = ctx.sampleRate * 1.5;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
+          noise.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start(now);
+        }
+      } catch (e) {
+        console.warn("AudioContext bloqué:", e);
+      }
+    }
+
+    function showTvBanner(text) {
+      let banner = document.getElementById("adminLiveBanner");
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "adminLiveBanner";
+        banner.style.cssText = "position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,#830303,#b91c1c);color:#ffd700;border:2px solid #ffd700;border-radius:18px;padding:18px 34px;font-family:'Chango',cursive;font-size:1.8rem;box-shadow:0 12px 40px rgba(0,0,0,0.65);text-align:center;transition:opacity 0.3s ease;";
+        document.body.appendChild(banner);
+      }
+      banner.textContent = text;
+      banner.style.opacity = "1";
+      banner.style.display = "block";
+      clearTimeout(banner._timer);
+      banner._timer = setTimeout(() => { banner.style.opacity = "0"; setTimeout(() => { banner.style.display = "none"; }, 300); }, 7000);
+    }
+
+    onSnapshot(doc(db, "party_control", "soundboard"), (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data();
+      if (d.triggeredAt && d.triggeredAt > lastSoundTs) {
+        lastSoundTs = d.triggeredAt;
+        playAdminSound(d.sound);
+      }
+    });
+
+    onSnapshot(doc(db, "party_control", "announcement"), (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data();
+      if (d.triggeredAt && d.triggeredAt > lastAnnounceTs && d.message) {
+        lastAnnounceTs = d.triggeredAt;
+        showTvBanner(d.message);
+      }
+    });
+
+    onSnapshot(doc(db, "party_control", "secret_santa"), (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data();
+      if (d.triggeredAt && d.triggeredAt > lastSsTs) {
+        lastSsTs = d.triggeredAt;
+        if (d.action === "start") {
+          showTvBanner("🎁 Ouverture des cadeaux Secret Santa !");
+          if (typeof renderGiftOpeningTv === "function") renderGiftOpeningTv({});
+        } else if (d.action === "next") {
+          showTvBanner("➡️ Participant suivant au sapin !");
+        } else if (d.action === "reveal") {
+          playAdminSound("bells");
+          showTvBanner("✨ RÉVÉLATION DU SECRET SANTA ! ✨");
+        } else if (d.action === "stop") {
+          showTvBanner("🎄 Fin de la session Secret Santa");
+        }
+      }
+    });
   </script>
 
   <script src="static/java/audio.js"></script>

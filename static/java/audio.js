@@ -209,6 +209,8 @@
       .motion-setting { justify-content:flex-start !important; min-height:44px; }
       .settings-music { display:grid; gap:8px; padding-top:10px; border-top:1px solid rgba(255,215,0,.35); }
       .settings-music > span { overflow:hidden; color:#ffd700; text-overflow:ellipsis; white-space:nowrap; }
+      .game-audio-settings { max-height:75vh; overflow-y:auto; overscroll-behavior:contain; }
+      body.gameboy-open .game-audio-panel { z-index:29999; }
       @media(max-width:480px) { .game-audio-panel { right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); } .game-audio-panel[open] { width:min(320px,calc(100vw - 16px)); } .game-audio-settings { padding:11px; } }
     `;
     document.head.appendChild(style);

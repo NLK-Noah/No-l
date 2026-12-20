@@ -76,6 +76,9 @@ const FRIEND_GAME_RULES = [
   { id: "kart", name: "Grinch Kart 3D", players: "2 à 8", description: "Choisissez un pilote et un circuit; utilisez les commandes tactiles pour terminer les trois tours." },
   { id: "puissance4", name: "Puissance 4", players: "exactement 2", description: "À tour de rôle, alignez quatre jetons horizontalement, verticalement ou en diagonale." }
 ];
+const HOST_HEARTBEAT_MS = 30_000;
+const HOST_STALE_MS = 90_000;
+const HOST_MONITOR_MS = 10_000;
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -180,9 +183,13 @@ export function mountFriendGames({ db, container, user, isActive }) {
   let errorMessage = "";
   let busy = false;
   let reconnecting = false;
+  let hostDisconnected = false;
   let hasRendered = false;
   let subscriptions = [];
   let countdownInterval = null;
+  let hostHeartbeatTimer = null;
+  let hostMonitorTimer = null;
+  let lastHostHeartbeatSentAt = 0;
   let kartRenderer = null;
   let kartRendererLoading = false;
   let kartRemounting = false;
@@ -220,6 +227,16 @@ export function mountFriendGames({ db, container, user, isActive }) {
   function stopListening() {
     subscriptions.forEach(unsubscribe => unsubscribe());
     subscriptions = [];
+    if (hostHeartbeatTimer) {
+      clearInterval(hostHeartbeatTimer);
+      hostHeartbeatTimer = null;
+    }
+    if (hostMonitorTimer) {
+      clearInterval(hostMonitorTimer);
+      hostMonitorTimer = null;
+    }
+    hostDisconnected = false;
+    lastHostHeartbeatSentAt = 0;
     destroyFriend3DRenderer();
     friend3DRendererLoading = false;
     if (kartRenderer) {
@@ -251,23 +268,81 @@ export function mountFriendGames({ db, container, user, isActive }) {
     }, 1000);
   }
 
+  async function writeHostHeartbeat() {
+    if (!session || session.hostId !== user.id || session.status === "closed" || !navigator.onLine) return;
+    const now = Date.now();
+    if (now - lastHostHeartbeatSentAt < HOST_HEARTBEAT_MS - 1000) return;
+    lastHostHeartbeatSentAt = now;
+    try {
+      await updateDoc(sessionRef(activeCode), { hostLastSeenAt: now });
+    } catch (error) {
+      notifyError(error);
+    }
+  }
+
+  function refreshHostPresence() {
+    const lastSeenAt = Number(session?.hostLastSeenAt);
+    const disconnected = Boolean(
+      navigator.onLine &&
+      session &&
+      session.hostId !== user.id &&
+      Number.isFinite(lastSeenAt) &&
+      lastSeenAt > 0 &&
+      Date.now() - lastSeenAt > HOST_STALE_MS
+    );
+    if (disconnected !== hostDisconnected) {
+      hostDisconnected = disconnected;
+      render();
+    }
+  }
+
+  function startHostPresenceMonitor() {
+    if (!hostHeartbeatTimer) {
+      hostHeartbeatTimer = setInterval(() => {
+        if (session?.hostId === user.id) void writeHostHeartbeat();
+      }, HOST_HEARTBEAT_MS);
+    }
+    if (!hostMonitorTimer) hostMonitorTimer = setInterval(refreshHostPresence, HOST_MONITOR_MS);
+    refreshHostPresence();
+    if (session?.hostId === user.id) void writeHostHeartbeat();
+  }
+
+  function friendlyErrorMessage(error) {
+    const code = error?.code || "";
+    if (code.endsWith("unavailable") || code.endsWith("network-request-failed") || !navigator.onLine) {
+      return "Connexion perdue. Vérifie ton réseau puis réessaie.";
+    }
+    if (code.endsWith("permission-denied")) {
+      return "Action refusée par le salon. Reconnecte-toi puis réessaie.";
+    }
+    if (code.endsWith("not-found")) return "Ce salon ou cette manche n’existe plus.";
+    if (code.endsWith("deadline-exceeded")) return "Le serveur ne répond pas. Réessaie dans un instant.";
+    return error?.message || "Une erreur est survenue. Réessaie.";
+  }
+
   function notifyError(error) {
     reconnecting = false;
-    errorMessage = error?.message || "Une erreur est survenue. Réessaie.";
+    errorMessage = friendlyErrorMessage(error);
     render();
   }
 
   function connectionNotice() {
+    const notices = [];
     if (!navigator.onLine) {
-      return `<div class="points-toast friend-offline" role="status">📡 Connexion perdue. Ton salon est conservé sur cet appareil et reprendra dès le retour du réseau.</div>`;
+      notices.push(`<div class="points-toast friend-offline" role="status">📡 Connexion perdue. Ton salon est conservé sur cet appareil et reprendra dès le retour du réseau.</div>`);
+    } else if (reconnecting) {
+      notices.push(`<div class="points-toast friend-offline" role="status">🔄 Reconnexion au salon en cours…</div>`);
+    } else if (errorMessage && activeCode) {
+      notices.push(`<div class="points-toast friend-error" role="alert">${escapeHtml(errorMessage)} <button type="button" class="friend-retry-button" data-friend-action="retry-session">Réessayer</button></div>`);
+    } else if (errorMessage) {
+      notices.push(`<div class="points-toast friend-error" role="alert">${escapeHtml(errorMessage)}</div>`);
     }
-    if (reconnecting) {
-      return `<div class="points-toast friend-offline" role="status">🔄 Reconnexion au salon en cours…</div>`;
+    if (hostDisconnected) {
+      notices.push(`<div class="points-toast friend-offline" role="status">👑 L’hôte semble déconnecté. ${session?.status === "waiting"
+        ? `<button type="button" class="friend-retry-button" data-friend-action="take-over-host">Prendre la relève</button>`
+        : "La partie est conservée; l’hôte devra revenir pour les actions de gestion."}</div>`);
     }
-    if (errorMessage && activeCode) {
-      return `<div class="points-toast friend-error" role="alert">${escapeHtml(errorMessage)} <button type="button" class="friend-retry-button" data-friend-action="retry-session">Réessayer</button></div>`;
-    }
-    return errorMessage ? `<div class="points-toast friend-error" role="alert">${escapeHtml(errorMessage)}</div>` : "";
+    return notices.join("");
   }
 
   function listenToSession(code) {
@@ -283,6 +358,8 @@ export function mountFriendGames({ db, container, user, isActive }) {
     roleCardVisible = false;
     lastNorthPoleNight = 0;
     errorMessage = "";
+    hostDisconnected = false;
+    lastHostHeartbeatSentAt = 0;
     localStorage.setItem("friendGameSessionCode", code);
 
     subscriptions.push(onSnapshot(sessionRef(code), snapshot => {
@@ -297,6 +374,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
       }
       session = { id: snapshot.id, ...snapshot.data() };
       reconnecting = false;
+      startHostPresenceMonitor();
       startCountdown();
       render();
     }, notifyError));
@@ -340,6 +418,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
           transaction.set(ref, {
             hostId: user.id,
             hostName: user.name,
+            hostLastSeenAt: Date.now(),
             gameType,
             ...(gameType === "kart" ? { trackId: KART_TRACKS[0].id } : {}),
             status: "waiting",
@@ -1118,6 +1197,39 @@ export function mountFriendGames({ db, container, user, isActive }) {
     localStorage.removeItem("friendGameSessionCode");
   }
 
+  async function takeOverHost() {
+    if (!session || session.status !== "waiting" || !activeCode) {
+      throw new Error("La relève n’est possible que dans un salon en attente.");
+    }
+    const code = activeCode;
+    await runTransaction(db, async transaction => {
+      const ref = sessionRef(code);
+      const snapshot = await transaction.get(ref);
+      if (!snapshot.exists()) throw new Error("Ce salon n’existe plus.");
+      const current = snapshot.data();
+      if (current.hostId === user.id) return;
+      if (current.status !== "waiting") throw new Error("La partie a déjà commencé.");
+      const lastSeenAt = Number(current.hostLastSeenAt);
+      if (!lastSeenAt || Date.now() - lastSeenAt <= HOST_STALE_MS) {
+        throw new Error("L’hôte est encore actif. Réessaie dans un instant.");
+      }
+      const playerSnapshot = await transaction.get(memberRef(code, user.id));
+      const playerIds = Array.isArray(current.playerIds) ? current.playerIds : [];
+      if (!playerSnapshot.exists() || !playerIds.includes(user.id)) {
+        throw new Error("Tu ne fais plus partie de ce salon.");
+      }
+      transaction.update(ref, {
+        hostId: user.id,
+        hostName: user.name,
+        hostLastSeenAt: Date.now()
+      });
+    });
+    session = { ...session, hostId: user.id, hostName: user.name, hostLastSeenAt: Date.now() };
+    lastHostHeartbeatSentAt = session.hostLastSeenAt;
+    hostDisconnected = false;
+    errorMessage = "";
+  }
+
   function renderLobby() {
     container.innerHTML = `
       ${!navigator.onLine || errorMessage ? connectionNotice() : ""}
@@ -1269,7 +1381,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
         <p class="friend-secret-reveal">Le mot était <strong>${escapeHtml(reveal.word || "")}</strong></p>
         <div class="friend-clues">${(reveal.roles || []).map(role => `<div>${escapeHtml(role.username)} — ${role.role === "imposteur" ? "🕵️ Imposteur" : "✅ Joueur"}</div>`).join("")}</div>
         <div class="friend-clues">${Object.entries(reveal.voteCounts || {}).map(([playerId, count]) => `<div>${escapeHtml(memberById.get(playerId)?.username || "Joueur")} : ${count} vote${count > 1 ? "s" : ""}</div>`).join("")}</div>
-        ${session.hostId === user.id ? `<button type="button" class="btn-gold" data-friend-action="next-imposteur-round">🔄 Rejouer une manche</button>` : ""}
+        ${session.hostId === user.id ? `<button type="button" class="btn-gold" data-friend-action="next-imposteur-round">🔄 Rejouer une manche</button>` : `<p class="mission-note">⏳ En attente de l’hôte pour lancer la manche suivante.</p>`}
       `;
     }
 
@@ -1322,6 +1434,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
       </div>
       ${renderFriendScoreboard()}
       ${session.hostId === user.id ? `<button type="button" class="btn-gold" data-friend-action="next-secret-round">🔄 Lancer le tour suivant</button>` : ""}
+      ${round.phase === "found" && session.hostId !== user.id ? `<p class="mission-note">⏳ En attente de l’hôte pour lancer le tour suivant.</p>` : ""}
       <button type="button" class="friend-text-button" data-friend-action="exit">Quitter la partie</button>
     `;
   }
@@ -1352,15 +1465,19 @@ export function mountFriendGames({ db, container, user, isActive }) {
 
   async function submitDuelAction(action) {
     if (!round || round.phase !== "fight") return;
-    const landedHit = await runTransaction(db, async transaction => {
+    const result = await runTransaction(db, async transaction => {
       const [roundSnapshot, moveSnapshot] = await Promise.all([
         transaction.get(roundRef(activeCode)),
         transaction.get(doc(db, SESSION_COLLECTION, activeCode, "moves", user.id))
       ]);
-      if (!roundSnapshot.exists()) return;
+      if (!roundSnapshot.exists()) return { message: "Le combat n’existe plus." };
       const state = roundSnapshot.data();
-      if (state.phase !== "fight") return;
-      if (moveSnapshot.exists() && (moveSnapshot.data().cooldownUntil || 0) > Date.now()) return;
+      if (state.phase !== "fight") return { message: "Cette manche est déjà terminée." };
+      const cooldownUntil = moveSnapshot.exists() ? moveSnapshot.data().cooldownUntil || 0 : 0;
+      if (cooldownUntil > Date.now()) {
+        const seconds = Math.max(0.1, Math.ceil((cooldownUntil - Date.now()) / 100) / 10);
+        return { message: `Récupération : attends ${seconds.toFixed(1)} s avant ta prochaine action.` };
+      }
 
       const side = state.fighter1.playerId === user.id ? "fighter1" : "fighter2";
       const opponentSide = side === "fighter1" ? "fighter2" : "fighter1";
@@ -1369,6 +1486,8 @@ export function mountFriendGames({ db, container, user, isActive }) {
       const now = Date.now();
       let cooldown = 260;
       let landed = false;
+      let blockedHit = false;
+      let appliedDamage = 0;
       const minimumSeparation = 9;
       const currentX = Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, Number(fighter.x) || (side === "fighter1" ? 30 : 70)));
       const opponentX = Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, Number(opponent.x) || (side === "fighter1" ? 70 : 30)));
@@ -1398,9 +1517,11 @@ export function mountFriendGames({ db, container, user, isActive }) {
         const distance = opponentX - currentX;
         if (distance * attackDirection > 0 && Math.abs(distance) <= range) {
           landed = true;
-          const blocked = (opponent.blockUntil || 0) > now;
-          opponent.health = Math.max(0, opponent.health - (blocked ? Math.ceil(damage / 2) : damage));
-          const knockback = blocked ? 2 : action === "kick" ? 6 : 4;
+          blockedHit = (opponent.blockUntil || 0) > now;
+          appliedDamage = blockedHit ? Math.ceil(damage / 2) : damage;
+          opponent.health = Math.max(0, opponent.health - appliedDamage);
+          if (!blockedHit) opponent.action = "hit";
+          const knockback = blockedHit ? 2 : action === "kick" ? 6 : 4;
           opponent.x = Math.max(DUEL_MIN_X, Math.min(DUEL_MAX_X, opponentX + attackDirection * knockback));
           opponent.x = side === "fighter1"
             ? Math.max(opponent.x, currentX + minimumSeparation)
@@ -1423,11 +1544,19 @@ export function mountFriendGames({ db, container, user, isActive }) {
         [opponentSide]: opponent,
         phase: finished ? "finished" : "fight",
         winnerId: finished ? user.id : "",
+        [`${side}ActionAt`]: now,
+        ...(landed && !blockedHit ? { [`${opponentSide}ActionAt`]: now } : {}),
+        lastAction: action,
+        lastActionBy: user.id,
+        lastActionHit: landed,
+        lastActionBlocked: blockedHit,
+        lastActionDamage: appliedDamage,
         lastActionAt: now
       });
-      return landed;
+      return { landedHit: landed };
     });
-    if (landedHit) window.gameSound?.play("hit");
+    if (result?.message) throw new Error(result.message);
+    if (result?.landedHit) window.gameSound?.play("hit");
   }
 
   async function rematchDuel() {
@@ -1440,7 +1569,11 @@ export function mountFriendGames({ db, container, user, isActive }) {
         phase: "fight",
         fighter1: { ...state.fighter1, health: 100, x: 30, action: "idle" },
         fighter2: { ...state.fighter2, health: 100, x: 70, action: "idle" },
-        winnerId: ""
+        winnerId: "",
+        lastAction: "",
+        lastActionAt: 0,
+        fighter1ActionAt: 0,
+        fighter2ActionAt: 0
       });
     });
   }
@@ -1479,6 +1612,13 @@ export function mountFriendGames({ db, container, user, isActive }) {
     const opponentFighter = round[opponentSide];
     const ownMember = members.find(member => member.id === user.id);
     const opponentMember = members.find(member => member.id === opponentFighter.playerId);
+    const actionNames = { left: "se déplace vers la gauche", right: "se déplace vers la droite", block: "se protège", punch: "lance un coup de poing", kick: "lance un coup de pied" };
+    const actionPlayer = members.find(member => member.id === round.lastActionBy)?.username || "Un joueur";
+    const actionFeedback = round.lastAction
+      ? round.lastActionHit
+        ? `${actionPlayer} touche avec son ${round.lastAction === "kick" ? "coup de pied" : "coup de poing"}${round.lastActionBlocked ? ` — bloqué, ${round.lastActionDamage} dégâts` : ` — ${round.lastActionDamage} dégâts`} !`
+        : `${actionPlayer} ${actionNames[round.lastAction] || "agit"}.`
+      : "Bloque, déplace-toi et frappe quand l’adversaire est à portée.";
 
     const duelKey = gameboyKey("duel", round.roundNumber);
     const duelActive = round.phase === "fight" || round.phase === "finished";
@@ -1503,11 +1643,12 @@ export function mountFriendGames({ db, container, user, isActive }) {
                 </div>
               </div>
               ${friendSceneMarkup("Arène de combat 3D de Noël")}
+              ${round.phase === "fight" ? `<p class="duel-action-feedback ${round.lastActionHit ? "is-hit" : ""}" role="status" aria-live="polite">${escapeHtml(actionFeedback)}</p>` : ""}
               ${round.phase === "finished" ? `<div class="points-toast">${round.winnerId === user.id ? "🎉 Victoire ! Tu as remporté le duel !" : "❄️ Défaite... Ton adversaire remporte la manche !"}</div><p class="friend-series-score">Victoires en série : ${escapeHtml(seriesScore)} • PV restants : ${ownFighter.health}–${opponentFighter.health}</p>` : ""}
             </div>
           </div>
           ${round.phase === "finished" ? `
-            ${session.hostId === user.id ? `<button type="button" class="btn-gold" data-friend-action="duel-rematch">🔄 Rejouer</button>` : ""}
+            ${session.hostId === user.id ? `<button type="button" class="btn-gold" data-friend-action="duel-rematch">🔄 Rejouer</button>` : `<p class="mission-note">⏳ En attente de l’hôte pour relancer le duel.</p>`}
           ` : `
             <div class="gameboy-controls" aria-label="Commandes du duel">
               <div class="gameboy-dpad">
@@ -1523,6 +1664,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
               </div>
             </div>
             <div class="gameboy-mini-controls" aria-hidden="true"><span>SELECT</span><span>START</span></div>
+            <p class="mission-note duel-help">Flèches : bouger/bloquer · A : poing · B : pied</p>
           `}
           <button type="button" class="friend-text-button" data-friend-action="exit">Quitter le duel</button>
         </div>
@@ -1664,6 +1806,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
           ${cells}
         </div>
         ${round.phase === "finished" && session.hostId === user.id ? `<button type="button" class="btn-gold power4-rematch" data-friend-action="puissance4-rematch">🔄 Rejouer (l’autre joueur commence)</button>` : ""}
+        ${round.phase === "finished" && session.hostId !== user.id ? `<p class="mission-note">⏳ En attente de l’hôte pour relancer la partie.</p>` : ""}
         <button type="button" class="friend-text-button" data-friend-action="exit">Quitter la partie</button>
       </section>
     `;
@@ -1719,6 +1862,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
             </div>
             <button type="button" class="btn-gold" data-friend-action="kart-rematch">🏁 Rejouer sur ce circuit</button>
           ` : ""}
+          ${round.phase === "finished" && session.hostId !== user.id ? `<p class="mission-note">⏳ En attente de l’hôte pour choisir le prochain circuit.</p>` : ""}
           <div class="gameboy-controls kart-controls" aria-label="Commandes de conduite">
             <div class="gameboy-dpad">
               <button type="button" class="gameboy-dpad-up kart-accelerate" data-kart-input="accelerate" aria-label="Accélérer">▲</button>
@@ -2139,6 +2283,8 @@ export function mountFriendGames({ db, container, user, isActive }) {
         const code = activeCode || localStorage.getItem("friendGameSessionCode") || "";
         if (!/^\d{6}$/.test(code)) throw new Error("Aucun salon à reprendre n’a été trouvé.");
         listenToSession(code);
+      } else if (action === "take-over-host") {
+        await takeOverHost();
       } else if (action === "toggle-role-card") {
         roleCardVisible = !roleCardVisible;
       } else if (action === "display-tv") {
@@ -2211,6 +2357,26 @@ export function mountFriendGames({ db, container, user, isActive }) {
     dispatch(button.dataset.friendAction, button);
   });
 
+  window.addEventListener("keydown", event => {
+    if (event.repeat || !isActive() || session?.gameType !== "duel" || round?.phase !== "fight") return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest("input, textarea, select, a, [contenteditable='true']")) return;
+    const actionByKey = {
+      ArrowLeft: "left",
+      ArrowRight: "right",
+      ArrowUp: "block",
+      ArrowDown: "block",
+      KeyA: "punch",
+      KeyB: "kick"
+    };
+    const action = actionByKey[event.code];
+    if (!action) return;
+    const button = container.querySelector(`[data-friend-action="duel-action"][data-duel-action="${action}"]`);
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    dispatch("duel-action", button);
+  });
+
   container.addEventListener("submit", async event => {
     if (!["friendJoinForm", "friendClueForm", "friendGuessForm", "northNightForm", "northVoteForm"].includes(event.target.id)) return;
     event.preventDefault();
@@ -2252,6 +2418,7 @@ export function mountFriendGames({ db, container, user, isActive }) {
 
   window.addEventListener("offline", () => {
     reconnecting = false;
+    hostDisconnected = false;
     render();
   });
   window.addEventListener("online", () => {

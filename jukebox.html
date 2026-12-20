@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#830303">
+  <title>Jukebox de Noël 🎵</title>
+  <link rel="icon" type="image/png" href="static/png/naima.png">
+  <link href="https://fonts.googleapis.com/css2?family=Chango&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/noel-3d.css">
+  <link rel="stylesheet" href="static/css/transitions.css">
+  <style>
+    * { box-sizing: border-box; }
+    #snow-container { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .snowflake { position: absolute; top: -15px; color: white; opacity: .55; animation: jukeboxSnow linear infinite; }
+    @keyframes jukeboxSnow { to { transform: translateY(110vh); opacity: .1; } }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 22px 14px 40px;
+      color: white;
+      background: radial-gradient(circle at top, #17452e, #06140c 75%) fixed;
+      font-family: Poppins, sans-serif;
+    }
+    main { position: relative; z-index: 1; width: min(100%, 760px); margin: auto; }
+    a { color: #ffe28a; font-weight: 700; text-decoration: none; }
+    .jukebox-card {
+      margin-top: 22px;
+      padding: clamp(20px, 5vw, 34px);
+      border: 2px solid #ffd700;
+      border-radius: 26px;
+      background: rgba(0, 0, 0, .62);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .4);
+    }
+    h1 { margin: 0 0 8px; color: #ffd700; font: clamp(1.8rem, 7vw, 3rem) Chango, cursive; }
+    .subtitle { margin: 0 0 22px; color: #e9f4e9; }
+    label { display: block; margin: 14px 0 6px; font-weight: 700; }
+    input {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1px solid rgba(255, 215, 0, .7);
+      border-radius: 12px;
+      font: inherit;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 17px;
+      background: linear-gradient(135deg, #ffd700, #ffab18);
+      color: #2b1800;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    .submit-row { margin-top: 16px; }
+    .status { min-height: 1.5em; margin: 12px 0; }
+    .status.error { color: #ffaaa0; }
+    .status.success { color: #9dffb0; }
+    .track-list { display: grid; gap: 12px; margin-top: 18px; }
+    .track {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid rgba(255, 215, 0, .35);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .08);
+    }
+    .track.winner { border-color: #ffd700; background: rgba(255, 215, 0, .14); }
+    .track-meta { min-width: 0; overflow-wrap: anywhere; }
+    .track-title { font-weight: 800; }
+    .track-artist { color: #d3ded5; font-size: .9rem; }
+    .track-vote { flex: 0 0 auto; }
+    .empty { color: #d3ded5; text-align: center; padding: 18px 6px; }
+    @media (max-width: 480px) {
+      .track { align-items: flex-start; flex-direction: column; }
+      .track-vote { align-self: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div id="snow-container" aria-hidden="true"></div>
+  <main>
+    <a href="menu.html">← Retour au menu</a>
+    <section class="jukebox-card">
+      <h1>🎵 Jukebox de Noël</h1>
+      <p class="subtitle">Propose un titre et vote pour la prochaine chanson. Le plus voté s’affiche sur le Grand Écran.</p>
+      <form id="requestForm">
+        <label for="songTitle">Titre</label>
+        <input id="songTitle" name="title" maxlength="100" required placeholder="Ex. All I Want for Christmas Is You">
+        <label for="songArtist">Artiste (facultatif)</label>
+        <input id="songArtist" name="artist" maxlength="80" placeholder="Ex. Mariah Carey">
+        <div class="submit-row"><button id="submitBtn" type="submit">➕ Ajouter à la file</button></div>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite">Connexion au jukebox…</p>
+      <h2>File de la soirée</h2>
+      <div id="trackList" class="track-list"><p class="empty">Chargement des titres…</p></div>
+      <p class="subtitle">Pas de connexion Spotify requise : l’organisateur démarre manuellement le titre sur Spotify Free et l’enceinte.</p>
+    </section>
+  </main>
+  <script type="module">
+    import { db } from "./static/java/firebase-init.js";
+    import { doc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const username = (localStorage.getItem("username") || "").trim();
+    const jukeboxRef = doc(db, "party_state", "jukebox");
+    const form = document.getElementById("requestForm");
+    const titleInput = document.getElementById("songTitle");
+    const artistInput = document.getElementById("songArtist");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusEl = document.getElementById("status");
+    const trackList = document.getElementById("trackList");
+    const userKey = value => String(value || "").trim().toLocaleLowerCase("fr-FR");
+    const normalizeSong = value => String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLocaleLowerCase("fr-FR")
+      .replace(/\s+/g, " ");
+    const escapeHtml = value => String(value || "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[char]);
+
+    function setStatus(message, type = "") {
+      statusEl.textContent = message;
+      statusEl.className = `status ${type}`;
+    }
+
+    function renderQueue(requests) {
+      const active = requests.filter(request => request && !request.playedAt);
+      active.sort((a, b) => (Array.isArray(b.votes) ? b.votes.length : 0) - (Array.isArray(a.votes) ? a.votes.length : 0)
+        || Number(a.createdAt || 0) - Number(b.createdAt || 0));
+      if (active.length === 0) {
+        trackList.innerHTML = `<p class="empty">La file est vide pour le moment. Propose le premier morceau !</p>`;
+        return;
+      }
+      trackList.innerHTML = active.map((request, index) => {
+        const votes = Array.isArray(request.votes) ? request.votes : [];
+        const hasVoted = votes.includes(userKey(username));
+        return `<article class="track ${index === 0 ? "winner" : ""}">
+          <div class="track-meta">
+            <div class="track-title">${index === 0 ? "⭐ " : ""}${escapeHtml(request.title)}</div>
+            <div class="track-artist">${escapeHtml(request.artist || "Artiste non précisé")} · demandé par ${escapeHtml(request.requestedBy || "un invité")} · 👍 ${votes.length}</div>
+          </div>
+          <button type="button" class="track-vote" data-vote="${escapeHtml(request.id)}" ${username ? "" : "disabled"}>${hasVoted ? "Retirer mon vote" : "👍 Voter"}</button>
+        </article>`;
+      }).join("");
+      trackList.querySelectorAll("[data-vote]").forEach(button => {
+        button.addEventListener("click", () => voteForSong(button.dataset.vote));
+      });
+    }
+
+    async function voteForSong(requestId) {
+      if (!username) return;
+      try {
+        await runTransaction(db, async transaction => {
+          const snapshot = await transaction.get(jukeboxRef);
+          const stored = snapshot.exists() && Array.isArray(snapshot.data().requests) ? snapshot.data().requests : [];
+          const requests = stored.map(item => ({ ...item, votes: Array.isArray(item.votes) ? [...item.votes] : [] }));
+          const request = requests.find(item => item.id === requestId && !item.playedAt);
+          if (!request) throw new Error("Ce titre n’est plus dans la file active.");
+          const voter = userKey(username);
+          const wasVoted = request.votes.includes(voter);
+          request.votes = request.votes.filter(value => value !== voter);
+          if (!wasVoted) request.votes.push(voter);
+          transaction.set(jukeboxRef, { requests, updatedAt: Date.now() });
+        });
+        setStatus("Vote enregistré ✅", "success");
+      } catch (error) {
+        console.error("Erreur de vote :", error);
+        setStatus(error.message || "Impossible d’enregistrer ton vote. Réessaie.", "error");
+      }
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const title = titleInput.value.trim();
+      const artist = artistInput.value.trim();
+      if (!username) {
+        setStatus("Entre d’abord ton prénom dans l’application pour participer.", "error");
+        return;
+      }
+      if (!title || title.length > 100 || artist.length > 80) {
+        setStatus("Vérifie le titre (100 caractères max) et l’artiste (80 max).", "error");
+        return;
+      }
+      submitBtn.disabled = true;
+      try {
+        const requestId = globalThis.crypto?.randomUUID?.() || `song_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        const outcome = await runTransaction(db, async transaction => {
+          const snapshot = await transaction.get(jukeboxRef);
+          const stored = snapshot.exists() && Array.isArray(snapshot.data().requests) ? snapshot.data().requests : [];
+          const cutoff = Date.now() - 14 * 24 * 60 * 60 * 1000;
+          const requests = [
+            ...stored.filter(item => item && item.playedAt && Number(item.playedAt) >= cutoff).slice(-10),
+            ...stored.filter(item => item && !item.playedAt)
+          ];
+          const match = requests.find(item =>
+            !item.playedAt && normalizeSong(item.title) === normalizeSong(title) && normalizeSong(item.artist) === normalizeSong(artist)
+          );
+          if (match) return "duplicate";
+          if (requests.filter(item => !item.playedAt).length >= 50) throw new Error("La file est pleine pour le moment. Réessaie après quelques titres.");
+          if (requests.filter(item => !item.playedAt && item.requestedById === userKey(username)).length >= 3) {
+            throw new Error("Tu as déjà trois titres en attente dans la file.");
+          }
+          requests.push({
+            id: requestId,
+            title,
+            artist,
+            requestedBy: username,
+            requestedById: userKey(username),
+            votes: [],
+            createdAt: Date.now()
+          });
+          transaction.set(jukeboxRef, { requests, updatedAt: Date.now() });
+          return "added";
+        });
+        titleInput.value = "";
+        artistInput.value = "";
+        setStatus(outcome === "duplicate" ? "Ce titre est déjà dans la file — tu peux voter pour lui ! 🎵" : "Titre ajouté à la file ! Les invités peuvent maintenant voter. 🎉", "success");
+      } catch (error) {
+        console.error("Erreur d’ajout du titre :", error);
+        setStatus(error.message || "Impossible d’ajouter ce titre. Vérifie la connexion et les autorisations Firestore.", "error");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    onSnapshot(jukeboxRef, snapshot => {
+      const requests = snapshot.exists() && Array.isArray(snapshot.data().requests) ? snapshot.data().requests : [];
+      renderQueue(requests);
+      if (!username) setStatus("Entre d’abord ton prénom dans l’application pour demander un titre et voter.", "error");
+      else if (statusEl.textContent === "Connexion au jukebox…") setStatus("Jukebox en direct 🎄");
+    }, error => {
+      console.error("Erreur d’écoute du jukebox :", error);
+      trackList.innerHTML = `<p class="empty">Impossible de charger la file musicale. Vérifie la connexion et les autorisations Firestore.</p>`;
+      setStatus("Le jukebox n’est pas accessible pour le moment.", "error");
+    });
+  </script>
+  <script src="static/java/snow.js"></script>
+  <script src="static/java/audio.js"></script>
+  <script src="static/java/theme.js"></script>
+  <script src="static/java/effects.js"></script>
+  <script src="static/java/transitions.js"></script>
+</body>
+</html>

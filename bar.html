@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#830303">
+  <title>Commande au bar 🍹</title>
+  <link rel="icon" type="image/png" href="static/png/naima.png">
+  <link href="https://fonts.googleapis.com/css2?family=Chango&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/noel-3d.css">
+  <link rel="stylesheet" href="static/css/transitions.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 22px 14px 40px;
+      color: #fff;
+      background: radial-gradient(circle at top, #17452e, #06140c 75%) fixed;
+      font-family: Poppins, sans-serif;
+    }
+    #snow-container {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .snowflake {
+      position: absolute;
+      top: -15px;
+      color: #fff;
+      animation: barSnowfall linear forwards;
+    }
+    @keyframes barSnowfall {
+      to { transform: translateY(110vh); opacity: .1; }
+    }
+    main { position: relative; z-index: 1; width: min(100%, 760px); margin: auto; }
+    a { color: #ffe28a; font-weight: 700; text-decoration: none; }
+    .order-card {
+      margin-top: 22px;
+      padding: clamp(20px, 5vw, 34px);
+      border: 2px solid #ffd700;
+      border-radius: 26px;
+      background: rgba(0, 0, 0, .68);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .4);
+    }
+    h1 { margin: 0 0 8px; color: #ffd700; font: clamp(1.8rem, 7vw, 3rem) Chango, cursive; }
+    h2 { margin: 28px 0 8px; color: #ffd700; font-size: 1.2rem; }
+    .subtitle { margin: 0 0 22px; color: #e9f4e9; }
+    .public-notice {
+      margin: 18px 0;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 215, 0, .55);
+      border-radius: 14px;
+      background: rgba(255, 215, 0, .1);
+      color: #fff0b0;
+      font-size: .9rem;
+    }
+    label { display: block; margin: 14px 0 6px; font-weight: 700; }
+    input, select {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      border: 1px solid rgba(255, 215, 0, .7);
+      border-radius: 12px;
+      background: #fff;
+      color: #20170b;
+      font: inherit;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, #ffd700, #ffab18);
+      color: #2b1800;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    .submit-row { margin-top: 16px; }
+    .status { min-height: 1.5em; margin: 12px 0; }
+    .status.error { color: #ffaaa0; }
+    .status.success { color: #9dffb0; }
+    .queue { display: grid; gap: 10px; margin-top: 16px; }
+    .queue-order {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border: 1px solid rgba(255, 215, 0, .35);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .08);
+    }
+    .queue-order-name { font-weight: 800; overflow-wrap: anywhere; }
+    .queue-order-drink { color: #ffe28a; text-align: right; overflow-wrap: anywhere; }
+    .empty { color: #d3ded5; text-align: center; padding: 18px 6px; }
+    @media (max-width: 480px) {
+      .queue-order { align-items: flex-start; flex-direction: column; }
+      .queue-order-drink { text-align: left; }
+      .submit-row button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="snow-container" aria-hidden="true"></div>
+  <main>
+    <a href="menu.html">← Retour au menu</a>
+    <section class="order-card">
+      <h1>🍹 Le bar de Noël</h1>
+      <p class="subtitle">Choisis ta boisson et ajoute-la à la file de la soirée.</p>
+      <p class="public-notice">
+        File publique : le prénom et la boisson commandée sont visibles par les visiteurs de cette page.
+        Aucun compte ni contrôle admin ne vérifie l’identité ou la commande. N’indique aucune information sensible.
+      </p>
+      <form id="orderForm">
+        <label for="guestName">Ton prénom ou nom d’affichage</label>
+        <input id="guestName" name="name" maxlength="40" minlength="2" autocomplete="name" required>
+        <label for="drinkChoice">Ta boisson</label>
+        <select id="drinkChoice" name="drink" required>
+          <option value="">Choisir une boisson…</option>
+          <option value="Eau plate">💧 Eau plate</option>
+          <option value="Eau pétillante">🫧 Eau pétillante</option>
+          <option value="Jus d’orange">🍊 Jus d’orange</option>
+          <option value="Jus de pomme">🍎 Jus de pomme</option>
+          <option value="Cola">🥤 Cola</option>
+          <option value="Limonade">🍋 Limonade</option>
+          <option value="Chocolat chaud">☕ Chocolat chaud</option>
+          <option value="Mocktail">🍹 Mocktail</option>
+        </select>
+        <div class="submit-row"><button id="submitBtn" type="submit">➕ Ajouter à la file</button></div>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite">Connexion à la file…</p>
+      <h2>File des commandes</h2>
+      <div id="orderList" class="queue" aria-live="polite">
+        <p class="empty">Chargement des commandes…</p>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { db } from "./static/java/firebase-init.js";
+    import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const form = document.getElementById("orderForm");
+    const nameInput = document.getElementById("guestName");
+    const drinkInput = document.getElementById("drinkChoice");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusEl = document.getElementById("status");
+    const orderList = document.getElementById("orderList");
+    const allowedDrinks = new Set(Array.from(drinkInput.options, option => option.value).filter(Boolean));
+    const ordersQuery = query(collection(db, "drink_orders"), orderBy("createdAt", "desc"), limit(50));
+
+    try {
+      nameInput.value = (localStorage.getItem("username") || "").trim().slice(0, 40);
+    } catch (error) {
+      console.warn("Le prénom enregistré localement n’est pas accessible.", error);
+    }
+
+    function setStatus(message, type = "") {
+      statusEl.textContent = message;
+      statusEl.className = `status ${type}`;
+    }
+
+    function renderOrders(documents) {
+      orderList.replaceChildren();
+      if (documents.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "La file est vide pour le moment. Ajoute la première commande !";
+        orderList.append(empty);
+        return;
+      }
+
+      [...documents].reverse().forEach(snapshot => {
+        const order = snapshot.data();
+        const card = document.createElement("article");
+        card.className = "queue-order";
+        const guest = document.createElement("span");
+        guest.className = "queue-order-name";
+        guest.textContent = order.name || "Invité";
+        const drink = document.createElement("span");
+        drink.className = "queue-order-drink";
+        const statusLabel = order.status === "ready" ? " — ✅ Prête !" : order.status === "served" ? " — 🥂 Servie" : " — ⏳ En attente";
+        drink.textContent = (order.drink || "Boisson non précisée") + statusLabel;
+        card.append(guest, drink);
+        orderList.append(card);
+      });
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      const drink = drinkInput.value;
+      if (name.length < 2 || name.length > 40 || !allowedDrinks.has(drink)) {
+        setStatus("Entre un nom d’affichage de 2 à 40 caractères et choisis une boisson.", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        try {
+          localStorage.setItem("username", name);
+        } catch (error) {
+          console.warn("Impossible d’enregistrer le prénom sur cet appareil.", error);
+        }
+        await addDoc(collection(db, "drink_orders"), {
+          name,
+          drink,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        drinkInput.value = "";
+        setStatus("Commande ajoutée à la file publique 🎄", "success");
+      } catch (error) {
+        console.error("Erreur d’envoi de commande :", error);
+        setStatus(error.code === "permission-denied"
+          ? "Firestore refuse cette opération : les règles déployées n’autorisent peut-être pas l’accès à la file."
+          : "Impossible d’ajouter la commande. Vérifie ta connexion et réessaie.", "error");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    onSnapshot(ordersQuery, snapshot => {
+      renderOrders(snapshot.docs);
+      if (statusEl.textContent === "Connexion à la file…") setStatus("File actualisée en direct.");
+    }, error => {
+      console.error("Erreur d’écoute de la file de boissons :", error);
+      orderList.replaceChildren();
+      const unavailable = document.createElement("p");
+      unavailable.className = "empty";
+      unavailable.textContent = "Impossible de charger la file. Les règles Firestore déployées peuvent ne pas autoriser la lecture de cette collection.";
+      orderList.append(unavailable);
+      setStatus("La file n’est pas accessible pour le moment.", "error");
+    });
+  </script>
+  <script src="static/java/snow.js"></script>
+  <script src="static/java/audio.js"></script>
+  <script src="static/java/theme.js"></script>
+  <script src="static/java/effects.js"></script>
+  <script src="static/java/transitions.js"></script>
+</body>
+</html>

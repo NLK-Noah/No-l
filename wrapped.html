@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#830303">
+  <title>Mon Noël Wrapped 🎄</title>
+  <link rel="icon" type="image/png" href="static/png/naima.png">
+  <link href="https://fonts.googleapis.com/css2?family=Chango&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/noel-3d.css">
+  <link rel="stylesheet" href="static/css/transitions.css">
+  <style>
+    * { box-sizing: border-box; }
+    #snow-container { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .snowflake { position: absolute; top: -15px; color: white; opacity: .55; animation: wrappedSnow linear infinite; }
+    @keyframes wrappedSnow { to { transform: translateY(110vh); opacity: .1; } }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px 48px;
+      color: #fff;
+      background: radial-gradient(circle at top, #8b1010, #260606 72%) fixed;
+      font-family: Poppins, sans-serif;
+    }
+    .wrapped-page { position: relative; z-index: 1; width: min(100%, 900px); margin: auto; }
+    .wrapped-back { color: #ffe28a; font-weight: 700; text-decoration: none; }
+    .wrapped-card {
+      margin: 30px auto 0;
+      padding: clamp(24px, 6vw, 54px);
+      border: 3px solid #ffd700;
+      border-radius: 30px;
+      background: rgba(25, 4, 4, .88);
+      text-align: center;
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .45);
+    }
+    .wrapped-card h1 {
+      margin: 0 0 12px;
+      color: #ffd700;
+      font: clamp(2rem, 8vw, 4rem) Chango, cursive;
+    }
+    .wrapped-status { min-height: 1.5em; color: #ffe9bb; }
+    .wrapped-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+    .wrapped-stat {
+      min-height: 132px;
+      padding: 18px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 215, 0, .65);
+      background: rgba(255, 215, 0, .1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .wrapped-value { color: #ffd700; font-size: clamp(1.7rem, 6vw, 2.7rem); font-weight: 800; overflow-wrap: anywhere; }
+    .wrapped-label { font-size: .9rem; font-weight: 600; }
+    .wrapped-note { margin: 24px 0 0; color: #ffe9bb; }
+    .wrapped-error { color: #ffb0a7; }
+    .wrapped-home {
+      display: inline-block;
+      margin-top: 26px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: #ffd700;
+      color: #3b0808;
+      font-weight: 800;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="snow-container" aria-hidden="true"></div>
+  <main class="wrapped-page">
+    <a class="wrapped-back" href="menu.html">← Retour au menu</a>
+    <section class="wrapped-card" aria-live="polite">
+      <h1>🎄 Ton Noël Wrapped</h1>
+      <p class="wrapped-status" id="wrappedStatus">Chargement de ton bilan…</p>
+      <div id="wrappedContent" hidden></div>
+      <a class="wrapped-home" href="menu.html">🏠 Menu de Noël</a>
+    </section>
+  </main>
+  <script type="module">
+    import { db } from "./static/java/firebase-init.js";
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const statusEl = document.getElementById("wrappedStatus");
+    const contentEl = document.getElementById("wrappedContent");
+    const username = localStorage.getItem("username") || "";
+    const normalizeName = value => String(value || "").trim().toLocaleUpperCase("fr-FR");
+    const scoreUserId = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "_") || "invite";
+    const unlockAtLocal = now => new Date(now.getFullYear(), 11, 25, 9, 0, 0, 0);
+
+    function scheduleUnlock(unlockAt) {
+      const delay = unlockAt.getTime() - Date.now();
+      if (delay <= 0) {
+        loadWrapped();
+        return;
+      }
+      window.setTimeout(() => scheduleUnlock(unlockAt), Math.min(delay, 2147483000));
+    }
+
+    function showLockedState(unlockAt) {
+      statusEl.textContent = `Ton bilan sera disponible le 25 décembre à 9 h (${unlockAt.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}, heure locale).`;
+      scheduleUnlock(unlockAt);
+    }
+
+    function renderWrapped({ totalScore, gameScore, rank, photos, santa }) {
+      statusEl.textContent = `Joyeux Noël ${username} ! Voici ton année en quelques chiffres ✨`;
+      contentEl.innerHTML = `
+        <div class="wrapped-stats">
+          <div class="wrapped-stat"><span class="wrapped-value">${totalScore}</span><span class="wrapped-label">Points au classement final</span></div>
+          <div class="wrapped-stat"><span class="wrapped-value">${gameScore}</span><span class="wrapped-label">Points gagnés aux jeux de soirée</span></div>
+          <div class="wrapped-stat"><span class="wrapped-value">${rank ? `#${rank}` : "—"}</span><span class="wrapped-label">Rang final</span></div>
+          <div class="wrapped-stat"><span class="wrapped-value">${photos}</span><span class="wrapped-label">Photos envoyées</span></div>
+          <div class="wrapped-stat"><span class="wrapped-value">${santa ? escapeHtml(santa) : "Pas encore tiré"}</span><span class="wrapped-label">Ton Secret Santa</span></div>
+        </div>
+        <p class="wrapped-note">Ce bilan est privé : il s’affiche uniquement sur cette page, sur ton téléphone.</p>`;
+      contentEl.hidden = false;
+    }
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      })[char]);
+    }
+
+    async function loadWrapped() {
+      if (!username.trim()) {
+        window.location.href = "index.html";
+        return;
+      }
+      const now = new Date();
+      const unlockAt = unlockAtLocal(now);
+      if (now < unlockAt) {
+        showLockedState(unlockAt);
+        return;
+      }
+
+      try {
+        const [scoresSnapshot, photosSnapshot, huntSnapshot, resultsSnapshot] = await Promise.all([
+          getDocs(collection(db, "scores")),
+          getDocs(collection(db, "party_photos")),
+          getDocs(collection(db, "photo_hunt_submissions")),
+          getDocs(collection(db, "results"))
+        ]);
+        const playersById = new Map();
+        scoresSnapshot.forEach(scoreDoc => {
+          const score = scoreDoc.data();
+          const id = score.userId || scoreUserId(score.userName);
+          const points = Number(score.pointsEarned || 0);
+          if (!playersById.has(id)) playersById.set(id, { id, name: score.userName || "Anonyme", total: 0, games: 0 });
+          const player = playersById.get(id);
+          player.total += points;
+          if (!(typeof score.day === "number" && score.day >= 1 && score.day <= 24)) player.games += points;
+        });
+        const players = [...playersById.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+        const myId = scoreUserId(username);
+        const mine = playersById.get(myId) || players.find(player => normalizeName(player.name) === normalizeName(username));
+        const rankIndex = mine ? players.findIndex(player => player.id === mine.id) : -1;
+        const photoCount = photosSnapshot.docs.filter(photoDoc =>
+          normalizeName(photoDoc.data().username) === normalizeName(username)
+        ).length;
+        const santaRow = resultsSnapshot.docs.map(resultDoc => resultDoc.data())
+          .find(result => normalizeName(result.picked) === normalizeName(username));
+
+        const allPartyPhotos = [];
+        photosSnapshot.forEach(d => {
+          const data = d.data();
+          const url = data.photoUrl || data.imageUrl || "";
+          if (url) allPartyPhotos.push({ url, author: data.username || data.author || "Invité", label: data.caption || "Mur Photo" });
+        });
+        huntSnapshot.forEach(d => {
+          const data = d.data();
+          if (data.photoUrl) allPartyPhotos.push({ url: data.photoUrl, author: data.playerName || "Invité", label: data.challengeTitle || "Chasse Photo" });
+        });
+
+        if (allPartyPhotos.length > 0) {
+          const gallerySection = document.createElement("section");
+          gallerySection.style.cssText = "max-width:720px;margin:24px auto 0;padding:18px;background:rgba(10,24,16,0.9);border:1.5px solid #ffd700;border-radius:20px;";
+          gallerySection.innerHTML = `<h2 style="margin:0 0 14px;text-align:center;color:#ffd700;font-size:1.2rem;">📸 Toutes les photos de la soirée (${allPartyPhotos.length})</h2>`;
+          const grid = document.createElement("div");
+          grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;";
+          allPartyPhotos.forEach((p, idx) => {
+            const card = document.createElement("div");
+            card.style.cssText = "position:relative;border:1px solid rgba(255,215,0,0.5);border-radius:14px;overflow:hidden;background:rgba(0,0,0,0.45);";
+            card.innerHTML = `
+              <a href="${p.url}" download="soiree-noel-${idx + 1}.jpg" title="Télécharger" style="position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,0.7);border:1px solid #ffd700;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:0.85rem;">⬇️</a>
+              <img src="${p.url}" alt="Photo soirée" style="width:100%;height:140px;object-fit:cover;display:block;">
+              <div style="padding:6px 8px;font-size:0.75rem;color:#fff;">
+                <div style="font-weight:700;color:#ffd700;">${p.author}</div>
+                <div style="opacity:0.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.label}</div>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+          gallerySection.appendChild(grid);
+          document.body.appendChild(gallerySection);
+        }
+
+        renderWrapped({
+          totalScore: mine ? mine.total : 0,
+          gameScore: mine ? mine.games : 0,
+          rank: rankIndex >= 0 ? rankIndex + 1 : null,
+          photos: photoCount,
+          santa: santaRow ? santaRow.player : ""
+        });
+      } catch (error) {
+        console.error("Erreur de chargement du Wrapped :", error);
+        statusEl.textContent = "Impossible de charger ton bilan pour le moment. Vérifie ta connexion et réessaie.";
+        statusEl.classList.add("wrapped-error");
+      }
+    }
+
+    loadWrapped();
+  </script>
+  <script src="static/java/snow.js"></script>
+  <script src="static/java/audio.js"></script>
+  <script src="static/java/theme.js"></script>
+  <script src="static/java/effects.js"></script>
+  <script src="static/java/transitions.js"></script>
+</body>
+</html>

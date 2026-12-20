@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Envoyer une photo - Mur Photo Live</title>
   <link rel="icon" type="image/png" href="static/png/naima.png">
   <link href="https://fonts.googleapis.com/css2?family=Chango&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -504,7 +504,7 @@
 
   <div class="party-card">
     <h1 class="page-title">📸 Mur Photo Live</h1>
-    <p class="page-subtitle">Prends une photo ou choisis-en une pour l'afficher en direct sur le Grand Écran !</p>
+    <p class="page-subtitle">Prends une photo ou choisis-en une pour la galerie de cette page. Les images envoyées ne sont pas affichées sur le Grand Écran.</p>
 
     <div class="user-pill">
       <img id="currentUserAvatarImg" src="static/png/naima.png" alt="Avatar">
@@ -956,7 +956,7 @@
           clientTimestamp: Date.now()
         });
 
-        showStatus("🎉 Photo envoyée ! Elle va apparaître sur le Grand Écran ! ✨", "success");
+        showStatus("🎉 Photo envoyée ! Elle est conservée dans la galerie de cette page, mais ne s’affiche pas sur le Grand Écran.", "success");
         captionInput.value = "";
         capturedSourceCanvas = null;
         isPreviewMode = false;

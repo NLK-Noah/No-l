@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <link rel="icon" type="image/png" href="static/png/naima.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Chango&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <title>Admin Soirée - Le Festin d'Hiver</title>
+  <link rel="stylesheet" href="static/css/transitions.css">
+  <style>
+    :root {
+      --red: #830303;
+      --red-dark: #4e0202;
+      --gold: #ffd700;
+      --green: #1b6b3a;
+      --bg-card: rgba(20, 6, 8, 0.86);
+      --border: rgba(255, 215, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      background: url('static/png/back.jpeg') center center / cover no-repeat fixed;
+      padding: 20px 16px 60px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      backdrop-filter: blur(8px);
+    }
+    .topbar h1 {
+      margin: 0;
+      font-family: 'Chango', cursive;
+      font-size: 1.35rem;
+      color: var(--gold);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-gold { background: var(--gold); color: #3a0303; }
+    .btn-red { background: #b91c1c; color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* Login Box */
+    .login-box {
+      max-width: 400px;
+      margin: 70px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .login-box h2 {
+      font-family: 'Chango', cursive;
+      color: var(--gold);
+      margin: 0 0 8px;
+      font-size: 1.4rem;
+    }
+    .login-box p {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.8);
+    }
+    .login-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .login-box input:focus { border-color: var(--gold); }
+    .error-msg {
+      color: #fca5a5;
+      font-size: 0.85rem;
+      min-height: 20px;
+      margin-top: 8px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: rgba(20, 6, 8, 0.78);
+      color: rgba(255,255,255,0.8);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #3a0303;
+      border-color: var(--gold);
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(8px);
+    }
+    .panel.active { display: block; }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--gold);
+    }
+
+    /* List items */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 180px;
+      flex: 1;
+    }
+    .item-title { font-weight: 700; font-size: 0.98rem; }
+    .item-sub { font-size: 0.85rem; color: rgba(255,255,255,0.75); }
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-pending { background: rgba(245, 158, 11, 0.25); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+    .badge-ready { background: rgba(34, 197, 94, 0.25); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.5); }
+    .badge-served { background: rgba(148, 163, 184, 0.25); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.4); }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .quick-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 14px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background 0.15s ease;
+    }
+    .quick-card:hover { background: rgba(255,215,0,0.15); border-color: var(--gold); }
+    .quick-card span { font-size: 0.8rem; color: rgba(255,255,255,0.7); font-weight: 400; }
+
+    .photo-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .empty {
+      text-align: center;
+      color: rgba(255,255,255,0.65);
+      padding: 20px;
+      margin: 0;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Login Screen -->
+    <section id="loginSection" class="login-box">
+      <h2>🎅 Espace Admin</h2>
+      <p>Connecte-toi pour gérer la soirée, valider les boissons et modérer l'application.</p>
+      <form id="loginForm">
+        <input type="password" id="adminPassword" placeholder="Mot de passe admin" autocomplete="current-password" required>
+        <button type="submit" class="btn btn-gold" style="width:100%; justify-content:center;">Déverrouiller</button>
+      </form>
+      <div id="loginError" class="error-msg"></div>
+      <div style="margin-top:16px;">
+        <a href="menu.html" class="btn btn-ghost btn-sm">⬅ Retour au menu</a>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <main id="dashboardSection" class="hidden">
+      <header class="topbar">
+        <h1>🎄 Admin — Le Festin d'Hiver</h1>
+        <div class="topbar-actions">
+          <a href="menu.html" class="btn btn-ghost btn-sm">🏠 Menu</a>
+          <a href="grand_ecran.html" class="btn btn-gold btn-sm">📺 Grand Écran</a>
+          <button id="logoutBtn" class="btn btn-red btn-sm">Déconnexion</button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="bar">🍹 Bar (<span id="barCount">0</span>)</button>
+        <button class="tab-btn" data-tab="hunt">🏆 Chasse Photo (<span id="huntCount">0</span>)</button>
+        <button class="tab-btn" data-tab="live">📢 Annonces & Sons</button>
+        <button class="tab-btn" data-tab="games">🎮 Jeux & Secret Santa</button>
+        <button class="tab-btn" data-tab="players">👥 Invités & Scores</button>
+        <button class="tab-btn" data-tab="photos">📸 Mur Photos (<span id="photosCount">0</span>)</button>
+        <button class="tab-btn" data-tab="messages">💬 Messages</button>
+        <button class="tab-btn" data-tab="shortcuts">⚡ Raccourcis</button>
+      </nav>
+
+      <!-- Tab: Bar -->
+      <section id="tab-bar" class="panel active">
+        <div class="panel-header">
+          <h2>🍹 Validation des commandes de boissons</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="clearServedBtn" class="btn btn-ghost btn-sm">🧹 Nettoyer les servies</button>
+          </div>
+        </div>
+        <div id="adminOrderList" class="list">
+          <p class="empty">Chargement des commandes…</p>
+        </div>
+      </section>
+
+      <!-- Tab: Photo Hunt -->
+      <section id="tab-hunt" class="panel">
+        <div class="panel-header">
+          <h2>🏆 Validation Chasse au Trésor Photo</h2>
+        </div>
+        <div id="adminHuntList" class="list">
+          <p class="empty">Chargement des défis photo…</p>
+        </div>
+      </section>
+
+      <!-- Tab: Live Announcements & Soundboard -->
+      <section id="tab-live" class="panel">
+        <div class="panel-header">
+          <h2>🔊 Boîte à sons (Grand Écran)</h2>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:22px;">
+          <button class="btn btn-gold sound-btn" data-sound="hohoho">🎅 Ho Ho Ho !</button>
+          <button class="btn btn-gold sound-btn" data-sound="bells">🔔 Clochettes</button>
+          <button class="btn btn-green sound-btn" data-sound="applause">👏 Applaudissements</button>
+          <button class="btn btn-red sound-btn" data-sound="drumroll">🥁 Roulement de tambour</button>
+        </div>
+
+        <div class="panel-header">
+          <h2>📢 Annonces en direct (Téléphones + Grand Écran)</h2>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn btn-ghost quick-announce" data-msg="🍽️ À table !">🍽️ À table !</button>
+          <button class="btn btn-ghost quick-announce" data-msg="🎂 La bûche arrive !">🎂 La bûche arrive !</button>
+          <button class="btn btn-ghost quick-announce" data-msg="🎁 Tous au sapin !">🎁 Tous au sapin !</button>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="customAnnounceInput" placeholder="Message personnalisé à diffuser…" style="flex:1;min-width:200px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.45);color:#fff;">
+          <button id="sendCustomAnnounce" class="btn btn-gold">📣 Envoyer</button>
+        </div>
+        <div id="liveFeedback" style="margin-top:10px;font-size:0.85rem;color:#86efac;"></div>
+      </section>
+
+      <!-- Tab: Games & Secret Santa -->
+      <section id="tab-games" class="panel">
+        <div class="panel-header">
+          <h2>🎮 Contrôle des Jeux de Soirée</h2>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+          <button id="launchBonusBtn" class="btn btn-gold">⚡ Lancer Question Bonus 200 pts !</button>
+          <button id="resetRoundBtn" class="btn btn-red">🔄 Réinitialiser la manche</button>
+        </div>
+        <div id="gamesToggleList" class="list" style="margin-bottom:22px;">
+          <label class="item-card" style="cursor:pointer;">
+            <span>🎵 Blind Test / Jukebox</span>
+            <input type="checkbox" class="game-toggle" data-game="blindtest" checked>
+          </label>
+          <label class="item-card" style="cursor:pointer;">
+            <span>❓ Quiz de Noël</span>
+            <input type="checkbox" class="game-toggle" data-game="quiz" checked>
+          </label>
+          <label class="item-card" style="cursor:pointer;">
+            <span>📸 Chasse au Trésor Photo</span>
+            <input type="checkbox" class="game-toggle" data-game="photo_hunt" checked>
+          </label>
+        </div>
+
+        <div class="panel-header">
+          <h2>🎅 Piloter le Secret Santa (Grand Écran)</h2>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="ssStartBtn" class="btn btn-green">🎁 Mode Ouverture des cadeaux</button>
+          <button id="ssNextBtn" class="btn btn-gold">➡️ Participant suivant</button>
+          <button id="ssRevealBtn" class="btn btn-red">✨ Déclencher la révélation !</button>
+          <button id="ssStopBtn" class="btn btn-ghost">⏹️ Fermer</button>
+        </div>
+        <div id="gamesFeedback" style="margin-top:10px;font-size:0.85rem;color:#86efac;"></div>
+      </section>
+
+      <!-- Tab: Photos -->
+      <section id="tab-photos" class="panel">
+        <div class="panel-header">
+          <h2>📸 Modération du Mur de Photos</h2>
+        </div>
+        <div id="adminPhotoList" class="list">
+          <p class="empty">Chargement des photos…</p>
+        </div>
+      </section>
+
+      <!-- Tab: Messages -->
+      <section id="tab-messages" class="panel">
+        <div class="panel-header">
+          <h2>💬 Discussion & Livre d'Or</h2>
+        </div>
+        <h3 style="margin:0 0 10px; font-size:0.95rem; color:rgba(255,255,255,0.85);">Discussion générale</h3>
+        <div id="adminMessagesList" class="list" style="margin-bottom:20px;">
+          <p class="empty">Chargement…</p>
+        </div>
+        <h3 style="margin:0 0 10px; font-size:0.95rem; color:rgba(255,255,255,0.85);">Livre d'Or</h3>
+        <div id="adminGuestbookList" class="list">
+          <p class="empty">Chargement…</p>
+        </div>
+      </section>
+
+      <!-- Tab: Players & Scores -->
+      <section id="tab-players" class="panel">
+        <div class="panel-header">
+          <h2>🎮 Joueurs connectés & Scores</h2>
+        </div>
+        <div id="adminPlayersList" class="list">
+          <p class="empty">Chargement des joueurs…</p>
+        </div>
+      </section>
+
+      <!-- Tab: Shortcuts -->
+      <section id="tab-shortcuts" class="panel">
+        <div class="panel-header">
+          <h2>⚡ Accès rapide à toute l'application</h2>
+        </div>
+        <div class="quick-grid">
+          <a href="grand_ecran.html" class="quick-card">📺 Grand Écran <span>Mode TV & animations</span></a>
+          <a href="bar.html" class="quick-card">🍹 Page Bar <span>Vue des invités</span></a>
+          <a href="jukebox.html" class="quick-card">🎵 Jukebox <span>Gérer la musique</span></a>
+          <a href="jeux_soiree.html" class="quick-card">🎮 Jeux Soirée <span>Lancer / suivre les jeux</span></a>
+          <a href="tirage.html" class="quick-card">🎁 Secret Santa <span>Tirage au sort</span></a>
+          <a href="classement.html" class="quick-card">🏆 Classement <span>Scores de la soirée</span></a>
+          <a href="envoyer_photo.html" class="quick-card">📸 Envoyer Photo <span>Mur de photos</span></a>
+          <a href="livre_or.html" class="quick-card">📖 Livre d'Or <span>Mots des invités</span></a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { db } from "./static/java/firebase-init.js";
+    import {
+      addDoc,
+      collection,
+      deleteDoc,
+      doc,
+      limit,
+      onSnapshot,
+      orderBy,
+      query,
+      serverTimestamp,
+      setDoc,
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const ADMIN_KEY = "noel_admin_auth";
+    const ADMIN_PASS = "noah";
+
+    const loginSection = document.getElementById("loginSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const loginForm = document.getElementById("loginForm");
+    const adminPassword = document.getElementById("adminPassword");
+    const loginError = document.getElementById("loginError");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    let unsubscribers = [];
+
+    function isAuthenticated() {
+      return localStorage.getItem(ADMIN_KEY) === "true";
+    }
+
+    function showDashboard() {
+      loginSection.classList.add("hidden");
+      dashboardSection.classList.remove("hidden");
+      startListeners();
+    }
+
+    function showLogin() {
+      dashboardSection.classList.add("hidden");
+      loginSection.classList.remove("hidden");
+      unsubscribers.forEach(unsub => unsub());
+      unsubscribers = [];
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (adminPassword.value.trim() === ADMIN_PASS) {
+        localStorage.setItem(ADMIN_KEY, "true");
+        localStorage.setItem("isAdmin", "true");
+        loginError.textContent = "";
+        adminPassword.value = "";
+        showDashboard();
+      } else {
+        loginError.textContent = "Mot de passe incorrect.";
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem(ADMIN_KEY);
+      localStorage.removeItem("isAdmin");
+      showLogin();
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    function startListeners() {
+      if (unsubscribers.length > 0) return;
+
+      // 1. Drink Orders
+      const ordersQ = query(collection(db, "drink_orders"), orderBy("createdAt", "desc"), limit(100));
+      unsubscribers.push(onSnapshot(ordersQ, (snap) => {
+        const list = document.getElementById("adminOrderList");
+        const countEl = document.getElementById("barCount");
+        const docs = snap.docs;
+        const pendingCount = docs.filter(d => !d.data().status || d.data().status === "pending").length;
+        countEl.textContent = pendingCount;
+
+        list.replaceChildren();
+        if (docs.length === 0) {
+          list.innerHTML = '<p class="empty">Aucune commande pour le moment.</p>';
+          return;
+        }
+
+        docs.forEach(d => {
+          const data = d.data();
+          const status = data.status || "pending";
+          const card = document.createElement("div");
+          card.className = "item-card";
+
+          const badgeClass = status === "ready" ? "badge-ready" : status === "served" ? "badge-served" : "badge-pending";
+          const badgeText = status === "ready" ? "✅ Prête" : status === "served" ? "🥂 Servie" : "⏳ En attente";
+
+          const info = document.createElement("div");
+          info.className = "item-info";
+          info.innerHTML = `
+            <div class="item-title">${escapeHtml(data.drink || "Boisson")} <span class="badge ${badgeClass}">${badgeText}</span></div>
+            <div class="item-sub">Pour : <strong>${escapeHtml(data.name || "Invité")}</strong></div>
+          `;
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+
+          if (status !== "ready") {
+            const readyBtn = document.createElement("button");
+            readyBtn.className = "btn btn-green btn-sm";
+            readyBtn.textContent = "✅ Prête";
+            readyBtn.onclick = () => updateDoc(doc(db, "drink_orders", d.id), { status: "ready", updatedAt: serverTimestamp() });
+            actions.appendChild(readyBtn);
+          }
+
+          if (status !== "served") {
+            const servedBtn = document.createElement("button");
+            servedBtn.className = "btn btn-gold btn-sm";
+            servedBtn.textContent = "🥂 Servie";
+            servedBtn.onclick = () => updateDoc(doc(db, "drink_orders", d.id), { status: "served", updatedAt: serverTimestamp() });
+            actions.appendChild(servedBtn);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-red btn-sm";
+          delBtn.textContent = "🗑️";
+          delBtn.title = "Supprimer";
+          delBtn.onclick = () => deleteDoc(doc(db, "drink_orders", d.id));
+          actions.appendChild(delBtn);
+
+          card.append(info, actions);
+          list.appendChild(card);
+        });
+      }));
+
+      // Clear served orders
+      document.getElementById("clearServedBtn").onclick = async () => {
+        const list = document.getElementById("adminOrderList");
+        const cards = list.querySelectorAll(".badge-served");
+        if (cards.length === 0) return;
+        // Delete via snapshot query
+        const { getDocs } = await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js");
+        const snap = await getDocs(collection(db, "drink_orders"));
+        const promises = [];
+        snap.forEach(d => {
+          if (d.data().status === "served") {
+            promises.push(deleteDoc(doc(db, "drink_orders", d.id)));
+          }
+        });
+        await Promise.all(promises);
+      };
+
+      // 2. Party Photos
+      const photosQ = query(collection(db, "party_photos"), orderBy("clientTimestamp", "desc"), limit(50));
+      unsubscribers.push(onSnapshot(photosQ, (snap) => {
+        const list = document.getElementById("adminPhotoList");
+        document.getElementById("photosCount").textContent = snap.size;
+        list.replaceChildren();
+        if (snap.empty) {
+          list.innerHTML = '<p class="empty">Aucune photo envoyée.</p>';
+          return;
+        }
+        snap.forEach(d => {
+          const data = d.data();
+          const card = document.createElement("div");
+          card.className = "item-card";
+
+          const imgUrl = data.imageUrl || data.photoUrl || data.url || "";
+          const info = document.createElement("div");
+          info.className = "item-info";
+          info.style.flexDirection = "row";
+          info.style.alignItems = "center";
+          info.style.gap = "12px";
+          info.innerHTML = `
+            ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" class="photo-thumb" alt="photo">` : ""}
+            <div>
+              <div class="item-title">${escapeHtml(data.author || data.name || "Anonyme")}</div>
+              <div class="item-sub">${escapeHtml(data.caption || data.message || "Sans légende")}</div>
+            </div>
+          `;
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-red btn-sm";
+          delBtn.textContent = "🗑️ Supprimer";
+          delBtn.onclick = () => deleteDoc(doc(db, "party_photos", d.id));
+
+          card.append(info, delBtn);
+          list.appendChild(card);
+        });
+      }));
+
+      // 3. Messages
+      const msgQ = query(collection(db, "messages"), orderBy("timestamp", "desc"), limit(30));
+      unsubscribers.push(onSnapshot(msgQ, (snap) => {
+        const list = document.getElementById("adminMessagesList");
+        list.replaceChildren();
+        if (snap.empty) {
+          list.innerHTML = '<p class="empty">Aucun message.</p>';
+          return;
+        }
+        snap.forEach(d => {
+          const data = d.data();
+          const card = document.createElement("div");
+          card.className = "item-card";
+          card.innerHTML = `
+            <div class="item-info">
+              <div class="item-title">${escapeHtml(data.sender || data.name || "Invité")}</div>
+              <div class="item-sub">${escapeHtml(data.text || data.message || "")}</div>
+            </div>
+          `;
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-red btn-sm";
+          delBtn.textContent = "🗑️";
+          delBtn.onclick = () => deleteDoc(doc(db, "messages", d.id));
+          card.appendChild(delBtn);
+          list.appendChild(card);
+        });
+      }));
+
+      // 4. Guestbook
+      const gbQ = query(collection(db, "guestbook"), limit(30));
+      unsubscribers.push(onSnapshot(gbQ, (snap) => {
+        const list = document.getElementById("adminGuestbookList");
+        list.replaceChildren();
+        if (snap.empty) {
+          list.innerHTML = '<p class="empty">Aucun mot dans le livre d\'or.</p>';
+          return;
+        }
+        snap.forEach(d => {
+          const data = d.data();
+          const card = document.createElement("div");
+          card.className = "item-card";
+          card.innerHTML = `
+            <div class="item-info">
+              <div class="item-title">${escapeHtml(data.author || data.name || "Invité")}</div>
+              <div class="item-sub">${escapeHtml(data.message || data.text || "")}</div>
+            </div>
+          `;
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-red btn-sm";
+          delBtn.textContent = "🗑️";
+          delBtn.onclick = () => deleteDoc(doc(db, "guestbook", d.id));
+          card.appendChild(delBtn);
+          list.appendChild(card);
+        });
+      }));
+
+      // 5. Party Players
+      unsubscribers.push(onSnapshot(collection(db, "party_players"), (snap) => {
+        const list = document.getElementById("adminPlayersList");
+        list.replaceChildren();
+        if (snap.empty) {
+          list.innerHTML = '<p class="empty">Aucun joueur connecté.</p>';
+          return;
+        }
+        snap.forEach(d => {
+          const data = d.data();
+          const currentScore = Number(data.score ?? 0);
+          const card = document.createElement("div");
+          card.className = "item-card";
+          card.innerHTML = `
+            <div class="item-info">
+              <div class="item-title">${escapeHtml(data.name || d.id)}</div>
+              <div class="item-sub">Score : <strong>${currentScore}</strong> pts</div>
+            </div>
+          `;
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+
+          const ptsInput = document.createElement("input");
+          ptsInput.type = "number";
+          ptsInput.value = "10";
+          ptsInput.min = "1";
+          ptsInput.style.cssText = "width:68px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.45);color:#fff;font-size:0.85rem;text-align:center;";
+
+          const addBtn = document.createElement("button");
+          addBtn.className = "btn btn-green btn-sm";
+          addBtn.textContent = "+ Ajouter";
+          addBtn.onclick = () => {
+            const val = parseInt(ptsInput.value, 10);
+            if (!isNaN(val) && val > 0) {
+              updateDoc(doc(db, "party_players", d.id), { score: currentScore + val });
+            }
+          };
+
+          const subBtn = document.createElement("button");
+          subBtn.className = "btn btn-gold btn-sm";
+          subBtn.textContent = "- Retirer";
+          subBtn.onclick = () => {
+            const val = parseInt(ptsInput.value, 10);
+            if (!isNaN(val) && val > 0) {
+              updateDoc(doc(db, "party_players", d.id), { score: currentScore - val });
+            }
+          };
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn btn-red btn-sm";
+          delBtn.textContent = "🗑️";
+          delBtn.title = "Retirer le joueur";
+          delBtn.onclick = () => deleteDoc(doc(db, "party_players", d.id));
+
+          const renameBtn = document.createElement("button");
+          renameBtn.className = "btn btn-ghost btn-sm";
+          renameBtn.textContent = "✏️";
+          renameBtn.title = "Renommer";
+          renameBtn.onclick = () => {
+            const newName = prompt("Nouveau nom pour ce joueur :", data.name || "");
+            if (newName && newName.trim()) {
+              updateDoc(doc(db, "party_players", d.id), { name: newName.trim() });
+            }
+          };
+
+          const resetBtn = document.createElement("button");
+          resetBtn.className = "btn btn-ghost btn-sm";
+          resetBtn.textContent = "🔄 0";
+          resetBtn.title = "Réinitialiser le score à 0";
+          resetBtn.onclick = () => updateDoc(doc(db, "party_players", d.id), { score: 0 });
+
+          actions.append(ptsInput, addBtn, subBtn, renameBtn, resetBtn, delBtn);
+          card.appendChild(actions);
+          list.appendChild(card);
+        });
+      }));
+
+      // 6. Photo Hunt Submissions
+      const huntQ = query(collection(db, "photo_hunt_submissions"), orderBy("createdAt", "desc"), limit(50));
+      unsubscribers.push(onSnapshot(huntQ, (snap) => {
+        const list = document.getElementById("adminHuntList");
+        const pending = snap.docs.filter(d => !d.data().status || d.data().status === "pending").length;
+        document.getElementById("huntCount").textContent = pending;
+        list.replaceChildren();
+        if (snap.empty) {
+          list.innerHTML = '<p class="empty">Aucune photo de défi envoyée.</p>';
+          return;
+        }
+        snap.forEach(d => {
+          const data = d.data();
+          const status = data.status || "pending";
+          const pts = Number(data.points || 50);
+          const card = document.createElement("div");
+          card.className = "item-card";
+
+          const badgeClass = status === "approved" ? "badge-ready" : status === "rejected" ? "badge-served" : "badge-pending";
+          const badgeText = status === "approved" ? "✅ Validé" : status === "rejected" ? "❌ Refusé" : "⏳ En attente";
+
+          const info = document.createElement("div");
+          info.className = "item-info";
+          info.style.flexDirection = "row";
+          info.style.alignItems = "center";
+          info.style.gap = "12px";
+          info.innerHTML = `
+            ${data.photoUrl ? `<img src="${escapeHtml(data.photoUrl)}" class="photo-thumb" alt="défi">` : ""}
+            <div>
+              <div class="item-title">${escapeHtml(data.playerName || "Invité")} — ${escapeHtml(data.challengeTitle || "Défi")} <span class="badge ${badgeClass}">${badgeText}</span></div>
+              <div class="item-sub">+${pts} pts</div>
+            </div>
+          `;
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+
+          if (status !== "approved") {
+            const okBtn = document.createElement("button");
+            okBtn.className = "btn btn-green btn-sm";
+            okBtn.textContent = `✅ Valider (+${pts})`;
+            okBtn.onclick = async () => {
+              await updateDoc(doc(db, "photo_hunt_submissions", d.id), { status: "approved", validatedAt: serverTimestamp() });
+              await addDoc(collection(db, "scores"), {
+                name: data.playerName || "Invité",
+                score: pts,
+                game: "Chasse Photo",
+                timestamp: serverTimestamp()
+              });
+            };
+            actions.appendChild(okBtn);
+          }
+
+          if (status !== "rejected") {
+            const noBtn = document.createElement("button");
+            noBtn.className = "btn btn-red btn-sm";
+            noBtn.textContent = "❌ Refuser";
+            noBtn.onclick = () => updateDoc(doc(db, "photo_hunt_submissions", d.id), { status: "rejected" });
+            actions.appendChild(noBtn);
+          }
+
+          card.append(info, actions);
+          list.appendChild(card);
+        });
+      }));
+
+      // 7. Soundboard & Announcements
+      const liveFeedback = document.getElementById("liveFeedback");
+      document.querySelectorAll(".sound-btn").forEach(btn => {
+        btn.onclick = async () => {
+          await setDoc(doc(db, "party_control", "soundboard"), {
+            sound: btn.dataset.sound,
+            triggeredAt: Date.now()
+          });
+          liveFeedback.textContent = `🔊 Son "${btn.textContent}" envoyé au Grand Écran !`;
+        };
+      });
+
+      async function sendAnnouncement(text) {
+        if (!text.trim()) return;
+        await setDoc(doc(db, "party_control", "announcement"), {
+          message: text.trim(),
+          triggeredAt: Date.now()
+        });
+        liveFeedback.textContent = `📢 Annonce "${text.trim()}" diffusée !`;
+      }
+
+      document.querySelectorAll(".quick-announce").forEach(btn => {
+        btn.onclick = () => sendAnnouncement(btn.dataset.msg);
+      });
+      document.getElementById("sendCustomAnnounce").onclick = () => {
+        const input = document.getElementById("customAnnounceInput");
+        sendAnnouncement(input.value);
+        input.value = "";
+      };
+
+      // 8. Games & Secret Santa Control
+      const gamesFeedback = document.getElementById("gamesFeedback");
+      document.getElementById("launchBonusBtn").onclick = async () => {
+        await setDoc(doc(db, "party_control", "games"), {
+          bonusQuestion: "⚡ QUESTION BONUS À 200 PTS ! Préparez vos téléphones !",
+          bonusAt: Date.now()
+        }, { merge: true });
+        gamesFeedback.textContent = "⚡ Question Bonus 200 pts lancée !";
+      };
+
+      document.getElementById("resetRoundBtn").onclick = async () => {
+        await setDoc(doc(db, "party_control", "games"), {
+          roundResetAt: Date.now()
+        }, { merge: true });
+        gamesFeedback.textContent = "🔄 Manche réinitialisée !";
+      };
+
+      document.querySelectorAll(".game-toggle").forEach(cb => {
+        cb.onchange = async () => {
+          await setDoc(doc(db, "party_control", "games"), {
+            [`enabled_${cb.dataset.game}`]: cb.checked
+          }, { merge: true });
+          gamesFeedback.textContent = `🎮 Jeu ${cb.dataset.game} ${cb.checked ? "activé" : "désactivé"}.`;
+        };
+      });
+
+      async function sendSecretSantaAction(action) {
+        await setDoc(doc(db, "party_control", "secret_santa"), {
+          action,
+          triggeredAt: Date.now()
+        });
+        gamesFeedback.textContent = `🎅 Secret Santa : action "${action}" envoyée au Grand Écran.`;
+      }
+      document.getElementById("ssStartBtn").onclick = () => sendSecretSantaAction("start");
+      document.getElementById("ssNextBtn").onclick = () => sendSecretSantaAction("next");
+      document.getElementById("ssRevealBtn").onclick = () => sendSecretSantaAction("reveal");
+      document.getElementById("ssStopBtn").onclick = () => sendSecretSantaAction("stop");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    if (isAuthenticated()) {
+      showDashboard();
+    }
+  </script>
+  <script src="static/java/transitions.js"></script>
+</body>
+</html>

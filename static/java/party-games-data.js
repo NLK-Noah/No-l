@@ -163,7 +163,16 @@ const EXTRA_QUIZ_QUESTIONS = [
   { category: "Noël", q: "Que représente une crèche de Noël ?", options: ["La Nativité", "La fonte des neiges", "Un marché médiéval", "Le voyage des Rois mages uniquement"], answerIndex: 0 },
   { category: "Noël", q: "Comment appelle-t-on les chansons traditionnelles chantées pendant les fêtes ?", options: ["Des berceuses", "Des comptines", "Des chants de Noël", "Des hymnes sportifs"], answerIndex: 2 },
   { category: "Noël", q: "Quel vin chaud épicé est connu sous le nom de Glühwein en allemand ?", options: ["Le cidre", "Le chocolat chaud", "Le jus de pomme", "Le vin chaud"], answerIndex: 3 },
-  { category: "Noël", q: "Quelle surprise trouve-t-on souvent dans un Christmas cracker britannique ?", options: ["Un petit objet et une blague", "Une boule de neige", "Une carte postale", "Une bougie parfumée"], answerIndex: 0 }
+  { category: "Noël", q: "Quelle surprise trouve-t-on souvent dans un Christmas cracker britannique ?", options: ["Un petit objet et une blague", "Une boule de neige", "Une carte postale", "Une bougie parfumée"], answerIndex: 0 },
+  { category: "Cinéma", q: "Dans « Maman, j'ai raté l'avion », où part la famille de Kevin pour Noël ?", options: ["À Londres", "À Paris", "À Rome", "À New York"], answerIndex: 1 },
+  { category: "Noël", q: "Combien de rennes tirent le traîneau du Père Noël (avec Rudolphe) ?", options: ["6", "7", "8", "9"], answerIndex: 3 },
+  { category: "Gastronomie", q: "Quel fruit sec est l'un des 13 desserts de Noël en Provence ?", options: ["La mangue", "La figue sèche", "Le kiwi", "La fraise"], answerIndex: 1 },
+  { category: "Culture", q: "Quel pays offre chaque année le grand sapin de Trafalgar Square à Londres ?", options: ["La Suède", "La Finlande", "La Norvège", "Le Canada"], answerIndex: 2 },
+  { category: "Musique", q: "Qui chante le tube de Noël « All I Want for Christmas Is You » ?", options: ["Céline Dion", "Mariah Carey", "Whitney Houston", "Ariana Grande"], answerIndex: 1 },
+  { category: "Noël", q: "De quelle couleur était le costume du Père Noël avant d'être popularisé en rouge ?", options: ["Vert", "Bleu", "Jaune", "Violet"], answerIndex: 0 },
+  { category: "Cinéma", q: "Quel personnage vert déteste Noël et tente de le voler ?", options: ["Shrek", "Hulk", "Le Grinch", "Yoda"], answerIndex: 2 },
+  { category: "Tradition", q: "Quelle plante porte-bonheur accroche-t-on pour s'embrasser dessous à Noël ?", options: ["Le gui", "La fougère", "Le lierre", "La lavande"], answerIndex: 0 },
+  { category: "Culture", q: "Quel jour fête-t-on la Saint-Sylvestre ?", options: ["Le 24 décembre", "Le 25 décembre", "Le 31 décembre", "Le 1er janvier"], answerIndex: 2 }
 ];
 
 export const QUIZ_QUESTIONS = [...BASE_QUIZ_QUESTIONS, ...EXTRA_QUIZ_QUESTIONS];
@@ -199,7 +208,29 @@ export const PICTIONARY_WORDS = [
     "Champagne",
     "Grinch",
     "Pain depices",
-    "Bonnet rouge"
+    "Bonnet rouge",
+    "Sapin de Noel", "Etoile", "Guirlande", "Bougie", "Chaussette", "Renne", "Traineau", "Flocon",
+    "Bonhomme de neige", "Gant", "Echarpe", "Moufles", "Ski", "Luge", "Patin a glace", "Chalet",
+    "Montagne", "Igloo", "Pingouin", "Ours polaire", "Phoque", "Baleine", "Dauphin", "Requin",
+    "Pieuvre", "Crabe", "Tortue", "Grenouille", "Serpent", "Crocodile", "Elephant", "Girafe",
+    "Lion", "Tigre", "Singe", "Kangourou", "Panda", "Koala", "Cheval", "Vache", "Cochon",
+    "Mouton", "Poule", "Canard", "Hibou", "Aigle", "Perroquet", "Papillon", "Abeille", "Araignee",
+    "Escargot", "Chat", "Chien", "Lapin", "Souris", "Herisson", "Renard", "Loup", "Cerf",
+    "Pizza", "Burger", "Frites", "Sushi", "Tacos", "Croissant", "Baguette", "Fromage", "Gateau",
+    "Glace", "Chocolat", "Bonbon", "Sucette", "Donut", "Crepe", "Gaufre", "Pomme", "Banane",
+    "Fraise", "Cerise", "Pasteque", "Ananas", "Citron", "Raisin", "Carotte", "Tomate", "Citrouille",
+    "Champignon", "Cafe", "The", "Jus dorange", "Bouteille", "Verre", "Tasse", "Fourchette", "Couteau",
+    "Cuillere", "Assiette", "Casserole", "Poile", "Four", "Frigo", "Tele", "Telephone", "Ordinateur",
+    "Appareil photo", "Casque audio", "Micro", "Guitare", "Piano", "Batterie", "Trompette", "Violon",
+    "Voiture", "Moto", "Velo", "Trottinette", "Bus", "Train", "Avion", "Helicoptere", "Fusee",
+    "Bateau", "Sous-marin", "Montgolfiere", "Parapluie", "Soleil", "Lune", "Nuage", "Arc-en-ciel",
+    "Eclair", "Tornade", "Volcan", "Ile", "Palmier", "Cactus", "Fleur", "Rose", "Arbre",
+    "Maison", "Chateau", "Tour Eiffel", "Pyramide", "Pont", "Phare", "Tente", "Lit", "Chaise",
+    "Table", "Canape", "Lampe", "Horloge", "Cle", "Cadenas", "Lunettes", "Chapeau", "Couronne",
+    "Robe", "Pantalon", "Chaussure", "Sac a dos", "Valise", "Ballon", "Football", "Basket", "Tennis",
+    "Raquette", "Medaille", "Coupe", "Epee", "Bouclier", "Baguette magique", "Fantome", "Sorciere",
+    "Vampire", "Zombie", "Robot", "Extraterrestre", "Pirate", "Chevalier", "Astronaute", "Pompier",
+    "Medecin", "Cuisinier", "Livre", "Crayon", "Ciseaux", "Peinture", "Coeur", "Cadeau"
 ];
 
 const BASE_BLIND_TEST_TRACKS = [
@@ -305,7 +336,13 @@ const PUBLIC_DOMAIN_BLIND_TESTS = [
   { title: "Auld Lang Syne — traditionnel écossais", hint: "Un chant traditionnel repris lors des changements d'année", notes: [[67, 0.35], [72, 0.35], [71, 0.35], [72, 0.35], [69, 0.7], [69, 0.35], [72, 0.35], [71, 0.35], [72, 0.35], [74, 0.7]] },
   { title: "Scarborough Fair — traditionnel", hint: "Une ballade traditionnelle anglaise liée à une ancienne foire", notes: [[69, 0.45], [74, 0.45], [76, 0.45], [69, 0.45], [67, 0.45], [69, 0.45], [66, 0.7], [64, 0.45], [66, 0.45], [69, 0.7]] },
   { title: "Alouette — traditionnel", hint: "Une chanson à répondre connue dans la francophonie", notes: [[67, 0.25], [69, 0.25], [71, 0.25], [72, 0.25], [71, 0.25], [69, 0.25], [67, 0.5], [67, 0.25], [69, 0.25], [71, 0.25], [72, 0.5]] },
-  { title: "J'ai du bon tabac — traditionnel", hint: "Une vieille chanson populaire française", notes: [[60, 0.25], [64, 0.25], [67, 0.5], [67, 0.25], [69, 0.25], [67, 0.25], [64, 0.25], [62, 0.5], [60, 0.25], [62, 0.25], [64, 0.5]] }
+  { title: "J'ai du bon tabac — traditionnel", hint: "Une vieille chanson populaire française", notes: [[60, 0.25], [64, 0.25], [67, 0.5], [67, 0.25], [69, 0.25], [67, 0.25], [64, 0.25], [62, 0.5], [60, 0.25], [62, 0.25], [64, 0.5]] },
+  { title: "Mon beau sapin (O Tannenbaum)", hint: "Un grand classique de Noël autour de l'arbre décoré", notes: [[60, 0.3], [65, 0.45], [65, 0.2], [65, 0.45], [67, 0.3], [69, 0.45], [69, 0.2], [69, 0.5], [69, 0.25], [67, 0.25], [69, 0.25], [70, 0.45], [64, 0.45], [67, 0.45], [65, 0.6]] },
+  { title: "We Wish You a Merry Christmas", hint: "Un chant de Noël joyeux pour souhaiter de bonnes fêtes", notes: [[62, 0.3], [67, 0.3], [67, 0.18], [69, 0.18], [67, 0.18], [66, 0.18], [64, 0.3], [64, 0.3], [64, 0.3], [69, 0.3], [69, 0.18], [71, 0.18], [69, 0.18], [67, 0.18], [66, 0.3], [62, 0.3]] },
+  { title: "Douce nuit (Silent Night)", hint: "Une berceuse de Noël très calme", notes: [[67, 0.45], [69, 0.2], [67, 0.3], [64, 0.7], [67, 0.45], [69, 0.2], [67, 0.3], [64, 0.7], [74, 0.5], [74, 0.25], [71, 0.7]] },
+  { title: "Bella Ciao — traditionnel italien", hint: "Un chant italien très connu repris dans une série célèbre", notes: [[64, 0.22], [69, 0.22], [71, 0.22], [72, 0.22], [69, 0.45], [64, 0.22], [69, 0.22], [71, 0.22], [72, 0.22], [69, 0.45], [64, 0.22], [69, 0.22], [71, 0.22], [72, 0.35], [71, 0.22], [69, 0.22], [72, 0.35], [71, 0.22], [69, 0.22], [76, 0.45], [76, 0.45], [76, 0.45]] },
+  { title: "Frère Jacques — traditionnel", hint: "Un canon français connu dans le monde entier", notes: [[60, 0.3], [62, 0.3], [64, 0.3], [60, 0.3], [60, 0.3], [62, 0.3], [64, 0.3], [60, 0.3], [64, 0.3], [65, 0.3], [67, 0.6]] },
+  { title: "Il est né le divin enfant", hint: "Un chant traditionnel de Noël français très rythmé", notes: [[67, 0.3], [67, 0.3], [72, 0.45], [72, 0.25], [71, 0.25], [69, 0.25], [67, 0.45], [67, 0.25], [69, 0.25], [71, 0.25], [72, 0.45], [69, 0.25], [67, 0.45]] }
 ].map(track => ({
   title: track.title,
   hint: track.hint,
@@ -357,7 +394,17 @@ export const FILM_EMOJI_QUIZ = [
   { title: "Forrest Gump", emojis: ["🏃", "🏓", "🍫"], options: ["Rocky", "Seul au monde", "Forrest Gump", "Le Terminal"], answerIndex: 2 },
   { title: "Les Visiteurs", emojis: ["🏰", "🛡️", "⏳"], options: ["Astérix et Obélix", "Les Visiteurs", "Kaamelott : Premier Volet", "La Folie des grandeurs"], answerIndex: 1 },
   { title: "Le Grand Bleu", emojis: ["🐬", "🌊", "🤿"], options: ["Le Grand Bleu", "Les Dents de la mer", "La Plage", "Océans"], answerIndex: 0 },
-  { title: "Le Cinquième Élément", emojis: ["👽", "🟠", "🚕"], options: ["Star Wars", "Valérian", "Le Cinquième Élément", "Men in Black"], answerIndex: 2 }
+  { title: "Le Cinquième Élément", emojis: ["👽", "🟠", "🚕"], options: ["Star Wars", "Valérian", "Le Cinquième Élément", "Men in Black"], answerIndex: 2 },
+  { title: "Intouchables", emojis: ["🧑‍🦽", "🤝", "🎶"], options: ["Intouchables", "Bienvenue chez les Ch'tis", "La Famille Bélier", "Nos jours heureux"], answerIndex: 0 },
+  { title: "Astérix & Obélix : Mission Cléopâtre", emojis: ["🏛️", "🏺", "🧪"], options: ["Les Visiteurs", "Astérix & Obélix : Mission Cléopâtre", "Gladiator", "Ben-Hur"], answerIndex: 1 },
+  { title: "Bienvenue chez les Ch'tis", emojis: ["🌧️", "🚲", "🍺"], options: ["Intouchables", "Bienvenue chez les Ch'tis", "Camping", "Les Bronzés"], answerIndex: 1 },
+  { title: "Interstellar", emojis: ["🚀", "🕳️", "⏳"], options: ["Gravity", "Seul sur Mars", "Interstellar", "2001 : L'Odyssée de l'espace"], answerIndex: 2 },
+  { title: "Le Seigneur des anneaux", emojis: ["💍", "🌋", "🧙"], options: ["Le Seigneur des anneaux", "Le Hobbit", "Narnia", "Willow"], answerIndex: 0 },
+  { title: "Inception", emojis: ["🌀", "🛌", "🏙️"], options: ["Matrix", "Shutter Island", "Inception", "Tenet"], answerIndex: 2 },
+  { title: "Gladiator", emojis: ["⚔️", "🏟️", "👑"], options: ["Gladiator", "Troie", "300", "Spartacus"], answerIndex: 0 },
+  { title: "La La Land", emojis: ["🎹", "💃", "🌟"], options: ["Singin' in the Rain", "La La Land", "Mamma Mia", "A Star Is Born"], answerIndex: 1 },
+  { title: "Vice-Versa", emojis: ["😊", "😢", "😡"], options: ["Soul", "Élémentaire", "Vice-Versa", "Zootopie"], answerIndex: 2 },
+  { title: "Skyfall (James Bond)", emojis: ["🍸", "🔫", "🇬🇧"], options: ["Skyfall (James Bond)", "Kingsman", "Mission impossible", "Jason Bourne"], answerIndex: 0 }
 ];
 
 export const AWARDS_CATEGORIES = [

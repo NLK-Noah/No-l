@@ -184,8 +184,9 @@ export async function mountGrinchKart(viewport, { players, localPlayerId, laps, 
   scene.fog = new THREE.Fog(trackData.sky, 32, 78);
 
   const camera = new THREE.PerspectiveCamera(54, 1, 0.1, 150);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "low-power" });
+  const pixelRatioLimit = window.matchMedia?.("(pointer: coarse)").matches ? 1.25 : 1.6;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatioLimit));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -425,6 +426,10 @@ export async function mountGrinchKart(viewport, { players, localPlayerId, laps, 
   function animate(now) {
     if (isDestroyed) return;
     animationId = requestAnimationFrame(animate);
+    if (document.hidden) {
+      lastFrameAt = now;
+      return;
+    }
     const dt = Math.min((now - lastFrameAt) / 1000, 0.05);
     lastFrameAt = now;
 
@@ -466,9 +471,10 @@ export async function mountGrinchKart(viewport, { players, localPlayerId, laps, 
     if (localKart) {
       localKart.position.set(ownPosition.x, 0, ownPosition.z);
       localKart.rotation.y = ownPosition.rotation;
-      const wobble = accelerating ? Math.sin(now / 70) * 0.018 : 0;
+      const reduceMotion = Boolean(window.gameSound?.isReducedMotion?.());
+      const wobble = !reduceMotion && accelerating ? Math.sin(now / 70) * 0.018 : 0;
       localKart.position.y = Math.abs(wobble);
-      localKart.rotation.z = now < collisionUntil ? Math.sin(now / 28) * 0.09 : 0;
+      localKart.rotation.z = !reduceMotion && now < collisionUntil ? Math.sin(now / 28) * 0.09 : 0;
     }
 
     latestPlayers.forEach(player => {
@@ -481,8 +487,10 @@ export async function mountGrinchKart(viewport, { players, localPlayerId, laps, 
     });
 
     presents.forEach((present, index) => {
-      present.rotation.y += dt * (index % 2 ? -1.2 : 1.2);
-      present.position.y = 0.12 + Math.sin(now / 260 + index) * 0.12;
+      if (!window.gameSound?.isReducedMotion?.()) {
+        present.rotation.y += dt * (index % 2 ? -1.2 : 1.2);
+        present.position.y = 0.12 + Math.sin(now / 260 + index) * 0.12;
+      }
       if (ownLaps > (present.userData.collectedLap ?? -1)) present.visible = true;
       const giftProgress = [0.16, 0.48, 0.78][index];
       const distanceFromGift = Math.abs(((localProgress % 1) - giftProgress + 1.5) % 1 - 0.5);
@@ -512,7 +520,7 @@ export async function mountGrinchKart(viewport, { players, localPlayerId, laps, 
     if (now - lastHudAt >= 350) {
       lastHudAt = now;
       const hud = root?.querySelector("[data-kart-hud]");
-      if (hud) hud.textContent = `Tour ${Math.min(laps, ownLaps + 1)} / ${laps} · ${Math.round(localSpeed * 1000)} km/h${now < boostUntil ? " · TURBO !" : ""}`;
+      if (hud) hud.textContent = `Tour ${Math.min(laps, ownLaps + 1)} / ${laps} · ${Math.round(localSpeed * 1000)} km/h${now < boostUntil ? " · TURBO !" : ""}${now < collisionUntil ? " · 💥 CHOC !" : ""}`;
       const standings = root?.querySelector("[data-kart-standings]");
       if (standings) {
         const ordered = latestPlayers.slice().sort((a, b) => (b.id === localPlayerId ? localProgress : b.progress || 0) - (a.id === localPlayerId ? localProgress : a.progress || 0));

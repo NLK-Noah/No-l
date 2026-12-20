@@ -368,7 +368,8 @@ function disposeObject(object) {
 export function mountFriendGameScene(container, initialState) {
   let activeContainer = container;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const pixelRatioLimit = window.matchMedia?.("(pointer: coarse)").matches ? 1.25 : 1.75;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatioLimit));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -521,10 +522,12 @@ export function mountFriendGameScene(container, initialState) {
     const actionKey = `${action}:${actionAt}`;
     if (actionKey !== actor.lastAction) {
       actor.lastAction = actionKey;
-      actor.group.rotation.z = action === "move" ? (isFirst ? -0.1 : 0.1) : 0;
+      actor.group.rotation.z = action === "move"
+        ? (isFirst ? -0.1 : 0.1)
+        : action === "hit" ? (isFirst ? 0.16 : -0.16) : 0;
       actor.actionPose = {
-        x: action === "block" ? -0.65 : action === "punch" ? -1.25 : action === "kick" ? -0.35 : 0,
-        z: action === "punch" ? (isFirst ? -0.6 : 0.6) : 0
+        x: action === "block" ? -0.65 : action === "punch" ? -1.25 : action === "kick" ? -0.35 : action === "hit" ? -0.45 : 0,
+        z: action === "punch" ? (isFirst ? -0.6 : 0.6) : action === "hit" ? (isFirst ? 0.28 : -0.28) : 0
       };
       actor.actionStartedAt = performance.now();
     }
@@ -600,10 +603,11 @@ export function mountFriendGameScene(container, initialState) {
 
   function updateProps() {
     const now = performance.now();
+    const reduceMotion = Boolean(window.gameSound?.isReducedMotion?.());
     const clock = scene.userData.clock;
-    if (clock) clock.rotation.y = now * 0.00035;
+    if (clock && !reduceMotion) clock.rotation.y = now * 0.00035;
     const snow = scene.children.find(child => child.userData.isSnow);
-    if (snow) snow.position.y = Math.sin(now * 0.00045) * 0.16;
+    if (snow && !reduceMotion) snow.position.y = Math.sin(now * 0.00045) * 0.16;
     const isNight = state.gameType === "enquete" && state.phase === "night";
     scene.background.set(isNight ? 0x0b1930 : state.gameType === "imposteur" ? 0x172338 : 0x8cc2e2);
     scene.fog.color.copy(scene.background);
@@ -619,10 +623,10 @@ export function mountFriendGameScene(container, initialState) {
         ? state.voteCount || 0
         : 0;
     const phaseSignal = (clues + guesses + actionCount + voteCount) % 8;
-    scene.userData.focus.y = 1 + phaseSignal * 0.008;
+    scene.userData.focus.y = reduceMotion ? 1 : 1 + phaseSignal * 0.008;
     evidenceGroup.children.forEach(child => {
-      if (child.userData.spin) child.rotation.y += 0.01;
-      if (child.userData.float) child.position.y = 1.1 + Math.sin(now * 0.002) * 0.12;
+      if (!reduceMotion && child.userData.spin) child.rotation.y += 0.01;
+      if (!reduceMotion && child.userData.float) child.position.y = 1.1 + Math.sin(now * 0.002) * 0.12;
     });
     if (state.gameType === "duel") {
       actors.forEach(actor => {
@@ -641,9 +645,9 @@ export function mountFriendGameScene(container, initialState) {
         timerRing.material.color.set(timerColor);
         timerRing.material.emissive.set(timerColor);
       }
-      scene.rotation.y = Math.sin(now * 0.00015) * 0.025 + (60 - secondsLeft) * 0.0005;
+      scene.rotation.y = reduceMotion ? 0 : Math.sin(now * 0.00015) * 0.025 + (60 - secondsLeft) * 0.0005;
     } else {
-      scene.rotation.y = Math.sin(now * 0.00012) * 0.025;
+      scene.rotation.y = reduceMotion ? 0 : Math.sin(now * 0.00012) * 0.025;
     }
   }
 
@@ -663,6 +667,7 @@ export function mountFriendGameScene(container, initialState) {
   function animate(now) {
     if (destroyed) return;
     animationId = requestAnimationFrame(animate);
+    if (document.hidden) return;
     if (now - lastFrame < 30) return;
     lastFrame = now;
     updateProps();

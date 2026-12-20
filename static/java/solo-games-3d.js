@@ -402,7 +402,8 @@ export function createSoloGame3D(kind, host, { onInteract = () => {} } = {}) {
   } catch (error) {
     throw new Error(`WebGL indisponible : ${error.message}`);
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+  const pixelRatioLimit = window.matchMedia?.("(pointer: coarse)").matches ? 1.25 : 1.7;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatioLimit));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
@@ -601,8 +602,9 @@ export function createSoloGame3D(kind, host, { onInteract = () => {} } = {}) {
       labelContext.fillText(data.parcel.label, labelCanvas.width / 2, labelCanvas.height / 2, labelCanvas.width - 20);
       labelTexture.needsUpdate = true;
     }
+    const reduceMotion = Boolean(window.gameSound?.isReducedMotion?.());
     const phase = performance.now() / 1000;
-    parcel.position.y = 0.05 + Math.sin(phase * 5) * 0.04;
+    parcel.position.y = reduceMotion ? 0.05 : 0.05 + Math.sin(phase * 5) * 0.04;
   }
 
   function update(state = null) {
@@ -621,32 +623,39 @@ export function createSoloGame3D(kind, host, { onInteract = () => {} } = {}) {
     }
     if (document.hidden) return;
     const delta = Math.min(clock.getDelta(), 0.05);
+    const reduceMotion = Boolean(window.gameSound?.isReducedMotion?.());
     if (kind === "slalom") syncSlalom(gameState, delta);
     if (kind === "slalom") {
       slalomTrackMarkers.forEach(item => {
         item.position.z += delta * 14;
         if (item.position.z > 10) item.position.z = -40;
       });
-      if (slalomPlayer) slalomPlayer.position.y = 0.06 + Math.sin(time / 180) * 0.025;
+      if (slalomPlayer) slalomPlayer.position.y = reduceMotion ? 0.06 : 0.06 + Math.sin(time / 180) * 0.025;
     }
     if (kind === "memory") {
       for (const [index, until] of flashUntil) {
         if (time > until) setMemoryFlash(index, false);
       }
-      memoryPads.forEach((pad, index) => {
-        pad.item.rotation.y += delta * (index % 2 ? -0.16 : 0.16);
-      });
+      if (!reduceMotion) {
+        memoryPads.forEach((pad, index) => {
+          pad.item.rotation.y += delta * (index % 2 ? -0.16 : 0.16);
+        });
+      }
     }
     if (kind === "hidden") {
-      hiddenTiles.forEach((tile, index) => {
-        tile.object.rotation.y += delta * (index % 2 ? -0.2 : 0.2);
-      });
+      if (!reduceMotion) {
+        hiddenTiles.forEach((tile, index) => {
+          tile.object.rotation.y += delta * (index % 2 ? -0.2 : 0.2);
+        });
+      }
     }
     if (kind === "delivery" && deliveryParts) {
-      deliveryParts.conveyor.children.forEach(child => {
-        if (child.userData.roll) child.rotation.z += delta * 3;
-      });
-      deliveryParts.zones.forEach((zone, index) => { zone.rotation.y = Math.sin(time / 900 + index) * 0.06; });
+      if (!reduceMotion) {
+        deliveryParts.conveyor.children.forEach(child => {
+          if (child.userData.roll) child.rotation.z += delta * 3;
+        });
+        deliveryParts.zones.forEach((zone, index) => { zone.rotation.y = Math.sin(time / 900 + index) * 0.06; });
+      }
       if (gameState) setParcel(gameState);
     }
     renderer.render(scene, camera);
