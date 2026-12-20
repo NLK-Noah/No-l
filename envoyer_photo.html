@@ -774,28 +774,21 @@
     nativeCamBtn.addEventListener("click", () => nativeCameraInput.click());
     galleryPickBtn.addEventListener("click", () => galleryFileInput.click());
 
-    function handleSelectedFile(file) {
+    async function handleSelectedFile(file) {
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxSide = 1080;
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const outW = Math.round(img.width * scale);
-          const outH = Math.round(img.height * scale);
-
-          const rawCanvas = document.createElement("canvas");
-          rawCanvas.width = outW;
-          rawCanvas.height = outH;
-          const ctx = rawCanvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, outW, outH);
-
-          enterPreviewMode(rawCanvas);
-        };
-        img.src = ev.target.result;
+      const { openImageCropper } = await import("./static/java/image-cropper.js");
+      const croppedUrl = await openImageCropper(file, { shape: "square", size: 800 });
+      if (!croppedUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        const rawCanvas = document.createElement("canvas");
+        rawCanvas.width = img.width;
+        rawCanvas.height = img.height;
+        const ctx = rawCanvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        enterPreviewMode(rawCanvas);
       };
-      reader.readAsDataURL(file);
+      img.src = croppedUrl;
     }
 
     nativeCameraInput.addEventListener("change", (e) => {

@@ -2377,14 +2377,26 @@
         });
 
         const fsBtn = document.getElementById("fullscreenPadBtn");
-        if (fsBtn) {
+        const drawTools = document.querySelector(".draw-tools");
+        if (fsBtn && drawTools) {
           fsBtn.addEventListener("click", () => {
-            const isFs = pad.style.position === "fixed";
-            if (!isFs) {
-              pad.style.cssText = "position:fixed;inset:56px 8px 8px 8px;width:calc(100vw - 16px);height:calc(100vh - 64px);z-index:9998;border-radius:16px;";
+            let fsOverlay = document.getElementById("pictionaryFsOverlay");
+            if (!fsOverlay) {
+              fsOverlay = document.createElement("div");
+              fsOverlay.id = "pictionaryFsOverlay";
+              fsOverlay.style.cssText = "position:fixed;inset:0;background:#08160f;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 8px;";
+              document.body.appendChild(fsOverlay);
+              pad._origParent = pad.parentElement;
+              drawTools._origParent = drawTools.parentElement;
+              fsOverlay.appendChild(drawTools);
+              fsOverlay.appendChild(pad);
+              pad.style.cssText = "width:100%;height:auto;max-height:calc(100vh - 130px);aspect-ratio:4/3;object-fit:contain;border-radius:16px;";
               fsBtn.textContent = "✖️ Quitter";
-              fsBtn.style.cssText = "position:fixed;top:10px;right:10px;z-index:9999;";
+              fsBtn.style.cssText = "background:#830303;color:#ffd700;border:1.5px solid #ffd700;";
             } else {
+              if (drawTools._origParent) drawTools._origParent.insertBefore(drawTools, pad._origParent.lastElementChild);
+              if (pad._origParent) pad._origParent.appendChild(pad);
+              fsOverlay.remove();
               pad.style.cssText = "";
               fsBtn.textContent = "🔍 Plein écran";
               fsBtn.style.cssText = "";
@@ -2990,6 +3002,213 @@
       });
     }
 
+    function renderPianoTilesStage(container) {
+      const SONGS = {
+        jingle: {
+          title: "🔔 Vive le vent (Jingle Bells)",
+          notes: [329.6,329.6,329.6,329.6,329.6,329.6,329.6,392.0,261.6,293.7,329.6,349.2,349.2,349.2,349.2,349.2,329.6,329.6,329.6,329.6,293.7,293.7,329.6,293.7,392.0]
+        },
+        sapin: {
+          title: "🎄 Mon beau sapin",
+          notes: [261.6,349.2,349.2,349.2,392.0,440.0,440.0,440.0,440.0,392.0,440.0,466.2,329.6,392.0,349.2]
+        },
+        merry: {
+          title: "🎅 We Wish You a Merry Christmas",
+          notes: [293.7,392.0,392.0,440.0,392.0,370.0,329.6,329.6,329.6,440.0,440.0,493.9,440.0,392.0,370.0,293.7]
+        },
+        douce: {
+          title: "✨ Douce nuit",
+          notes: [392.0,440.0,392.0,329.6,392.0,440.0,392.0,329.6,587.3,587.3,493.9,523.3,523.3,392.0]
+        },
+        papa: {
+          title: "🎅 Petit Papa Noël",
+          notes: [261.6,349.2,349.2,349.2,392.0,349.2,329.6,293.7,261.6,349.2,349.2,349.2,392.0,440.0,392.0]
+        },
+        divin: {
+          title: "🌟 Il est né le divin enfant",
+          notes: [392.0,392.0,523.3,523.3,493.9,440.0,392.0,392.0,440.0,493.9,523.3,440.0,392.0]
+        },
+        rudolph: {
+          title: "🦌 Rudolph le renne",
+          notes: [392.0,440.0,392.0,329.6,523.3,440.0,392.0,392.0,440.0,392.0,440.0,392.0,523.3,493.9]
+        },
+        feliz: {
+          title: "🎉 Feliz Navidad",
+          notes: [392.0,523.3,493.9,440.0,392.0,349.2,392.0,349.2,329.6,293.7,261.6,329.6,392.0,523.3]
+        },
+        bella: {
+          title: "🎭 Bella Ciao",
+          notes: [329.6,440.0,493.9,523.3,440.0,329.6,440.0,493.9,523.3,440.0,329.6,440.0,493.9,523.3,493.9,440.0,523.3,493.9,440.0,659.3,659.3,659.3]
+        }
+      };
+
+      container.innerHTML = `
+        <div style="text-align:center;margin-bottom:10px;">
+          <select id="pianoSongSelect" style="width:100%;max-width:320px;padding:10px 12px;border-radius:12px;border:1.5px solid #ffd700;background:rgba(0,0,0,0.45);color:#fff;font-family:inherit;font-weight:600;margin-bottom:8px;">
+            ${Object.entries(SONGS).map(([k, s]) => `<option value="${k}">${s.title}</option>`).join("")}
+          </select>
+          <div style="display:flex;justify-content:center;gap:16px;font-weight:700;color:#ffd700;font-size:0.95rem;margin-bottom:8px;">
+            <span>Score : <span id="pianoScore">0</span></span>
+            <span>Meilleur : <span id="pianoBest">${localStorage.getItem("piano_best") || 0}</span></span>
+          </div>
+          <button type="button" id="pianoStartBtn" style="background:#ffd700;color:#2c0707;border:none;border-radius:999px;padding:10px 24px;font-weight:700;cursor:pointer;">🎹 Jouer</button>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <canvas id="pianoCanvas" width="320" height="420" style="border:2px solid #ffd700;border-radius:16px;background:linear-gradient(180deg,#1a1033,#0d1b2a);touch-action:none;max-width:100%;"></canvas>
+        </div>
+      `;
+
+      const canvas = document.getElementById("pianoCanvas");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = document.getElementById("pianoScore");
+      const bestEl = document.getElementById("pianoBest");
+      const startBtn = document.getElementById("pianoStartBtn");
+      const songSelect = document.getElementById("pianoSongSelect");
+
+      let tiles = [];
+      let score = 0;
+      let noteIdx = 0;
+      let running = false;
+      let animId = null;
+      let speed = 2.6;
+      const cols = 4;
+      const colW = canvas.width / cols;
+      const tileH = 95;
+
+      function playNote(freq) {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ac.currentTime);
+          gain.gain.setValueAtTime(0.22, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + 0.36);
+        } catch {}
+      }
+
+      function spawnTile(yPos = -tileH) {
+        const col = Math.floor(Math.random() * cols);
+        tiles.push({ col, y: yPos, hit: false });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "rgba(255,255,255,0.15)";
+        for (let i = 1; i < cols; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * colW, 0);
+          ctx.lineTo(i * colW, canvas.height);
+          ctx.stroke();
+        }
+        tiles.forEach(t => {
+          ctx.fillStyle = t.hit ? "rgba(255,215,0,0.35)" : "#0b0b1a";
+          ctx.fillRect(t.col * colW + 3, t.y, colW - 6, tileH - 4);
+          ctx.strokeStyle = "#ffd700";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(t.col * colW + 3, t.y, colW - 6, tileH - 4);
+          if (!t.hit) {
+            ctx.fillStyle = "#fff";
+            ctx.font = "20px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🎵", t.col * colW + colW / 2, t.y + tileH / 2 + 7);
+          }
+        });
+      }
+
+      function loop() {
+        if (!running) return;
+        tiles.forEach(t => { t.y += speed; });
+        if (tiles.length === 0 || tiles[tiles.length - 1].y > 10) {
+          spawnTile(-tileH);
+        }
+        const missed = tiles.find(t => !t.hit && t.y > canvas.height);
+        if (missed) {
+          running = false;
+          cancelAnimationFrame(animId);
+          startBtn.textContent = "🔄 Rejouer";
+          startBtn.disabled = false;
+          const best = Math.max(score, parseInt(localStorage.getItem("piano_best") || "0", 10));
+          localStorage.setItem("piano_best", String(best));
+          bestEl.textContent = best;
+          return;
+        }
+        tiles = tiles.filter(t => t.y < canvas.height + 20);
+        draw();
+        animId = requestAnimationFrame(loop);
+      }
+
+      canvas.onpointerdown = (e) => {
+        if (!running) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+        const col = Math.floor(x / colW);
+        const target = tiles.find(t => !t.hit && t.col === col && y >= t.y - 10 && y <= t.y + tileH + 10);
+        if (target) {
+          target.hit = true;
+          const song = SONGS[songSelect.value] || SONGS.jingle;
+          playNote(song.notes[noteIdx % song.notes.length]);
+          noteIdx++;
+          score += 10;
+          speed = Math.min(6.5, 2.6 + score * 0.008);
+          scoreEl.textContent = score;
+          const fsScoreEl = document.getElementById("pianoFsScore");
+          if (fsScoreEl) fsScoreEl.textContent = `Score : ${score}`;
+        }
+      };
+
+      function enterPianoFullscreen() {
+        let ov = document.getElementById("pianoFsOverlay");
+        if (ov) return;
+        ov = document.createElement("div");
+        ov.id = "pianoFsOverlay";
+        ov.style.cssText = "position:fixed;inset:0;background:#08160f;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;";
+        const topBar = document.createElement("div");
+        topBar.style.cssText = "width:100%;max-width:360px;display:flex;justify-content:space-between;align-items:center;color:#ffd700;font-weight:700;";
+        const fsScore = document.createElement("span");
+        fsScore.id = "pianoFsScore";
+        fsScore.textContent = `Score : ${score}`;
+        const quitBtn = document.createElement("button");
+        quitBtn.type = "button";
+        quitBtn.textContent = "✖️ Quitter";
+        quitBtn.style.cssText = "background:#830303;color:#ffd700;border:1.5px solid #ffd700;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;";
+        quitBtn.onclick = () => {
+          running = false;
+          cancelAnimationFrame(animId);
+          startBtn.disabled = false;
+          startBtn.textContent = "🎹 Jouer";
+          if (canvas._origParent) canvas._origParent.appendChild(canvas);
+          canvas.style.cssText = "border:2px solid #ffd700;border-radius:16px;background:linear-gradient(180deg,#1a1033,#0d1b2a);touch-action:none;max-width:100%;";
+          ov.remove();
+        };
+        topBar.append(fsScore, quitBtn);
+        canvas._origParent = canvas.parentElement;
+        ov.append(topBar, canvas);
+        canvas.style.cssText = "width:100%;max-width:360px;height:calc(100vh - 90px);border:2px solid #ffd700;border-radius:16px;background:linear-gradient(180deg,#1a1033,#0d1b2a);touch-action:none;";
+        document.body.appendChild(ov);
+      }
+
+      startBtn.onclick = () => {
+        tiles = [];
+        score = 0;
+        noteIdx = 0;
+        speed = 2.6;
+        scoreEl.textContent = "0";
+        running = true;
+        startBtn.disabled = true;
+        enterPianoFullscreen();
+        spawnTile(0);
+        loop();
+      };
+
+      draw();
+    }
+
     function renderSoloStage() {
       stopSoloGame();
       gameStage.innerHTML = `
@@ -2999,6 +3218,7 @@
           <button type="button" class="solo-mode-tab ${soloSubmode === "memory" ? "active" : ""}" data-solo-mode="memory">🧠 Mémoire Éclair</button>
           <button type="button" class="solo-mode-tab ${soloSubmode === "hidden-elf" ? "active" : ""}" data-solo-mode="hidden-elf">🧝 Lutin caché</button>
           <button type="button" class="solo-mode-tab ${soloSubmode === "delivery" ? "active" : ""}" data-solo-mode="delivery">🎁 Livraison</button>
+          <button type="button" class="solo-mode-tab ${soloSubmode === "piano" ? "active" : ""}" data-solo-mode="piano">🎹 Piano Noël</button>
           <button type="button" class="solo-mode-tab ${soloSubmode === "leaderboard" ? "active" : ""}" data-solo-mode="leaderboard">🏆 Classement</button>
         </nav>
         <div id="soloModeContent"></div>
@@ -3015,6 +3235,7 @@
       if (soloSubmode === "memory") renderSoloMemoryStage(soloContent);
       else if (soloSubmode === "hidden-elf") renderHiddenElfStage(soloContent);
       else if (soloSubmode === "delivery") renderExpressDeliveryStage(soloContent);
+      else if (soloSubmode === "piano") renderPianoTilesStage(soloContent);
       else if (soloSubmode === "leaderboard") renderSoloLeaderboard();
       else renderSoloSlalomStage(soloContent);
     }
@@ -3886,6 +4107,56 @@
           renderFriendGames();
         }
       });
+    });
+
+    // ================= RÈGLES AUTOMATIQUES SOLO & AMIS =================
+    function showGameRulesModal(title, rules) {
+      let modal = document.getElementById("gameRulesModal");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "gameRulesModal";
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);";
+        modal.innerHTML = `
+          <div style="max-width:420px;width:100%;background:#0a1e14;border:2px solid #ffd700;border-radius:20px;padding:22px;text-align:center;color:#fff;box-shadow:0 12px 36px rgba(0,0,0,0.7);">
+            <h3 id="rulesModalTitle" style="margin:0 0 10px;font-family:'Chango',cursive;color:#ffd700;font-size:1.25rem;"></h3>
+            <p id="rulesModalBody" style="margin:0 0 18px;font-size:0.92rem;line-height:1.5;color:rgba(255,255,255,0.9);"></p>
+            <button type="button" id="rulesModalClose" style="background:#ffd700;color:#2c0707;border:none;border-radius:999px;padding:11px 24px;font-weight:700;font-size:0.95rem;cursor:pointer;width:100%;">🚀 C'est parti !</button>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        document.getElementById("rulesModalClose").onclick = () => { modal.style.display = "none"; };
+      }
+      document.getElementById("rulesModalTitle").textContent = `📖 Règles — ${title}`;
+      document.getElementById("rulesModalBody").textContent = rules;
+      modal.style.display = "flex";
+    }
+
+    const GAME_RULES_MAP = {
+      "solo": "Choisis un mini-jeu solo, bats ton record et grimpe dans le classement de la soirée !",
+      "friends": "Crée ou rejoins une partie entre amis avec le code affiché, puis suis les instructions à l'écran.",
+      "memory": "Retourne les cartes deux par deux pour retrouver toutes les paires de Noël le plus vite possible.",
+      "reflex": "Appuie dès que la cible de Noël apparaît à l'écran pour tester tes réflexes !",
+      "trivia": "Réponds aux questions de Noël le plus rapidement possible pour maximiser ton score.",
+      "imposteur": "Tout le monde reçoit le même mot secret sauf l'Imposteur. Posez-vous des questions et démasquez-le !",
+      "undercover": "Décris ton mot sans te faire repérer. Les civils doivent éliminer l'Undercover !",
+      "loup": "Chaque joueur a un rôle secret. Débattez la journée et éliminez les loups-garous !"
+    };
+
+    document.addEventListener("click", (e) => {
+      const soloTab = e.target.closest(".solo-mode-tab");
+      if (soloTab) {
+        const key = (soloTab.dataset.mode || soloTab.textContent || "").toLowerCase();
+        const found = Object.keys(GAME_RULES_MAP).find(k => key.includes(k));
+        showGameRulesModal(soloTab.textContent.trim(), GAME_RULES_MAP[found] || GAME_RULES_MAP.solo);
+        return;
+      }
+      const friendBtn = e.target.closest("[data-friend-game], .friend-game-card");
+      if (friendBtn) {
+        const title = friendBtn.dataset.friendGame || friendBtn.textContent.trim().split("\n")[0];
+        const key = title.toLowerCase();
+        const found = Object.keys(GAME_RULES_MAP).find(k => key.includes(k));
+        showGameRulesModal(title, GAME_RULES_MAP[found] || GAME_RULES_MAP.friends);
+      }
     });
 
     // ================= ÉCOUTE TEMPS RÉEL DE LA TV =================

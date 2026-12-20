@@ -662,12 +662,13 @@
         row.className = `rank-row ${isMe ? "is-me" : ""} ${delta > 0 ? "score-boosted" : ""}`;
         row.style.animationDelay = `${Math.min(idx * 0.06, 0.6)}s`;
 
+        const displayAvatar = (isMe && localStorage.getItem("userAvatar")) ? localStorage.getItem("userAvatar") : p.avatar;
         row.innerHTML = `
           <div class="rank-progress-bg" style="width: ${pct}%"></div>
           ${delta > 0 ? `<div class="delta-float">+${delta} pts ✨</div>` : ""}
           <div class="rank-left">
             <span class="rank-pos">${posLabel}</span>
-            <img src="${escapeHtml(p.avatar)}" class="rank-avatar" alt="${escapeHtml(p.name)}">
+            <img src="${escapeHtml(displayAvatar)}" class="rank-avatar" alt="${escapeHtml(p.name)}">
             <div class="rank-info">
               <div class="rank-name">
                 <span>${escapeHtml(p.name)}</span>

@@ -837,16 +837,15 @@
         document.body.appendChild(libraryInput);
 
         choosePhotoBtn.addEventListener('click', () => libraryInput.click());
-        libraryInput.addEventListener('change', (e) => {
+        libraryInput.addEventListener('change', async (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                currentAvatar = event.target.result;
-                previewImg.src = event.target.result;
-                document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
-            };
-            reader.readAsDataURL(file);
+            const { openImageCropper } = await import('./static/java/image-cropper.js');
+            const cropped = await openImageCropper(file, { shape: 'circle', size: 320 });
+            if (!cropped) return;
+            currentAvatar = cropped;
+            previewImg.src = cropped;
+            document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
         });
 
         // Afficher les presets
@@ -883,8 +882,22 @@
                     avatar: currentAvatar,
                     username: currentUserName
                 }, { merge: true });
-            } catch(e) {}
-            alert("Profil et avatar enregistrés avec succès ! ✨");
+
+                const { collection, getDocs, query, where, updateDoc } = await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js");
+                const updates = [];
+                const syncCollection = async (colName, fieldName, matchField, matchVal) => {
+                  const snap = await getDocs(query(collection(db, colName), where(matchField, "==", matchVal)));
+                  snap.forEach(d => updates.push(updateDoc(doc(db, colName, d.id), { [fieldName]: currentAvatar })));
+                };
+                await Promise.all([
+                  syncCollection("scores", "userAvatar", "userId", currentUserId),
+                  syncCollection("party_photos", "avatar", "userId", currentUserId),
+                  syncCollection("messages", "avatar", "sender", currentUserName),
+                  syncCollection("party_players", "avatar", "name", currentUserName)
+                ]);
+                await Promise.all(updates);
+            } catch(e) { console.warn("Sync avatar:", e); }
+            alert("Profil et avatar enregistrés avec succès partout ! ✨");
             window.location.href = "menu.html";
         };
 
