@@ -3003,6 +3003,75 @@
       });
     }
 
+    function renderChronoBombStage(container) {
+      const PROMPTS = [
+        "Cite 3 films de Noël !",
+        "Cite 3 plats ou desserts de fête !",
+        "Cite 3 chansons de Noël !",
+        "Cite 3 choses rouges !",
+        "Cite 3 pays froids !",
+        "Cite 3 animaux de la neige !",
+        "Cite 3 cadeaux possibles !",
+        "Cite 3 boissons de soirée !",
+        "Cite 3 mots qui riment avec Noël !",
+        "Cite 3 prénoms d'invités présents !"
+      ];
+      container.innerHTML = `
+        <div style="text-align:center;padding:12px;">
+          <div style="font-size:3.5rem;margin-bottom:8px;" id="bombEmoji">💣</div>
+          <div id="bombPrompt" style="font-size:1.15rem;font-weight:700;color:#ffd700;min-height:54px;margin-bottom:16px;">Appuie sur Lancer pour démarrer la patate chaude !</div>
+          <button type="button" id="bombActionBtn" style="background:#ffd700;color:#2c0707;border:none;border-radius:999px;padding:14px 28px;font-weight:700;font-size:1.05rem;cursor:pointer;width:100%;max-width:300px;">⏱️ Lancer la bombe !</button>
+        </div>
+      `;
+      const emojiEl = document.getElementById("bombEmoji");
+      const promptEl = document.getElementById("bombPrompt");
+      const btn = document.getElementById("bombActionBtn");
+      let timer = null;
+      let tickTimer = null;
+      let active = false;
+
+      function beep(freq, dur) {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.frequency.setValueAtTime(freq, ac.currentTime);
+          gain.gain.setValueAtTime(0.2, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + dur + 0.02);
+        } catch {}
+      }
+
+      btn.onclick = () => {
+        if (!active) {
+          active = true;
+          emojiEl.textContent = "💣";
+          promptEl.textContent = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+          btn.textContent = "➡️ Répondu ! Passer le téléphone";
+          btn.style.background = "#1b7a3a";
+          btn.style.color = "#fff";
+          const duration = 12000 + Math.random() * 18000;
+          tickTimer = setInterval(() => beep(600, 0.06), 600);
+          timer = setTimeout(() => {
+            active = false;
+            clearInterval(tickTimer);
+            beep(140, 0.6);
+            emojiEl.textContent = "💥";
+            promptEl.textContent = "BOUM ! Celui qui tient le téléphone a perdu !";
+            btn.textContent = "🔄 Rejouer";
+            btn.style.background = "#ffd700";
+            btn.style.color = "#2c0707";
+          }, duration);
+        } else {
+          beep(880, 0.08);
+          promptEl.textContent = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+        }
+      };
+    }
+
     function renderPianoTilesStage(container) {
       const SONGS = {
         jingle: {

@@ -136,7 +136,8 @@
       }
       const now = new Date();
       const unlockAt = unlockAtLocal(now);
-      if (now < unlockAt) {
+      const isNoah = (username || "").trim().toLowerCase().includes("noah") || localStorage.getItem("noel_admin_auth") === "true" || localStorage.getItem("isAdmin") === "true";
+      if (now < unlockAt && !isNoah) {
         showLockedState(unlockAt);
         return;
       }
@@ -184,13 +185,13 @@
           gallerySection.style.cssText = "max-width:720px;margin:24px auto 0;padding:18px;background:rgba(10,24,16,0.9);border:1.5px solid #ffd700;border-radius:20px;";
           gallerySection.innerHTML = `<h2 style="margin:0 0 14px;text-align:center;color:#ffd700;font-size:1.2rem;">📸 Toutes les photos de la soirée (${allPartyPhotos.length})</h2>`;
           const grid = document.createElement("div");
-          grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;";
+          grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;";
           allPartyPhotos.forEach((p, idx) => {
             const card = document.createElement("div");
             card.style.cssText = "position:relative;border:1px solid rgba(255,215,0,0.5);border-radius:14px;overflow:hidden;background:rgba(0,0,0,0.45);";
             card.innerHTML = `
               <a href="${p.url}" download="soiree-noel-${idx + 1}.jpg" title="Télécharger" style="position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,0.7);border:1px solid #ffd700;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:0.85rem;">⬇️</a>
-              <img src="${p.url}" alt="Photo soirée" style="width:100%;height:140px;object-fit:cover;display:block;">
+              <img src="${p.url}" alt="Photo soirée" style="width:100%;height:95px;object-fit:cover;display:block;">
               <div style="padding:6px 8px;font-size:0.75rem;color:#fff;">
                 <div style="font-weight:700;color:#ffd700;">${p.author}</div>
                 <div style="opacity:0.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.label}</div>
@@ -202,13 +203,145 @@
           document.body.appendChild(gallerySection);
         }
 
-        renderWrapped({
-          totalScore: mine ? mine.total : 0,
-          gameScore: mine ? mine.games : 0,
-          rank: rankIndex >= 0 ? rankIndex + 1 : null,
-          photos: photoCount,
-          santa: santaRow ? santaRow.player : ""
-        });
+        const PREDICTIONS_2027 = [
+          "En 2027, tu vas enfin finir ta série commencée en 2022… ou en commencer 12 nouvelles.",
+          "2027 sera ton année : tu ne perdras plus tes clés (au moins pendant 3 jours).",
+          "Une grande surprise t'attend en 2027 : probablement un colis que tu as oublié avoir commandé.",
+          "En 2027, ton talent caché de chanteur sous la douche sera reconnu mondialement.",
+          "2027 t'apportera chance, bonheur et au moins 47 raclettes réussies.",
+          "Attention en 2027 : tu risques de devenir officiellement la personne la plus drôle du groupe.",
+          "En 2027, tu diras « je me couche tôt ce soir »… et il sera 3h du matin.",
+          "2027 : année de la prospérité, des voyages imprévus et des desserts sans culpabilité !"
+        ];
+        const predSeed = (username || "noel").split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+        const predSection = document.createElement("section");
+        predSection.style.cssText = "max-width:720px;margin:20px auto 30px;padding:18px;background:rgba(10,24,16,0.9);border:1.5px solid #ffd700;border-radius:20px;text-align:center;";
+        predSection.innerHTML = `
+          <h2 style="margin:0 0 10px;color:#ffd700;font-size:1.2rem;">🔮 Ton Horoscope / Prédiction 2027</h2>
+          <p id="pred2027Text" style="margin:0 0 12px;font-size:1rem;line-height:1.5;color:#fff;">${PREDICTIONS_2027[predSeed % PREDICTIONS_2027.length]}</p>
+          <button type="button" id="newPredBtn" style="background:#ffd700;color:#2c0707;border:none;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer;">✨ Autre prédiction</button>
+        `;
+        document.body.appendChild(predSection);
+        document.getElementById("newPredBtn").onclick = () => {
+          const rand = PREDICTIONS_2027[Math.floor(Math.random() * PREDICTIONS_2027.length)];
+          document.getElementById("pred2027Text").textContent = rand;
+        };
+
+        function playSwipeSound() {
+          try {
+            const ac = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(523.25, ac.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(783.99, ac.currentTime + 0.14);
+            gain.gain.setValueAtTime(0.15, ac.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.22);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start();
+            osc.stop(ac.currentTime + 0.24);
+          } catch {}
+        }
+
+        const slides = [
+          {
+            title: `🎄 Bienvenue ${username} !`,
+            body: `Prêt(e) à découvrir ton bilan du Festin d'Hiver 2026 ?<br><br><span style="font-size:0.9rem;opacity:0.8;">👉 Swipe vers la gauche ou clique sur Suivant</span>`
+          },
+          {
+            title: "🏆 Ton Classement",
+            body: `<div style="font-size:2.4rem;font-weight:800;color:#ffd700;margin:8px 0;">${rankIndex >= 0 ? `#${rankIndex + 1}` : "—"}</div>Total : <strong>${mine ? mine.total : 0} pts</strong><br>Jeux soirée : <strong>${mine ? mine.games : 0} pts</strong>`
+          },
+          {
+            title: "📸 Tes Photos",
+            body: `<div style="font-size:2.4rem;font-weight:800;color:#ffd700;margin:8px 0;">${photoCount}</div>photo(s) partagée(s) !<br><br><span style="font-size:0.85rem;opacity:0.85;">Toutes les photos de la soirée sont téléchargeables juste en dessous.</span>`
+          },
+          {
+            title: "🎅 Secret Santa",
+            body: santaRow ? `Ton Père Noël secret était :<br><div style="font-size:1.6rem;font-weight:800;color:#ffd700;margin-top:10px;">🎁 ${santaRow.player}</div>` : "Le tirage Secret Santa n'est pas encore révélé."
+          },
+          {
+            title: "🔮 Prédiction 2027",
+            body: `<p id="slidePredText" style="margin:0;">${PREDICTIONS_2027[predSeed % PREDICTIONS_2027.length]}</p>`
+          },
+          {
+            title: "🫶🏽 Merci !",
+            body: `
+              <div style="position:relative;display:inline-block;margin:8px 0;">
+                <img src="${localStorage.getItem("userAvatar") || "static/png/naima.png"}" alt="Noah" style="width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid #ffd700;box-shadow:0 0 20px rgba(255,105,180,0.6);">
+                <span style="position:absolute;top:-8px;right:-10px;font-size:1.5rem;animation:pulse 1s infinite;">💖</span>
+              </div>
+              <p style="margin:8px 0 12px;font-size:0.95rem;line-height:1.45;">Merci à toi d'avoir participé au Festin d'hiver Noah (tu peux enfin lacher mon application 🫶🏽)</p>
+              <button type="button" id="finalBlackoutBtn" style="background:#830303;color:#ffd700;border:1.5px solid #ffd700;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer;">🎬 Clôturer</button>
+            `
+          }
+        ];
+
+        let curSlide = 0;
+        const deck = document.createElement("section");
+        deck.style.cssText = "max-width:520px;margin:18px auto;background:linear-gradient(145deg,#133322,#07140d);border:2px solid #ffd700;border-radius:24px;padding:28px 20px;text-align:center;color:#fff;box-shadow:0 14px 36px rgba(0,0,0,0.65);touch-action:pan-y;user-select:none;";
+        deck.innerHTML = `
+          <div id="slideDots" style="display:flex;gap:6px;justify-content:center;margin-bottom:16px;"></div>
+          <div id="slideContent" style="min-height:300px;display:flex;flex-direction:column;justify-content:center;transition:opacity 0.25s ease, transform 0.25s ease;"></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;margin-top:16px;">
+            <button type="button" id="prevSlideBtn" style="flex:1;padding:10px;border-radius:999px;border:1px solid #ffd700;background:transparent;color:#ffd700;font-weight:700;cursor:pointer;">⬅️ Précédent</button>
+            <button type="button" id="nextSlideBtn" style="flex:1;padding:10px;border-radius:999px;border:none;background:#ffd700;color:#2c0707;font-weight:700;cursor:pointer;">Suivant ➡️</button>
+          </div>
+        `;
+        document.body.insertBefore(deck, document.body.firstChild.nextSibling);
+
+        function showSlide(idx) {
+          curSlide = Math.max(0, Math.min(slides.length - 1, idx));
+          const contentEl = document.getElementById("slideContent");
+          contentEl.style.opacity = "0";
+          contentEl.style.transform = "scale(0.95)";
+          setTimeout(() => {
+            const s = slides[curSlide];
+            contentEl.innerHTML = `<h2 style="margin:0 0 10px;color:#ffd700;font-family:'Chango',cursive;font-size:1.3rem;">${s.title}</h2><div style="font-size:1rem;line-height:1.5;">${s.body}</div>`;
+            contentEl.style.opacity = "1";
+            contentEl.style.transform = "scale(1)";
+            const finBtn = document.getElementById("finalBlackoutBtn");
+            if (finBtn) {
+              finBtn.onclick = () => {
+                try {
+                  const audio = new Audio("static/El Paso Del Canguro.mp3");
+                  audio.play().catch(() => {});
+                } catch {}
+                const ov = document.createElement("div");
+                ov.style.cssText = "position:fixed;inset:0;background:#000;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:'Chango',cursive;font-size:1.8rem;opacity:0;transition:opacity 1.2s ease;text-align:center;padding:20px;";
+                ov.innerHTML = `<div style="color:#ffd700;">À la prochaine...</div><a href="menu.html" style="margin-top:24px;font-family:'Poppins',sans-serif;font-size:0.85rem;color:rgba(255,255,255,0.5);text-decoration:none;">Retour au menu</a>`;
+                document.body.appendChild(ov);
+                requestAnimationFrame(() => { ov.style.opacity = "1"; });
+              };
+            }
+          }, 120);
+          const dotsEl = document.getElementById("slideDots");
+          dotsEl.innerHTML = slides.map((_, i) => `<span style="height:5px;flex:1;border-radius:99px;background:${i <= curSlide ? "#ffd700" : "rgba(255,255,255,0.2)"};"></span>`).join("");
+          playSwipeSound();
+        }
+
+        document.getElementById("prevSlideBtn").onclick = () => showSlide(curSlide - 1);
+        document.getElementById("nextSlideBtn").onclick = () => showSlide(curSlide + 1);
+        let touchStartX = 0;
+        deck.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+        deck.addEventListener("touchend", e => {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          if (dx < -40) showSlide(curSlide + 1);
+          else if (dx > 40) showSlide(curSlide - 1);
+        }, { passive: true });
+        showSlide(0);
+
+        const oldCard = document.querySelector(".wrapped-card, main.wrapped-shell");
+        if (oldCard) oldCard.style.display = "none";
+
+        // renderWrapped({
+        //   totalScore: mine ? mine.total : 0,
+        //   gameScore: mine ? mine.games : 0,
+        //   rank: rankIndex >= 0 ? rankIndex + 1 : null,
+        //   photos: photoCount,
+        //   santa: santaRow ? santaRow.player : ""
+        // });
       } catch (error) {
         console.error("Erreur de chargement du Wrapped :", error);
         statusEl.textContent = "Impossible de charger ton bilan pour le moment. Vérifie ta connexion et réessaie.";

@@ -2391,6 +2391,44 @@
         }
       });
     }
+    function renderGooseTv(state) {
+      clearRoundListeners();
+      liveStatusText.textContent = "DÉS DE NOËL • Jeu de l'Oie en direct";
+      const SQUARES = [
+        "🎄 Départ", "🎁 +10 pts", "🍺 Gage", "❄️ +20 pts", "🔄 Échange",
+        "🎅 +15 pts", "🎶 Chante", "⭐ +30 pts", "⚡ Avance +2", "🍪 Pause",
+        "🦌 +25 pts", "😂 Grimace", "🎁 +20 pts", "🔙 Recule -2", "✨ +40 pts",
+        "🥂 Toast", "🎲 Rejoue", "🔥 +50 pts", "❄️ Glissade", "🏆 Arrivée +100"
+      ];
+      gameTvPanel.innerHTML = `
+        <h2 class="tv-game-title">🎲 Dés de Noël — Jeu de l'Oie</h2>
+        <p class="tv-game-sub">Lancez le dé depuis votre téléphone pour avancer sur le plateau !</p>
+        <div id="gooseBoard" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%;max-width:920px;margin:14px auto;">
+          ${SQUARES.map((label, i) => `
+            <div id="gooseSq${i}" style="background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,215,0,0.45);border-radius:14px;padding:12px 8px;text-align:center;min-height:82px;display:flex;flex-direction:column;justify-content:space-between;">
+              <div style="font-size:0.78rem;font-weight:700;color:#ffd700;">Case ${i + 1}</div>
+              <div style="font-size:0.88rem;font-weight:600;">${label}</div>
+              <div class="goose-tokens" style="font-size:0.78rem;color:#86efac;font-weight:700;"></div>
+            </div>
+          `).join("")}
+        </div>
+        <div id="gooseLastRoll" style="text-align:center;font-size:1.2rem;color:#ffd700;font-weight:700;margin-top:8px;">En attente du premier lancer…</div>
+      `;
+      onSnapshot(collection(db, "goose_players"), (snap) => {
+        document.querySelectorAll(".goose-tokens").forEach(el => { el.textContent = ""; });
+        let lastMsg = "";
+        snap.forEach(d => {
+          const p = d.data();
+          const pos = Math.min(19, Math.max(0, Number(p.pos || 0)));
+          const tok = document.querySelector(`#gooseSq${pos} .goose-tokens`);
+          if (tok) tok.textContent += (tok.textContent ? ", " : "") + (p.name || "Joueur");
+          if (p.lastText) lastMsg = p.lastText;
+        });
+        const rollEl = document.getElementById("gooseLastRoll");
+        if (rollEl && lastMsg) rollEl.textContent = lastMsg;
+      });
+    }
+
     // --- Admin Live Controls (Soundboard, Announcements, Secret Santa) ---
     let lastSoundTs = 0;
     let lastAnnounceTs = 0;

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <link rel="icon" type="image/png" href="static/png/naima.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Chango&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <title>Chasse aux QR Codes - Le Festin d'Hiver</title>
+  <link rel="stylesheet" href="static/css/noel-3d.css">
+  <link rel="stylesheet" href="static/css/transitions.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      background: radial-gradient(circle at top, #133322 0%, #07140d 100%);
+      padding: 18px 14px 60px;
+    }
+    #snow-container { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .snowflake { position: fixed; top: -20px; color: #fff; user-select: none; pointer-events: none; animation: fall linear infinite; }
+    @keyframes fall { to { transform: translateY(105vh); } }
+    .shell {
+      max-width: 560px;
+      margin: 0 auto;
+      background: rgba(8, 22, 15, 0.92);
+      border: 2px solid #ffd700;
+      border-radius: 26px;
+      padding: 20px 16px 26px;
+      position: relative;
+      z-index: 2;
+    }
+    .btn-back { color: #ffd700; text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    h1 { font-family: 'Chango', cursive; color: #ffd700; text-align: center; font-size: 1.4rem; margin: 8px 0 6px; }
+    .subtitle { text-align: center; font-size: 0.88rem; color: rgba(255,255,255,0.85); margin: 0 0 16px; }
+    .claim-box {
+      background: rgba(255, 215, 0, 0.14);
+      border: 1.5px solid #ffd700;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .qr-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,215,0,0.35);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .qr-card.found {
+      background: rgba(27, 107, 58, 0.35);
+      border-color: #86efac;
+    }
+  </style>
+</head>
+<body>
+  <div id="snow-container"></div>
+  <main class="shell">
+    <a href="menu.html" class="btn-back">⬅ Retour au menu</a>
+    <h1>🕵️ Chasse aux QR Codes</h1>
+    <p class="subtitle">Trouve les 10 QR codes cachés dans la maison et scanne-les avec ton téléphone pour gagner des points secrets !</p>
+    <div style="background:rgba(255,215,0,0.12);border:1px solid #ffd700;border-radius:12px;padding:10px 14px;text-align:center;font-size:0.88rem;margin-bottom:14px;">
+      💡 <strong>Indice de départ (QR #1) :</strong> Regarde sous le sapin ! 🎄
+    </div>
+
+    <div id="claimBox" class="claim-box"></div>
+    <div id="qrGrid" class="grid"></div>
+  </main>
+
+  <script type="module">
+    import { db } from "./static/java/firebase-init.js";
+    import { addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+    const QR_CLUES = [
+      { id: 1, title: "QR #1 — Sous le sapin", pts: 30, clue: "🎄 Tu as trouvé le premier indice !" },
+      { id: 2, title: "QR #2 — Près du frigo", pts: 35, clue: "🧊 Même le Père Noël a faim !" },
+      { id: 3, title: "QR #3 — Sur une fenêtre", pts: 40, clue: "❄️ Regarde s'il neige dehors !" },
+      { id: 4, title: "QR #4 — Sous une chaise", pts: 45, clue: "🪑 Bien vu, il était bien caché !" },
+      { id: 5, title: "QR #5 — Dans l'entrée", pts: 30, clue: "🚪 Bienvenue au Festin d'Hiver !" },
+      { id: 6, title: "QR #6 — Près des boissons", pts: 35, clue: "🍹 Santé !" },
+      { id: 7, title: "QR #7 — Sur la table", pts: 30, clue: "🍽️ Bientôt l'heure de manger !" },
+      { id: 8, title: "QR #8 — Près d'une guirlande", pts: 40, clue: "✨ Ça brille !" },
+      { id: 9, title: "QR #9 — Secret de l'hôte", pts: 50, clue: "🎅 Bravo, tu as l'œil !" },
+      { id: 10, title: "QR #10 — Le Trésor Final", pts: 100, clue: "🏆 JACKPOT ! Tu as trouvé le QR ultime !" }
+    ];
+
+    const STORAGE_KEY = "noel_qr_found";
+    let foundIds = [];
+    try { foundIds = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch {}
+
+    const params = new URLSearchParams(window.location.search);
+    const scannedId = parseInt(params.get("qr"), 10);
+    const claimBox = document.getElementById("claimBox");
+
+    async function handleScan(id) {
+      const item = QR_CLUES.find(q => q.id === id);
+      if (!item) return;
+      claimBox.style.display = "block";
+      if (foundIds.includes(id)) {
+        claimBox.innerHTML = `<strong>${item.title}</strong><br>Tu as déjà scanné ce QR code !`;
+        return;
+      }
+      foundIds.push(id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(foundIds));
+      const username = localStorage.getItem("username") || "Invité";
+      claimBox.innerHTML = `🎉 <strong>${item.title}</strong><br>${item.clue}<br><span style="color:#ffd700;font-weight:700;">+${item.pts} pts ajoutés au classement !</span>`;
+      try {
+        await addDoc(collection(db, "scores"), {
+          userName: username,
+          pointsEarned: item.pts,
+          game: "Chasse QR",
+          timestamp: serverTimestamp()
+        });
+      } catch (e) { console.warn(e); }
+    }
+
+    if (scannedId) {
+      await handleScan(scannedId);
+    }
+
+    const grid = document.getElementById("qrGrid");
+    QR_CLUES.forEach(q => {
+      const isFound = foundIds.includes(q.id);
+      const card = document.createElement("div");
+      card.className = `qr-card ${isFound ? "found" : ""}`;
+      card.innerHTML = `
+        <div style="font-size:1.5rem;">${isFound ? "✅" : "🔒"}</div>
+        <div style="font-weight:700;font-size:0.85rem;color:#ffd700;margin:4px 0;">QR #${q.id}</div>
+        <div style="font-size:0.78rem;opacity:0.85;">${isFound ? q.title : "À trouver…"}</div>
+        <div style="font-size:0.75rem;margin-top:4px;color:#86efac;">+${q.pts} pts</div>
+      `;
+      grid.appendChild(card);
+    });
+  </script>
+  <script src="static/java/snow.js"></script>
+  <script src="static/java/transitions.js"></script>
+</body>
+</html>

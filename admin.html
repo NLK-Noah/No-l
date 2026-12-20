@@ -422,7 +422,13 @@
           <a href="classement.html" class="quick-card">🏆 Classement <span>Scores de la soirée</span></a>
           <a href="envoyer_photo.html" class="quick-card">📸 Envoyer Photo <span>Mur de photos</span></a>
           <a href="livre_or.html" class="quick-card">📖 Livre d'Or <span>Mots des invités</span></a>
+          <a href="qr_chasse.html" class="quick-card">🕵️ Chasse QR <span>Vue des invités</span></a>
         </div>
+        <div class="panel-header" style="margin-top:24px;">
+          <h2>🖨️ Les 10 QR Codes à cacher dans la maison</h2>
+          <button onclick="window.print()" class="btn btn-gold btn-sm">🖨️ Imprimer</button>
+        </div>
+        <div id="qrPrintGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;"></div>
       </section>
     </main>
   </div>
@@ -896,6 +902,18 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    const qrPrintGrid = document.getElementById("qrPrintGrid");
+    if (qrPrintGrid) {
+      const baseUrl = window.location.href.replace(/admin\.html.*$/, "qr_chasse.html");
+      for (let i = 1; i <= 10; i++) {
+        const target = encodeURIComponent(`${baseUrl}?qr=${i}`);
+        const card = document.createElement("div");
+        card.style.cssText = "background:#fff;color:#111;border-radius:12px;padding:10px;text-align:center;";
+        card.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${target}" alt="QR ${i}" style="width:120px;height:120px;"><div style="font-weight:700;font-size:0.85rem;margin-top:4px;">QR #${i}</div>`;
+        qrPrintGrid.appendChild(card);
+      }
     }
 
     if (isAuthenticated()) {
